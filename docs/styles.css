@@ -1318,39 +1318,177 @@ a {
   color: var(--primary);
 }
 
-.kiotviet-topbar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-  padding: 10px 0 12px;
+/* Booking Tab — Locked Full-Viewport Single-Scroll KiotViet Embed */
+html.is-booking-tab,
+body.is-booking-tab {
+  height: 100%;
+  height: 100dvh;
+  overflow: hidden !important;
+  overscroll-behavior: none;
+  padding-bottom: 0 !important;
 }
 
-.kiotviet-fullbleed {
-  width: 100vw;
-  margin-left: calc(50% - 50vw);
-  margin-right: calc(50% - 50vw);
-  background: #fff;
-  border-top: 1px solid var(--outline-variant);
-  border-bottom: 1px solid var(--outline-variant);
+body.is-booking-tab {
+  display: flex;
+  flex-direction: column;
+}
+
+body.is-booking-tab .site-header {
+  flex: 0 0 auto;
+  position: relative;
+}
+
+body.is-booking-tab .main-content {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0 !important;
+  display: flex;
+  flex-direction: column;
   overflow: hidden;
 }
 
+body.is-booking-tab #tab-booking.active {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: none;
+  opacity: 1;
+  transform: none;
+}
+
+body.is-booking-tab .site-footer,
+body.is-booking-tab .mobile-bottom-nav {
+  display: none !important;
+}
+
+.kiotviet-topbar {
+  flex: 0 0 auto;
+  width: 100%;
+  background: var(--surface-low);
+  border-bottom: 1px solid var(--outline-variant);
+  padding: 7px 12px;
+}
+
+.kiotviet-topbar-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.booking-back-btn {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 40px;
+  min-height: 40px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid var(--outline-variant);
+  background: var(--surface-mid);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 700;
+  flex-shrink: 0;
+  transition: background-color 0.15s ease;
+}
+
+.booking-back-btn:hover {
+  background: var(--surface-high);
+}
+
+.kiotviet-branch-tabs {
+  padding: 3px;
+  flex-wrap: nowrap;
+}
+
+.kiotviet-branch-tabs .seg-btn {
+  padding: 7px 14px;
+  min-height: 36px;
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+
+.booking-ext-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 40px;
+  min-height: 40px;
+  padding: 0 13px;
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--on-primary);
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: opacity 0.15s ease;
+}
+
+.booking-ext-btn:hover {
+  opacity: 0.9;
+}
+
+.kiotviet-fullbleed {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  margin: 0;
+  background: #fff;
+  overflow: hidden;
+  display: flex;
+}
+
 .kiotviet-fullbleed iframe {
+  flex: 1 1 auto;
   display: block;
   width: 100%;
-  height: calc(100dvh - 170px);
-  min-height: 760px;
+  height: 100%;
+  min-height: 0;
   border: 0;
   background: #fff;
 }
 
-.kiotviet-footnote {
-  margin: 10px 0 0;
-  font-size: 12px;
-  color: var(--text-muted);
-  text-align: center;
+@media (max-width: 860px) {
+  body.is-booking-tab .site-header {
+    height: 54px;
+  }
+  .booking-back-btn {
+    display: inline-flex;
+  }
+}
+
+@media (max-width: 520px) {
+  .kiotviet-topbar {
+    padding: 6px 8px;
+  }
+  .booking-back-label,
+  .booking-ext-label {
+    display: none;
+  }
+  .booking-back-btn,
+  .booking-ext-btn {
+    padding: 0;
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    min-height: 44px;
+  }
+  .kiotviet-branch-tabs .seg-btn {
+    padding: 6px 11px;
+    font-size: 12px;
+  }
 }
 
 .slip-alert {
@@ -2696,3 +2834,76 @@ a {
     padding: 8px 6px;
   }
 }
+
+/* Sử Việt Rich Reader Typography & Structured Callouts */
+.hist-card-excerpt {
+  margin: 4px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.hist-rich-text {
+  margin: 12px 0 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.hist-rich-text p {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.72;
+  color: var(--text);
+  text-align: justify;
+}
+
+.hist-quote-box {
+  margin: 10px 0 14px;
+  padding: 12px 16px;
+  border-left: 3.5px solid var(--gold);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: color-mix(in srgb, var(--gold) 11%, var(--surface-mid));
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: var(--text);
+}
+
+.hist-section-box {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: var(--surface-mid);
+  border: 1px solid var(--outline-variant);
+}
+
+.hist-bullet-list {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 13.5px;
+  line-height: 1.58;
+  color: var(--text);
+}
+
+.hist-bullet-list li::marker {
+  color: var(--primary);
+}
+
+.hist-legacy-box {
+  margin-top: 14px;
+  padding: 13px 16px;
+  border-radius: var(--radius-md);
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+  border: 1px solid color-mix(in srgb, var(--primary) 26%, transparent);
+}
+

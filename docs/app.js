@@ -109,6 +109,7 @@
     galLimit: 36,
 
     // Booking
+    prevTab: "home",
     bookingTab: "kiotviet", // 'kiotviet' | 'kiotviet_hotel'
     bookingRoomId: DATA.rooms[0]?.id || "a_class",
     checkIn: formatDateInput(1),
@@ -278,13 +279,22 @@
 
   function switchTab(tab, scrollTop = true) {
     stopHistoryCardSlideshow();
-    const prevIdx = TAB_ORDER.indexOf(state.activeTab);
+    const prevTab = state.activeTab;
+    const prevIdx = TAB_ORDER.indexOf(prevTab);
     const nextIdx = TAB_ORDER.indexOf(tab);
     const dirClass = prevIdx !== -1 && nextIdx !== -1 && prevIdx !== nextIdx
       ? (nextIdx > prevIdx ? "slide-right" : "slide-left")
       : "";
 
+    if (tab === "booking" && prevTab && prevTab !== "booking") {
+      state.prevTab = prevTab;
+    }
+
     state.activeTab = tab;
+    const isBooking = tab === "booking";
+    document.documentElement.classList.toggle("is-booking-tab", isBooking);
+    document.body.classList.toggle("is-booking-tab", isBooking);
+
     document.querySelectorAll(".tab-panel").forEach((p) => {
       p.classList.remove("active", "slide-right", "slide-left");
     });
@@ -292,7 +302,7 @@
     if (target) {
       void target.offsetWidth;
       target.classList.add("active");
-      if (dirClass) target.classList.add(dirClass);
+      if (dirClass && !isBooking) target.classList.add(dirClass);
     }
 
     document.querySelectorAll("[data-tab]").forEach((btn) => {
@@ -301,7 +311,11 @@
       }
     });
     renderTab(tab);
-    if (scrollTop) window.scrollTo({ top: 0, behavior: "smooth" });
+    if (isBooking) {
+      window.scrollTo(0, 0);
+    } else if (scrollTop) {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
     if (location.hash !== "#" + tab) {
       history.replaceState(null, "", "#" + tab);
     }
@@ -874,9 +888,10 @@
   function renderGallery() {
     const el = document.getElementById("tab-gallery");
     const isHotelTab = state.galBranch === "CHIAN_HOTEL";
-    const chian1Count = DATA.gallery.filter((p) => p.branchId === "CHIAN_1").length;
-    const chian2Count = DATA.gallery.filter((p) => p.branchId === "CHIAN_2").length;
-    const hotelPhotos = DATA.gallery.filter((p) => p.branchId === "CHIAN_HOTEL");
+    const uniqueAll = DATA.gallery.filter((p) => !p.dupInAll);
+    const chian1Count = uniqueAll.filter((p) => p.branchId === "CHIAN_1").length;
+    const chian2Count = uniqueAll.filter((p) => p.branchId === "CHIAN_2").length;
+    const hotelPhotos = uniqueAll.filter((p) => p.branchId === "CHIAN_HOTEL");
 
     const branchFiltered = DATA.gallery.filter((p) => {
       if (state.galBranch === "CHIAN_1") return p.branchId === "CHIAN_1";
@@ -884,11 +899,12 @@
       if (state.galBranch === "CHIAN_HOTEL") return p.branchId === "CHIAN_HOTEL";
       return true;
     });
+    const branchUniqueAll = branchFiltered.filter((p) => !p.dupInAll);
     const albumsAvailable = ["ALL", ...new Set(branchFiltered.map((p) => p.album))];
     if (!albumsAvailable.includes(state.galAlbum)) state.galAlbum = "ALL";
 
     const finalPhotos =
-      state.galAlbum === "ALL" ? branchFiltered : branchFiltered.filter((p) => p.album === state.galAlbum);
+      state.galAlbum === "ALL" ? branchUniqueAll : branchFiltered.filter((p) => p.album === state.galAlbum);
     const visible = finalPhotos.slice(0, state.galLimit);
 
     el.innerHTML = `
@@ -899,7 +915,7 @@
           <p class="eyebrow" style="color:rgba(255,248,240,0.85);">NINH BÌNH • HOA LƯ &amp; HANG MÚA</p>
           <h1>Chian Homes</h1>
           <p style="margin:0; font-size:13px; letter-spacing:0.14em; text-transform:uppercase; opacity:0.9;">
-            ${t(`BỘ SƯU TẬP ${DATA.gallery.length} ẢNH HD THỰC TẾ`, `${DATA.gallery.length} HD AUTHENTIC PHOTOGRAPHS`)}
+            ${t(`BỘ SƯU TẬP ${uniqueAll.length} ẢNH HD THỰC TẾ`, `${uniqueAll.length} HD AUTHENTIC PHOTOGRAPHS`)}
           </p>
         </div>
       </div>
@@ -908,7 +924,7 @@
         <div class="gallery-toolbar-top">
           <div class="chip-row">
             ${[
-              ["ALL", `${t("TẤT CẢ", "ALL")} (${DATA.gallery.length})`],
+              ["ALL", `${t("TẤT CẢ", "ALL")} (${uniqueAll.length})`],
               ["CHIAN_1", `CHIAN 1 (${chian1Count})`],
               ["CHIAN_2", `CHIAN 2 (${chian2Count})`],
               ["CHIAN_HOTEL", hotelPhotos.length ? `CHIAN HOTEL (${hotelPhotos.length})` : t("CHIAN HOTEL (Sắp cập nhật)", "CHIAN HOTEL (Soon)")],
@@ -925,7 +941,7 @@
             ? (() => {
                 const activeAlbumCount =
                   state.galAlbum === "ALL"
-                    ? branchFiltered.length
+                    ? branchUniqueAll.length
                     : branchFiltered.filter((p) => p.album === state.galAlbum).length;
                 return `<div class="album-dropdown ${state.galAlbumOpen ? "open" : ""}" id="galAlbumDropdown">
                   <button type="button" class="album-dropdown-trigger" id="galAlbumTrigger" aria-haspopup="listbox" aria-expanded="${state.galAlbumOpen ? "true" : "false"}">
@@ -935,7 +951,7 @@
                   <div class="album-dropdown-menu" role="listbox" aria-label="${t("Chọn album ảnh", "Select photo album")}">
                     ${albumsAvailable
                       .map((a) => {
-                        const cnt = a === "ALL" ? branchFiltered.length : branchFiltered.filter((p) => p.album === a).length;
+                        const cnt = a === "ALL" ? branchUniqueAll.length : branchFiltered.filter((p) => p.album === a).length;
                         const isActive = state.galAlbum === a;
                         return `<button type="button" role="option" aria-selected="${isActive ? "true" : "false"}" class="album-dropdown-item ${isActive ? "active" : ""}" data-galbum="${esc(a)}">
                           <span>${isActive ? "✓ " : ""}${esc(albumLabel(a))}</span>
@@ -1046,7 +1062,7 @@
     });
   }
 
-  // ---------- 4. BOOKING (Edge-to-edge embedded KiotViet web booking portal) ----------
+  // ---------- 4. BOOKING (Full-viewport single-scroll embedded KiotViet portal) ----------
   function renderBooking() {
     const el = document.getElementById("tab-booking");
     const hotelKiotUrl = DATA.meta.chianHotelKiotVietUrl || "https://bookhotel.kiotviet.vn/chianhotel";
@@ -1055,26 +1071,40 @@
 
     el.innerHTML = `
       <div class="kiotviet-topbar">
-        <div class="segmented-tabs">
-          <button class="seg-btn ${!isHotelKiot ? "active" : ""}" data-btab="kiotviet">${t("Chian Homestay", "Chian Homestay")}</button>
-          <button class="seg-btn ${isHotelKiot ? "active" : ""}" data-btab="kiotviet_hotel">${t("Chian Hotel", "Chian Hotel")}</button>
+        <div class="kiotviet-topbar-inner">
+          <button type="button" class="booking-back-btn" id="bookingBackBtn" aria-label="${t("Quay lại", "Back")}">
+            <span aria-hidden="true">←</span>
+            <span class="booking-back-label">${t("Quay lại", "Back")}</span>
+          </button>
+          <div class="segmented-tabs kiotviet-branch-tabs">
+            <button class="seg-btn ${!isHotelKiot ? "active" : ""}" data-btab="kiotviet">${t("Chian Homestay", "Chian Homestay")}</button>
+            <button class="seg-btn ${isHotelKiot ? "active" : ""}" data-btab="kiotviet_hotel">${t("Chian Hotel", "Chian Hotel")}</button>
+          </div>
+          <a class="booking-ext-btn" href="${esc(activeKiotUrl)}" target="_blank" rel="noopener" title="${t("Mở trang đặt phòng trong tab mới", "Open booking in new tab")}">
+            <span class="booking-ext-label">${t("Mở tab mới", "New tab")}</span>
+            <span aria-hidden="true">↗</span>
+          </a>
         </div>
-        <a class="btn btn-primary btn-sm" href="${esc(activeKiotUrl)}" target="_blank" rel="noopener">
-          ${isHotelKiot ? t("Mở tab mới • Chian Hotel ↗", "Open Chian Hotel ↗") : t("Mở tab mới • Chian Homestay ↗", "Open Booking ↗")}
-        </a>
       </div>
 
       <div class="kiotviet-fullbleed">
-        <iframe src="${esc(activeKiotUrl)}" title="${isHotelKiot ? "Đặt phòng Chian Hotel" : "Đặt phòng Chian Homestay"}" loading="eager" referrerpolicy="no-referrer-when-downgrade"></iframe>
+        <iframe
+          src="${esc(activeKiotUrl)}"
+          title="${isHotelKiot ? "Đặt phòng Chian Hotel" : "Đặt phòng Chian Homestay"}"
+          loading="eager"
+          referrerpolicy="no-referrer-when-downgrade"
+          allow="payment *; geolocation *"
+        ></iframe>
       </div>
-
-      <p class="kiotviet-footnote">
-        ${t(
-          "Nếu trang đặt phòng không tải được trên trình duyệt, bấm nút 'Mở tab mới' ở góc trên.",
-          "If the embedded booking view does not load in your browser, use the 'Open' button above."
-        )}
-      </p>
     `;
+
+    const backBtn = el.querySelector("#bookingBackBtn");
+    if (backBtn) {
+      backBtn.onclick = () => {
+        const dest = state.prevTab && state.prevTab !== "booking" ? state.prevTab : "home";
+        switchTab(dest);
+      };
+    }
 
     el.querySelectorAll("[data-btab]").forEach((btn) => {
       btn.onclick = () => {
@@ -1255,7 +1285,7 @@
                 <div class="history-card-body">
                   <h3 class="branch-title" style="font-size:17.5px;">${esc(isEn() ? s.nameEn : s.nameVi)}</h3>
                   <p style="margin:0; font-size:12px; color:var(--secondary); font-weight:600;">${esc(isEn() ? s.locationEn : s.locationVi)}</p>
-                  <p style="margin:4px 0 0; font-size:13px; color:var(--text-muted);">${esc(isEn() ? s.descriptionEn : s.descriptionVi)}</p>
+                  <p class="hist-card-excerpt">${esc((isEn() ? s.descriptionEn : s.descriptionVi).split(/\n\n+/)[0])}</p>
                 </div>
               </article>`;
             })
@@ -1402,26 +1432,54 @@
     let imgs = [];
     let bodyContent = "";
 
+    const renderRichParagraphs = (text) => {
+      const paras = String(text || "")
+        .split(/\n\n+/)
+        .map((p) => p.trim())
+        .filter(Boolean);
+      return `<div class="hist-rich-text">${paras.map((p) => `<p>${esc(p)}</p>`).join("")}</div>`;
+    };
+    const renderBulletBox = (title, items) => {
+      if (!items || !items.length) return "";
+      return `
+        <div class="hist-section-box">
+          <div class="eyebrow" style="margin-bottom:8px;">${esc(title)}</div>
+          <ul class="hist-bullet-list">${items.map((it) => `<li>${esc(it)}</li>`).join("")}</ul>
+        </div>
+      `;
+    };
+
     if (type === "chapter") {
       const c = H.chapters.find((x) => x.id === id);
       if (!c) return;
       itemTitle = isEn() ? c.titleEn : c.titleVi;
       imgs = c.images && c.images.length ? c.images : [c.image];
+      const milestones = isEn() ? c.keyMilestonesEn : c.keyMilestonesVi;
+      const legacy = isEn() ? c.legacyEn : c.legacyVi;
       bodyContent = `
         <div class="modal-body" style="padding-top:16px;">
           <p class="eyebrow">${esc(c.orderLabel)} &bull; ${esc(c.yearSpan)} &bull; ${esc(isEn() ? c.capitalEn : c.capitalVi)}</p>
           <h2 class="section-title">${esc(itemTitle)}</h2>
-          <p style="margin:12px 0; color:var(--text-muted);">${esc(isEn() ? c.storyEn : c.storyVi)}</p>
+          ${renderRichParagraphs(isEn() ? c.storyEn : c.storyVi)}
+          ${renderBulletBox(t("Mốc lịch sử nổi bật", "Key historical milestones"), milestones)}
           <div class="grid-2" style="margin-top:14px;">
             <div class="card" style="padding:14px; background:var(--surface-mid);">
               <div class="eyebrow">${t("Việt Nam", "Vietnam")}</div>
-              <div style="font-size:13.5px;">${esc(isEn() ? c.vietnamEventEn : c.vietnamEventVi)}</div>
+              <div style="font-size:13.5px; line-height:1.55;">${esc(isEn() ? c.vietnamEventEn : c.vietnamEventVi)}</div>
             </div>
             <div class="card" style="padding:14px; background:var(--surface-mid);">
               <div class="eyebrow">${t("Thế giới cùng thời", "World context")}</div>
-              <div style="font-size:13.5px;">${esc(isEn() ? c.worldEventEn : c.worldEventVi)}</div>
+              <div style="font-size:13.5px; line-height:1.55;">${esc(isEn() ? c.worldEventEn : c.worldEventVi)}</div>
             </div>
           </div>
+          ${
+            legacy
+              ? `<div class="hist-legacy-box">
+                  <div class="eyebrow" style="margin-bottom:4px;">${t("Giá trị & Dấu ấn lịch sử", "Enduring legacy")}</div>
+                  <p style="margin:0; font-size:13.5px; line-height:1.6;">${esc(legacy)}</p>
+                </div>`
+              : ""
+          }
         </div>
       `;
     } else if (type === "figure") {
@@ -1429,13 +1487,17 @@
       if (!f) return;
       itemTitle = isEn() ? f.nameEn : f.nameVi;
       imgs = f.images && f.images.length ? f.images : [f.image];
+      const achievements = isEn() ? f.achievementsEn : f.achievementsVi;
+      const quote = isEn() ? f.famousQuoteEn : f.famousQuoteVi;
       bodyContent = `
         <div class="modal-body" style="padding-top:16px;">
           <p class="eyebrow">${esc(isEn() ? f.dynastyEn : f.dynastyVi)} &bull; ${esc(f.years)}</p>
           <h2 class="section-title">${esc(itemTitle)}</h2>
           <p style="font-weight:600; color:var(--secondary); margin:6px 0 12px;">${esc(isEn() ? f.roleEn : f.roleVi)}</p>
-          <p style="margin:0 0 14px; color:var(--text-muted);">${esc(isEn() ? f.bioEn : f.bioVi)}</p>
-          <div class="card" style="padding:12px 14px; background:var(--surface-mid); font-size:13px;">
+          ${quote ? `<blockquote class="hist-quote-box">${esc(quote)}</blockquote>` : ""}
+          ${renderRichParagraphs(isEn() ? f.bioEn : f.bioVi)}
+          ${renderBulletBox(t("Công lao & Dấu ấn tiêu biểu", "Major achievements"), achievements)}
+          <div class="card" style="padding:12px 14px; background:var(--surface-mid); font-size:13px; margin-top:14px; line-height:1.55;">
             <strong>${t("Ghi chú sử liệu:", "Historical note:")}</strong> ${esc(isEn() ? f.sourceNoteEn : f.sourceNoteVi)}
           </div>
         </div>
@@ -1445,13 +1507,24 @@
       if (!s) return;
       itemTitle = isEn() ? s.nameEn : s.nameVi;
       imgs = s.images && s.images.length ? s.images : [s.image];
+      const highlights = isEn() ? s.highlightsEn : s.highlightsVi;
+      const visitInfo = isEn() ? s.visitInfoEn : s.visitInfoVi;
       bodyContent = `
         <div class="modal-body" style="padding-top:16px;">
           <p class="eyebrow">${esc(isEn() ? s.locationEn : s.locationVi)} &bull; ${esc(isEn() ? s.periodEn : s.periodVi)}</p>
           <h2 class="section-title">${esc(itemTitle)}</h2>
-          <p style="margin:12px 0; color:var(--text-muted);">${esc(isEn() ? s.descriptionEn : s.descriptionVi)}</p>
-          <div class="card" style="padding:12px 14px; background:var(--tertiary-container); color:var(--on-tertiary-container); font-size:13px;">
-            <strong>${t("Gợi ý tham quan:", "Observation tip:")}</strong> ${esc(isEn() ? s.observationTipEn : s.observationTipVi)}
+          ${renderRichParagraphs(isEn() ? s.descriptionEn : s.descriptionVi)}
+          ${renderBulletBox(t("Điểm đặc sắc không thể bỏ qua", "Notable highlights"), highlights)}
+          ${
+            visitInfo
+              ? `<div class="hist-legacy-box">
+                  <div class="eyebrow" style="margin-bottom:4px;">${t("Thông tin tham quan", "Visitor guide")}</div>
+                  <p style="margin:0; font-size:13.5px; line-height:1.6;">${esc(visitInfo)}</p>
+                </div>`
+              : ""
+          }
+          <div class="card" style="padding:12px 14px; background:var(--tertiary-container); color:var(--on-tertiary-container); font-size:13px; margin-top:12px; line-height:1.55;">
+            <strong>${t("Gợi ý cảm nhận:", "Observation tip:")}</strong> ${esc(isEn() ? s.observationTipEn : s.observationTipVi)}
           </div>
         </div>
       `;
