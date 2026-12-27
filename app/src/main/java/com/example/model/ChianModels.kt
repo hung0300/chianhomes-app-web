@@ -32,7 +32,7 @@ enum class GalleryAlbum(
 enum class RoomFilterBranch(val label: String) {
     ALL("Tất cả cơ sở"),
     CHIAN_1("Chian 1 Hoa Lư"),
-    CHIAN_2("Chian 2 Hang Múa"),
+    CHIAN_HOTEL("Chian Hotel"),
     FAVORITES("Đã yêu thích"),
 }
 

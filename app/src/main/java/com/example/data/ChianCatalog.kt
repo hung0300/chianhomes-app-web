@@ -26,7 +26,7 @@ object ChianCatalog {
             name = "Chian 1 • Homestay Hoa Lư",
             subtitle = "Hồ bơi sân vườn & Phố cổ Hoa Lư",
             address = "45 Đường Đinh Điền, Phường Tân Thành, TP. Hoa Lư, Ninh Bình",
-            geoUri = "geo:20.2665,105.9619?q=45+Đinh+Điền,+Hoa+Lư,+Ninh+Bình",
+            geoUri = "https://maps.app.goo.gl/Xk4FNDvAutukYEtP9",
             highlights = listOf(
                 "Bể bơi 4 mùa mini riêng tại hạng A & Family",
                 "Kiến trúc mái ngói đỏ & tường gạch hoa gió",
@@ -43,7 +43,7 @@ object ChianCatalog {
             name = "Chian 2 • Mua Cave & Dorm",
             subtitle = "Cafe, Bể cá Koi, Bãi cát trắng & Dorm 8 cabin",
             address = "Khu du lịch Hang Múa, Thôn Khê Hạ, TP. Hoa Lư, Ninh Bình",
-            geoUri = "geo:20.2314,105.9372?q=Hang+Múa,+Khê+Hạ,+Hoa+Lư,+Ninh+Bình",
+            geoUri = "https://maps.app.goo.gl/3akGiNgqNs9kPkUM8",
             highlights = listOf(
                 "Cách khu du lịch Hang Múa chỉ 100m",
                 "Sát sông Sào Khê với view mặt sông thoáng đãng",
@@ -60,7 +60,7 @@ object ChianCatalog {
             name = "Chian Hotel • 75 Trịnh Tú",
             subtitle = "Khách sạn boutique sắp đi vào hoạt động",
             address = "75 Đường Trịnh Tú, Khu đô thị Xuân Thành, TP. Hoa Lư, Ninh Bình",
-            geoUri = "geo:20.2732,105.9641?q=75+Trịnh+Tú,+Hoa+Lư,+Ninh+Bình",
+            geoUri = "https://maps.app.goo.gl/zynbY59mpFyYX5Pt5",
             highlights = listOf(
                 "Sắp đi vào hoạt động tại 75 Trịnh Tú",
                 "Vị trí trung tâm KĐT Xuân Thành, Hoa Lư",

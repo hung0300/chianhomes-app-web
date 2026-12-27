@@ -65,6 +65,7 @@ data class HistoryChapter(
     val eraGroup: EraGroup = EraGroup.MEDIEVAL,
     val highlightHoaLu: Boolean = false,
     @DrawableRes val imageRes: Int,
+    val galleryImages: List<Int> = listOf(imageRes),
 )
 
 data class HistoricalFigure(
@@ -83,6 +84,7 @@ data class HistoricalFigure(
     val sourceNoteEn: String,
     val highlightHoaLu: Boolean = false,
     @DrawableRes val imageRes: Int,
+    val galleryImages: List<Int> = listOf(imageRes),
 )
 
 data class HeritageSiteArtifact(
@@ -102,6 +104,7 @@ data class HeritageSiteArtifact(
     val mapX: Float,
     val mapY: Float,
     @DrawableRes val imageRes: Int,
+    val galleryImages: List<Int> = listOf(imageRes),
 ) {
     val isHoaLuNinhBinh: Boolean get() = region == HeritageRegion.HOA_LU
 }

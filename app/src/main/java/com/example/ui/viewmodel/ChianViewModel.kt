@@ -159,7 +159,7 @@ class ChianViewModel(application: Application) : AndroidViewModel(application) {
             val branchMatches = when (local.branchFilter) {
                 RoomFilterBranch.ALL -> true
                 RoomFilterBranch.CHIAN_1 -> room.branchId == BranchId.CHIAN_1
-                RoomFilterBranch.CHIAN_2 -> room.branchId == BranchId.CHIAN_2
+                RoomFilterBranch.CHIAN_HOTEL -> false
                 RoomFilterBranch.FAVORITES -> room.id in favorites
             }
             val capacityMatches = when (local.capacityFilter) {

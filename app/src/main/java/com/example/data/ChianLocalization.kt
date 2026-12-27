@@ -43,6 +43,7 @@ data class LocalizedContent(
     val branchAllShort: String get() = if (isEn) "All" else "Tất cả"
     val branch1Short: String get() = if (isEn) "Chian 1 Hoa Lu" else "Chian 1 Hoa Lư"
     val branch2Short: String get() = if (isEn) "Chian 2 Mua Cave" else "Chian 2 Hang Múa"
+    val branchHotelShort: String get() = "Chian Hotel"
     val nightsLabel: String get() = if (isEn) "Nights" else "Số đêm lưu trú"
     val checkInOutHint: String
         get() = if (isEn) "Check-in 14:00 • Check-out 12:00" else "Nhận phòng 14:00 • Trả phòng 12:00"
@@ -158,9 +159,9 @@ data class LocalizedContent(
     val tabKiotVietHotel: String get() = if (isEn) "Chian Hotel" else "Chian Hotel"
     val kiotVietInfoBanner: String
         get() = if (isEn) {
-            "Direct online booking & QR payment for Chian Homestay Hoa Lu & Mua Cave."
+            "Direct online booking & QR payment for Chian Homestay (45 Dinh Dien, Hoa Lu)."
         } else {
-            "Đặt phòng trực tuyến & thanh toán QR chính thức cho Chian Homestay Hoa Lư & Hang Múa."
+            "Đặt phòng trực tuyến & thanh toán QR chính thức cho Chian Homestay (45 Đinh Điền, Hoa Lư)."
         }
     val kiotVietHotelInfoBanner: String
         get() = if (isEn) {
@@ -232,7 +233,7 @@ data class LocalizedContent(
         when (filter) {
             RoomFilterBranch.ALL -> "All branches"
             RoomFilterBranch.CHIAN_1 -> "Chian 1 Hoa Lu"
-            RoomFilterBranch.CHIAN_2 -> "Chian 2 Mua Cave"
+            RoomFilterBranch.CHIAN_HOTEL -> "Chian Hotel"
             RoomFilterBranch.FAVORITES -> "Favorites"
         }
     } else filter.label

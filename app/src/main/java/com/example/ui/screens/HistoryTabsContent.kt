@@ -238,14 +238,35 @@ fun TimelineSection(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
-                            Image(
-                                painter = painterResource(id = chapter.imageRes),
-                                contentDescription = if (isEn) chapter.titleEn else chapter.titleVi,
-                                contentScale = ContentScale.Crop,
+                            Box(
                                 modifier = Modifier
                                     .size(64.dp)
                                     .clip(MaterialTheme.shapes.small),
-                            )
+                            ) {
+                                Image(
+                                    painter = painterResource(id = chapter.imageRes),
+                                    contentDescription = if (isEn) chapter.titleEn else chapter.titleVi,
+                                    contentScale = ContentScale.Crop,
+                                    modifier = Modifier.fillMaxSize(),
+                                )
+                                if (chapter.galleryImages.size > 1) {
+                                    Surface(
+                                        color = Color(0xCC1E120B),
+                                        shape = MaterialTheme.shapes.extraSmall,
+                                        modifier = Modifier
+                                            .align(Alignment.BottomEnd)
+                                            .padding(3.dp),
+                                    ) {
+                                        Text(
+                                            text = "${chapter.galleryImages.size} ${if (isEn) "img" else "ảnh"}",
+                                            fontSize = 8.5.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            color = Color(0xFFFFF5E6),
+                                            modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp),
+                                        )
+                                    }
+                                }
+                            }
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     text = if (isEn) chapter.titleEn else chapter.titleVi,
@@ -424,14 +445,35 @@ fun FiguresSection(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        Image(
-                            painter = painterResource(id = fig.imageRes),
-                            contentDescription = if (isEn) fig.nameEn else fig.nameVi,
-                            contentScale = ContentScale.Crop,
+                        Box(
                             modifier = Modifier
                                 .size(68.dp)
                                 .clip(MaterialTheme.shapes.small),
-                        )
+                        ) {
+                            Image(
+                                painter = painterResource(id = fig.imageRes),
+                                contentDescription = if (isEn) fig.nameEn else fig.nameVi,
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.fillMaxSize(),
+                            )
+                            if (fig.galleryImages.size > 1) {
+                                Surface(
+                                    color = Color(0xCC1E120B),
+                                    shape = MaterialTheme.shapes.extraSmall,
+                                    modifier = Modifier
+                                        .align(Alignment.BottomEnd)
+                                        .padding(3.dp),
+                                ) {
+                                    Text(
+                                        text = "${fig.galleryImages.size} ${if (isEn) "img" else "ảnh"}",
+                                        fontSize = 8.5.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = Color(0xFFFFF5E6),
+                                        modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp),
+                                    )
+                                }
+                            }
+                        }
                         Column(modifier = Modifier.weight(1f)) {
                             Row(
                                 horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -630,92 +672,90 @@ fun HeritagePassportSection(
                     .testTag("heritage_site_card_${site.id}"),
             ) {
                 Column {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(160.dp),
-                    ) {
-                        Image(
-                            painter = painterResource(id = site.imageRes),
-                            contentDescription = if (isEn) site.nameEn else site.nameVi,
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier.fillMaxSize(),
-                        )
-                        Box(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .background(
-                                    Brush.verticalGradient(
-                                        colors = listOf(Color.Transparent, Color(0xCC1E120B)),
-                                        startY = 110f,
+                    HistoryPhotoGalleryPager(
+                        images = site.galleryImages.ifEmpty { listOf(site.imageRes) },
+                        contentDescription = if (isEn) site.nameEn else site.nameVi,
+                        isEn = isEn,
+                        imageHeight = 180.dp,
+                        testTagPrefix = "site_${site.id}_gallery",
+                        modifier = Modifier.padding(start = 10.dp, end = 10.dp, top = 10.dp),
+                        overlayContent = {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .background(
+                                        Brush.verticalGradient(
+                                            colors = listOf(Color.Transparent, Color(0xCC1E120B)),
+                                            startY = 120f,
+                                        ),
                                     ),
-                                ),
-                        )
-                        Row(
-                            modifier = Modifier
-                                .align(Alignment.TopStart)
-                                .padding(10.dp),
-                            horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        ) {
-                            if (site.isNationalTreasure) {
-                                Surface(
-                                    color = chianColors.goldAccent,
-                                    shape = MaterialTheme.shapes.small,
-                                ) {
-                                    Text(
-                                        text = if (isEn) "National Treasure" else "Bảo vật Quốc gia",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        fontWeight = FontWeight.Bold,
-                                        color = Color(0xFF28180E),
-                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                                    )
-                                }
-                            }
-                            if (site.isHoaLuNinhBinh) {
-                                Surface(
-                                    color = Color(0xD95A3B2B),
-                                    shape = MaterialTheme.shapes.small,
-                                ) {
-                                    Text(
-                                        text = if (isEn) "Near Chian Homes" else "Gần Chian Homes",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = Color(0xFFFFF4E4),
-                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                                    )
-                                }
-                            }
-                        }
-                        Column(
-                            modifier = Modifier
-                                .align(Alignment.BottomStart)
-                                .padding(12.dp),
-                        ) {
-                            Text(
-                                text = if (isEn) site.nameEn else site.nameVi,
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = Color(0xFFFFF5E6),
                             )
                             Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                modifier = Modifier
+                                    .align(Alignment.TopStart)
+                                    .padding(10.dp),
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
                             ) {
-                                Icon(
-                                    imageVector = Icons.Filled.LocationOn,
-                                    contentDescription = null,
-                                    tint = Color(0xFFF0C982),
-                                    modifier = Modifier.size(13.dp),
-                                )
-                                Text(
-                                    text = "${if (isEn) site.locationEn else site.locationVi} • ${if (isEn) site.periodEn else site.periodVi}",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = Color(0xFFEDE0CE),
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
+                                if (site.isNationalTreasure) {
+                                    Surface(
+                                        color = chianColors.goldAccent,
+                                        shape = MaterialTheme.shapes.small,
+                                    ) {
+                                        Text(
+                                            text = if (isEn) "National Treasure" else "Bảo vật Quốc gia",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            fontWeight = FontWeight.Bold,
+                                            color = Color(0xFF28180E),
+                                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                                        )
+                                    }
+                                }
+                                if (site.isHoaLuNinhBinh) {
+                                    Surface(
+                                        color = Color(0xD95A3B2B),
+                                        shape = MaterialTheme.shapes.small,
+                                    ) {
+                                        Text(
+                                            text = if (isEn) "Near Chian Homes" else "Gần Chian Homes",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = Color(0xFFFFF4E4),
+                                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                                        )
+                                    }
+                                }
                             }
-                        }
-                    }
+                            Column(
+                                modifier = Modifier
+                                    .align(Alignment.BottomStart)
+                                    .padding(12.dp),
+                            ) {
+                                Text(
+                                    text = if (isEn) site.nameEn else site.nameVi,
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color(0xFFFFF5E6),
+                                )
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Filled.LocationOn,
+                                        contentDescription = null,
+                                        tint = Color(0xFFF0C982),
+                                        modifier = Modifier.size(13.dp),
+                                    )
+                                    Text(
+                                        text = "${if (isEn) site.locationEn else site.locationVi} • ${if (isEn) site.periodEn else site.periodVi}",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = Color(0xFFEDE0CE),
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                }
+                            }
+                        },
+                    )
 
                     Column(modifier = Modifier.padding(14.dp)) {
                         Text(

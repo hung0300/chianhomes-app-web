@@ -41,6 +41,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -59,6 +60,7 @@ import com.example.ui.components.MediterraneanOliveDivider
 import com.example.ui.components.ScientificMetricCell
 import com.example.ui.components.SectionHeader
 import com.example.ui.components.ThemeToggleButton
+import com.example.ui.components.launchExternalUri
 import com.example.ui.viewmodel.ChianUiState
 
 @Composable
@@ -71,6 +73,7 @@ fun RoomsScreen(
     onToggleFavorite: (String) -> Unit,
     onOpenRoomDetail: (String) -> Unit,
     onBookRoom: (String) -> Unit,
+    onOpenHotelBooking: () -> Unit = {},
     onToggleLanguage: () -> Unit,
     onToggleTheme: () -> Unit,
     modifier: Modifier = Modifier,
@@ -177,7 +180,95 @@ fun RoomsScreen(
             }
         }
 
-        if (uiState.filteredRooms.isEmpty()) {
+        if (uiState.branchFilter == RoomFilterBranch.CHIAN_HOTEL) {
+            item {
+                val context = LocalContext.current
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("rooms_chian_hotel_card"),
+                    shape = MaterialTheme.shapes.large,
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.25f)),
+                ) {
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(200.dp),
+                        ) {
+                            Image(
+                                painter = painterResource(id = R.drawable.real_chian1_night_walk),
+                                contentDescription = "Chian Hotel 75 Trịnh Tú",
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.fillMaxSize(),
+                            )
+                            Surface(
+                                color = MaterialTheme.colorScheme.primary,
+                                shape = MaterialTheme.shapes.small,
+                                modifier = Modifier
+                                    .align(Alignment.TopStart)
+                                    .padding(12.dp),
+                            ) {
+                                Text(
+                                    text = if (l10n.isEn) "Coming soon" else "Sắp đi vào hoạt động",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onPrimary,
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                                )
+                            }
+                        }
+                        Column(
+                            modifier = Modifier.padding(18.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            Text(
+                                text = "Chian Hotel • 75 Trịnh Tú",
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSurface,
+                            )
+                            Text(
+                                text = if (l10n.isEn) {
+                                    "75 Trinh Tu St, Xuan Thanh Urban Area, Hoa Lu City, Ninh Binh. Opening soon with modern boutique rooms — you can already check rates and reserve online."
+                                } else {
+                                    "75 Đường Trịnh Tú, Khu đô thị Xuân Thành, TP. Hoa Lư, Ninh Bình. Khách sạn boutique sắp đi vào hoạt động — quý khách đã có thể xem phòng & đặt trước trực tuyến."
+                                },
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            ) {
+                                Button(
+                                    onClick = onOpenHotelBooking,
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .height(48.dp)
+                                        .testTag("rooms_book_chian_hotel_btn"),
+                                    shape = MaterialTheme.shapes.medium,
+                                ) {
+                                    Text(if (l10n.isEn) "Book Chian Hotel" else "Đặt Chian Hotel")
+                                }
+                                OutlinedButton(
+                                    onClick = { context.launchExternalUri("https://maps.app.goo.gl/zynbY59mpFyYX5Pt5") },
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .height(48.dp)
+                                        .testTag("rooms_chian_hotel_map_btn"),
+                                    shape = MaterialTheme.shapes.medium,
+                                ) {
+                                    Text(if (l10n.isEn) "Google Maps" else "Xem bản đồ")
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        } else if (uiState.filteredRooms.isEmpty()) {
             item {
                 Card(
                     modifier = Modifier.fillMaxWidth(),

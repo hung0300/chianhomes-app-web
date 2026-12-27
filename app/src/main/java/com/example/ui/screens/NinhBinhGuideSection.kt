@@ -1,10 +1,5 @@
 package com.example.ui.screens
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
@@ -37,8 +32,6 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ConfirmationNumber
 import androidx.compose.material.icons.filled.Directions
-import androidx.compose.material.icons.filled.Fullscreen
-import androidx.compose.material.icons.filled.FullscreenExit
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.OpenInBrowser
@@ -56,9 +49,8 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.window.Dialog
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -171,8 +163,6 @@ fun NinhBinhDistanceGuideSection(
     var selectedOrigin by rememberSaveable { mutableStateOf(NinhBinhOrigin.CHIAN_1) }
     var selectedCategory by rememberSaveable { mutableStateOf<SpotCategory?>(null) }
     var selectedSpotId by rememberSaveable { mutableStateOf(spots.first().id) }
-    var showOverviewMap by rememberSaveable { mutableStateOf(false) }
-    var showFullscreenMap by remember { mutableStateOf(false) }
     var popupSpotId by remember { mutableStateOf<String?>(null) }
     val popupSpot = popupSpotId?.let { id -> spots.firstOrNull { it.id == id } }
 
@@ -186,12 +176,8 @@ fun NinhBinhDistanceGuideSection(
             ?: spots.first()
     }
 
-    // Automatically show province map when the selected spot is outside the zoomed Hoa Lu frame
-    val effectiveBounds = if (showOverviewMap || !HOA_LU_MAP_BOUNDS.contains(selectedSpot.lat, selectedSpot.lng)) {
-        OVERVIEW_MAP_BOUNDS
-    } else {
-        HOA_LU_MAP_BOUNDS
-    }
+    // Always display full Ninh Binh province overview map
+    val effectiveBounds = OVERVIEW_MAP_BOUNDS
 
     val selectedDistanceKm = selectedSpot.distanceFrom(selectedOrigin)
     val selectedMinutes = selectedSpot.minutesEstimate(selectedDistanceKm)
@@ -300,65 +286,6 @@ fun NinhBinhDistanceGuideSection(
                     }
                 }
 
-                // Map scope toggle: Hoa Lu close-up vs Full Ninh Binh province
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 12.dp, vertical = 4.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    listOf(
-                        false to (if (isEn) "Hoa Lu Zoom" else "Hoa Lư & lân cận"),
-                        true to (if (isEn) "Full Province" else "Toàn tỉnh Ninh Bình"),
-                    ).forEach { (overview, label) ->
-                        val active = (effectiveBounds == OVERVIEW_MAP_BOUNDS) == overview
-                        Surface(
-                            onClick = {
-                                showOverviewMap = overview
-                                if (!overview && !HOA_LU_MAP_BOUNDS.contains(selectedSpot.lat, selectedSpot.lng)) {
-                                    selectedSpotId = "hang_mua"
-                                }
-                            },
-                            shape = MaterialTheme.shapes.small,
-                            color = if (active) {
-                                MaterialTheme.colorScheme.secondaryContainer
-                            } else {
-                                MaterialTheme.colorScheme.surfaceContainer
-                            },
-                            border = BorderStroke(
-                                1.dp,
-                                if (active) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f),
-                            ),
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(48.dp)
-                                .testTag(if (overview) "nb_map_mode_overview" else "nb_map_mode_hoalu"),
-                        ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.Center,
-                                modifier = Modifier.padding(horizontal = 8.dp),
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Filled.Map,
-                                    contentDescription = null,
-                                    tint = if (active) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.size(16.dp),
-                                )
-                                Spacer(modifier = Modifier.width(6.dp))
-                                Text(
-                                    text = label,
-                                    style = MaterialTheme.typography.labelMedium,
-                                    fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
-                                    color = if (active) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
-                            }
-                        }
-                    }
-                }
-
                 Spacer(modifier = Modifier.height(6.dp))
 
                 InteractiveNinhBinhMap(
@@ -373,176 +300,13 @@ fun NinhBinhDistanceGuideSection(
                         selectedSpotId = spot.id
                         popupSpotId = spot.id
                     },
-                    onToggleFullscreen = { showFullscreenMap = true },
                     modifier = Modifier
                         .fillMaxWidth()
                         .aspectRatio(effectiveBounds.aspectRatio)
                         .clip(MaterialTheme.shapes.small),
                 )
 
-                if (showFullscreenMap) {
-                    var fullscreenPopupId by remember { mutableStateOf<String?>(null) }
-                    val fsPopupSpot = fullscreenPopupId?.let { id -> spots.firstOrNull { it.id == id } }
-                    Dialog(
-                        onDismissRequest = {
-                            showFullscreenMap = false
-                            fullscreenPopupId = null
-                        },
-                        properties = DialogProperties(
-                            usePlatformDefaultWidth = false,
-                            decorFitsSystemWindows = false,
-                        ),
-                    ) {
-                        Surface(
-                            modifier = Modifier.fillMaxSize(),
-                            color = MaterialTheme.colorScheme.background,
-                        ) {
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .padding(top = 42.dp, bottom = 16.dp),
-                            ) {
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(horizontal = 12.dp, vertical = 6.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                ) {
-                                    Column(modifier = Modifier.weight(1f)) {
-                                        Text(
-                                            text = if (isEn) "Ninh Binh Map" else "Bản đồ du lịch Ninh Bình",
-                                            style = MaterialTheme.typography.titleMedium,
-                                            fontWeight = FontWeight.Bold,
-                                            color = MaterialTheme.colorScheme.onBackground,
-                                        )
-                                        Text(
-                                            text = if (isEn) "Pinch with 2 fingers to zoom • Tap pin for details" else "Chụm 2 ngón để phóng to • Chạm điểm để xem chi tiết",
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        )
-                                    }
-                                    IconButton(
-                                        onClick = {
-                                            showFullscreenMap = false
-                                            fullscreenPopupId = null
-                                        },
-                                        modifier = Modifier.testTag("nb_map_fullscreen_close"),
-                                    ) {
-                                        Icon(
-                                            imageVector = Icons.Filled.Close,
-                                            contentDescription = if (isEn) "Close fullscreen map" else "Đóng bản đồ toàn màn hình",
-                                        )
-                                    }
-                                }
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(horizontal = 12.dp, vertical = 4.dp),
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                ) {
-                                    listOf(
-                                        false to (if (isEn) "Hoa Lu Zoom" else "Hoa Lư & lân cận"),
-                                        true to (if (isEn) "Full Province" else "Toàn tỉnh Ninh Bình"),
-                                    ).forEach { (overview, label) ->
-                                        val active = (effectiveBounds == OVERVIEW_MAP_BOUNDS) == overview
-                                        Surface(
-                                            onClick = {
-                                                showOverviewMap = overview
-                                                if (!overview && !HOA_LU_MAP_BOUNDS.contains(selectedSpot.lat, selectedSpot.lng)) {
-                                                    selectedSpotId = "hang_mua"
-                                                }
-                                            },
-                                            shape = MaterialTheme.shapes.small,
-                                            color = if (active) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainer,
-                                            border = BorderStroke(
-                                                1.dp,
-                                                if (active) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f),
-                                            ),
-                                            modifier = Modifier
-                                                .weight(1f)
-                                                .height(48.dp),
-                                        ) {
-                                            Box(contentAlignment = Alignment.Center) {
-                                                Text(
-                                                    text = label,
-                                                    style = MaterialTheme.typography.labelMedium,
-                                                    fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
-                                                    maxLines = 1,
-                                                )
-                                            }
-                                        }
-                                    }
-                                }
-                                BoxWithConstraints(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .weight(1f)
-                                        .background(Color(0xFFDFD8CA).copy(alpha = 0.35f))
-                                        .padding(horizontal = 8.dp, vertical = 6.dp),
-                                    contentAlignment = Alignment.Center,
-                                ) {
-                                    val targetRatio = effectiveBounds.aspectRatio
-                                    val boxRatio = if (maxHeight.value > 0f) maxWidth.value / maxHeight.value else targetRatio
-                                    val fittedMapModifier = if (boxRatio > targetRatio) {
-                                        Modifier
-                                            .height(maxHeight)
-                                            .aspectRatio(targetRatio)
-                                    } else {
-                                        Modifier
-                                            .width(maxWidth)
-                                            .aspectRatio(targetRatio)
-                                    }
-
-                                    InteractiveNinhBinhMap(
-                                        effectiveBounds = effectiveBounds,
-                                        filteredSpots = filteredSpots,
-                                        selectedSpot = selectedSpot,
-                                        selectedOrigin = selectedOrigin,
-                                        isEn = isEn,
-                                        isFullscreen = true,
-                                        onSelectOrigin = { selectedOrigin = it },
-                                        onTapSpotPin = { spot ->
-                                            selectedSpotId = spot.id
-                                            fullscreenPopupId = spot.id
-                                        },
-                                        onToggleFullscreen = {
-                                            showFullscreenMap = false
-                                            fullscreenPopupId = null
-                                        },
-                                        modifier = fittedMapModifier
-                                            .clip(MaterialTheme.shapes.medium),
-                                    )
-
-                                    // Translucent bottom card inside fullscreen map (keeps map clear above)
-                                    androidx.compose.animation.AnimatedVisibility(
-                                        visible = fsPopupSpot != null,
-                                        enter = slideInVertically(initialOffsetY = { it / 2 }) + fadeIn(),
-                                        exit = slideOutVertically(targetOffsetY = { it / 2 }) + fadeOut(),
-                                        modifier = Modifier
-                                            .align(Alignment.BottomCenter)
-                                            .fillMaxWidth()
-                                            .padding(horizontal = 6.dp, vertical = 6.dp),
-                                    ) {
-                                        if (fsPopupSpot != null) {
-                                            FullscreenSpotBottomCard(
-                                                spot = fsPopupSpot,
-                                                selectedOrigin = selectedOrigin,
-                                                isEn = isEn,
-                                                onDismiss = { fullscreenPopupId = null },
-                                                onOpenDirections = {
-                                                    context.launchExternalUri(fsPopupSpot.googleMapsDirectionsUrl(selectedOrigin))
-                                                },
-                                            )
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-
-                if (popupSpot != null && !showFullscreenMap) {
+                if (popupSpot != null) {
                     NinhBinhSpotPopupDialog(
                         spot = popupSpot,
                         selectedOrigin = selectedOrigin,
@@ -973,7 +737,6 @@ private fun InteractiveNinhBinhMap(
     isFullscreen: Boolean,
     onSelectOrigin: (NinhBinhOrigin) -> Unit,
     onTapSpotPin: (NinhBinhSpot) -> Unit,
-    onToggleFullscreen: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val chianColors = LocalChianColors.current
@@ -1187,29 +950,6 @@ private fun InteractiveNinhBinhMap(
             verticalArrangement = Arrangement.spacedBy(6.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Surface(
-                shape = MaterialTheme.shapes.small,
-                color = Color(0xF0F4ECE0),
-                border = BorderStroke(1.dp, Color(0x445A3B2B)),
-                shadowElevation = 4.dp,
-            ) {
-                IconButton(
-                    onClick = onToggleFullscreen,
-                    modifier = Modifier
-                        .size(48.dp)
-                        .testTag(if (isFullscreen) "nb_map_fullscreen_exit" else "nb_map_fullscreen"),
-                ) {
-                    Icon(
-                        imageVector = if (isFullscreen) Icons.Filled.FullscreenExit else Icons.Filled.Fullscreen,
-                        contentDescription = if (isFullscreen) {
-                            if (isEn) "Exit fullscreen map" else "Thoát toàn màn hình"
-                        } else {
-                            if (isEn) "Open fullscreen map" else "Phóng to toàn màn hình"
-                        },
-                        tint = Color(0xFF2A1D16),
-                    )
-                }
-            }
             Surface(
                 shape = MaterialTheme.shapes.small,
                 color = Color(0xF0F4ECE0),
@@ -1527,121 +1267,3 @@ private fun NinhBinhSpotPopupDialog(
     }
 }
 
-@Composable
-private fun FullscreenSpotBottomCard(
-    spot: NinhBinhSpot,
-    selectedOrigin: NinhBinhOrigin,
-    isEn: Boolean,
-    onDismiss: () -> Unit,
-    onOpenDirections: () -> Unit,
-) {
-    val chianColors = LocalChianColors.current
-    val km = spot.distanceFrom(selectedOrigin)
-    val mins = spot.minutesEstimate(km)
-    val originShort = when (selectedOrigin) {
-        NinhBinhOrigin.CHIAN_1 -> "Chian 1"
-        NinhBinhOrigin.CHIAN_2 -> "Chian 2"
-        NinhBinhOrigin.CHIAN_HOTEL -> "Chian Hotel*"
-    }
-
-    Surface(
-        shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.84f),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f)),
-        shadowElevation = 6.dp,
-        modifier = Modifier
-            .fillMaxWidth()
-            .testTag("nb_fs_bottom_popup"),
-    ) {
-        Column(
-            modifier = Modifier.padding(12.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                Image(
-                    painter = painterResource(id = spot.imageRes),
-                    contentDescription = if (isEn) spot.nameEn else spot.nameVi,
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier
-                        .size(64.dp)
-                        .clip(MaterialTheme.shapes.small),
-                )
-                Column(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(2.dp),
-                ) {
-                    Text(
-                        text = if (isEn) spot.nameEn else spot.nameVi,
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Surface(
-                            color = if (spot.isFreeEntry) chianColors.success.copy(alpha = 0.9f) else chianColors.goldAccent.copy(alpha = 0.92f),
-                            shape = MaterialTheme.shapes.extraSmall,
-                        ) {
-                            Text(
-                                text = if (isEn) spot.ticketEn else spot.ticketVi,
-                                fontSize = 10.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = if (spot.isFreeEntry) Color.White else Color(0xFF28180E),
-                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                            )
-                        }
-                        Text(
-                            text = "$originShort: ${formatKm(km)} (~$mins')",
-                            style = MaterialTheme.typography.labelSmall,
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.secondary,
-                            maxLines = 1,
-                        )
-                    }
-                    Text(
-                        text = "🕒 ${if (isEn) spot.openHoursEn else spot.openHoursVi}",
-                        style = MaterialTheme.typography.labelSmall,
-                        fontSize = 10.5.sp,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-                IconButton(
-                    onClick = onDismiss,
-                    modifier = Modifier.testTag("nb_fs_popup_close"),
-                ) {
-                    Icon(
-                        imageVector = Icons.Filled.Close,
-                        contentDescription = if (isEn) "Close popup" else "Đóng thông tin điểm",
-                        tint = MaterialTheme.colorScheme.onSurface,
-                    )
-                }
-            }
-
-            Button(
-                onClick = onOpenDirections,
-                shape = MaterialTheme.shapes.small,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(48.dp)
-                    .testTag("nb_fs_popup_directions"),
-            ) {
-                Icon(Icons.Filled.Directions, contentDescription = null, modifier = Modifier.size(18.dp))
-                Spacer(modifier = Modifier.width(6.dp))
-                Text(
-                    text = if (isEn) "Directions from $originShort" else "Chỉ đường từ $originShort",
-                    maxLines = 1,
-                )
-            }
-        }
-    }
-}

@@ -304,7 +304,7 @@ fun HomeScreen(
                             listOf(
                                 RoomFilterBranch.ALL to l10n.branchAllShort,
                                 RoomFilterBranch.CHIAN_1 to l10n.branch1Short,
-                                RoomFilterBranch.CHIAN_2 to l10n.branch2Short,
+                                RoomFilterBranch.CHIAN_HOTEL to l10n.branchHotelShort,
                             ).forEach { (branchOpt, label) ->
                                 val selected = quickBranch == branchOpt
                                 Surface(
@@ -414,15 +414,10 @@ fun HomeScreen(
                         branch = branch,
                         l10n = l10n,
                         onSelectBranch = {
-                            if (branch.isComingSoon) {
-                                onOpenHotelBooking()
-                            } else {
-                                val filter = if (branch.id == BranchId.CHIAN_1) {
-                                    RoomFilterBranch.CHIAN_1
-                                } else {
-                                    RoomFilterBranch.CHIAN_2
-                                }
-                                onQuickSearchRooms(filter, quickNights, quickAdults)
+                            when (branch.id) {
+                                BranchId.CHIAN_HOTEL -> onOpenHotelBooking()
+                                BranchId.CHIAN_1 -> onQuickSearchRooms(RoomFilterBranch.CHIAN_1, quickNights, quickAdults)
+                                BranchId.CHIAN_2 -> onNavigateToContact()
                             }
                         },
                     )
@@ -629,10 +624,10 @@ private fun BranchHighlightCard(
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.6f)),
                 ) {
                     Text(
-                        if (branch.isComingSoon) {
-                            if (l10n.isEn) "Book Chian Hotel" else "Đặt Chian Hotel"
-                        } else {
-                            l10n.viewRoomsAtBranch
+                        when (branch.id) {
+                            BranchId.CHIAN_HOTEL -> if (l10n.isEn) "Book Chian Hotel" else "Đặt Chian Hotel"
+                            BranchId.CHIAN_2 -> if (l10n.isEn) "Location & Cafe" else "Vị trí & Cafe"
+                            BranchId.CHIAN_1 -> l10n.viewRoomsAtBranch
                         },
                     )
                 }

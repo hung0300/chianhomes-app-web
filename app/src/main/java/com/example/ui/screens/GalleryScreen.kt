@@ -952,7 +952,7 @@ private fun ChianHotelGalleryPlaceholderCard(
                     OutlinedButton(
                         onClick = {
                             context.launchExternalUri(
-                                "https://www.google.com/maps/search/?api=1&query=20.2732,105.9641",
+                                "https://maps.app.goo.gl/zynbY59mpFyYX5Pt5",
                             )
                         },
                         modifier = Modifier

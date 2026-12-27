@@ -5,9 +5,16 @@
   if (!DATA) return;
 
   const PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=com.wChianHomestay_18994102";
+  const IS_ANDROID_APP = /ChianHomesAndroidApp/i.test(navigator.userAgent || "");
   const PLAY_ICON_SVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.609 1.814L13.792 12 3.61 22.186a.996.996 0 0 1-.61-.92V2.734a1 1 0 0 1 .609-.92zm10.89 10.893l2.302 2.302-10.937 6.333 8.635-8.635zm3.199-3.198l2.807 1.626a1 1 0 0 1 0 1.73l-2.808 1.626L15.206 12l2.492-2.491zM5.864 2.658L16.8 8.99l-2.302 2.302-8.634-8.634z"/></svg>`;
 
+  function originName(o) {
+    if (!o) return "Chian Homestay";
+    return isEn() ? (o.shortEn || o.code) : (o.shortVi || o.code);
+  }
+
   function renderPlayStoreBanner() {
+    if (IS_ANDROID_APP) return "";
     return `
       <div class="section-block">
         <div class="card app-invite-banner">
@@ -124,16 +131,13 @@
     quizScore: 0,
     quizFinished: false,
 
-    // Ninh Binh Map
-    mapMode: "hoalu", // 'hoalu' | 'overview'
+    // Ninh Binh Map (always full province)
     mapOrigin: "CHIAN_1",
     mapCategory: "ALL",
     selectedSpotId: DATA.ninhBinhSpots[0]?.id || "hang_mua",
     mapZoom: 1,
     mapPanX: 0,
     mapPanY: 0,
-    mapFullscreen: false,
-    fsPopupSpotId: null,
 
     // Lightbox
     lightboxList: [],
@@ -257,12 +261,6 @@
       ? (nextIdx > prevIdx ? "slide-right" : "slide-left")
       : "";
 
-    if (state.activeTab === "contact" && tab !== "contact" && state.mapFullscreen) {
-      state.mapFullscreen = false;
-      state.fsPopupSpotId = null;
-      document.body.style.overflow = "";
-    }
-
     state.activeTab = tab;
     document.querySelectorAll(".tab-panel").forEach((p) => {
       p.classList.remove("active", "slide-right", "slide-left");
@@ -346,7 +344,7 @@
           <div class="hero-cta-row">
             <button class="btn btn-primary" id="heroBookBtn">${t("Đặt phòng ngay", "Book now")}</button>
             <button class="btn btn-outline" style="color:#fff8f0; border-color:rgba(255,248,240,0.55); background:rgba(31,19,11,0.3);" id="heroRoomsBtn">${t("Xem các hạng phòng", "Explore rooms")}</button>
-            <a href="${PLAY_STORE_URL}" target="_blank" rel="noopener" class="btn hero-play-btn">${PLAY_ICON_SVG} <span>${t("Tải app CH Play", "Get Android App")}</span></a>
+            ${IS_ANDROID_APP ? "" : `<a href="${PLAY_STORE_URL}" target="_blank" rel="noopener" class="btn hero-play-btn">${PLAY_ICON_SVG} <span>${t("Tải app CH Play", "Get Android App")}</span></a>`}
             <a href="tel:${esc(DATA.meta.hotlineTel)}" class="btn btn-outline" style="color:#fff8f0; border-color:rgba(255,248,240,0.4);">📞 ${esc(DATA.meta.hotlineDisplay)}</a>
           </div>
         </div>
@@ -361,7 +359,7 @@
               ${[
                 ["ALL", t("Tất cả", "All")],
                 ["CHIAN_1", t("Chian 1 Hoa Lư", "Chian 1")],
-                ["CHIAN_2", t("Chian 2 Hang Múa", "Chian 2")],
+                ["CHIAN_HOTEL", t("Chian Hotel", "Chian Hotel")],
               ]
                 .map(
                   ([k, lbl]) =>
@@ -420,12 +418,14 @@
                     </ul>
                     <div class="card-footer-actions">
                       ${
-                        b.isComingSoon
+                        b.id === "CHIAN_HOTEL"
                           ? `<button class="btn btn-primary btn-sm" data-book-hotel="1">${t("Đặt Chian Hotel", "Book Chian Hotel")}</button>
                              <button class="btn btn-tonal btn-sm" data-go-contact-origin="CHIAN_HOTEL">${t("Vị trí", "Location")}</button>`
-                          : `<button class="btn btn-primary btn-sm" data-branch-rooms="${esc(b.id)}">${t("Xem phòng tại đây", "View rooms")}</button>`
+                          : b.id === "CHIAN_2"
+                            ? `<button class="btn btn-tonal btn-sm" data-go-contact-origin="CHIAN_2">${t("Vị trí & Cafe", "Location & Cafe")}</button>`
+                            : `<button class="btn btn-primary btn-sm" data-branch-rooms="${esc(b.id)}">${t("Xem phòng tại đây", "View rooms")}</button>`
                       }
-                      <a class="btn btn-outline btn-sm" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${b.lat},${b.lng}">${t("Google Maps", "Google Maps")}</a>
+                      <a class="btn btn-outline btn-sm" target="_blank" rel="noopener" href="${esc(b.mapsUrl || b.geoUri)}">${t("Google Maps", "Google Maps")}</a>
                     </div>
                   </div>
                 </article>
@@ -627,7 +627,7 @@
     const filtered = DATA.rooms.filter((r) => {
       if (state.roomBranch === "FAVORITES" && !state.favorites.has(r.id)) return false;
       if (state.roomBranch === "CHIAN_1" && r.branchId !== "CHIAN_1") return false;
-      if (state.roomBranch === "CHIAN_2" && r.branchId !== "CHIAN_2") return false;
+      if (state.roomBranch === "CHIAN_HOTEL") return false;
       if (state.roomCapacity === "COUPLE" && r.maxGuests < 2) return false;
       if (state.roomCapacity === "FAMILY" && r.maxGuests < 3) return false;
       return true;
@@ -649,7 +649,7 @@
           ${[
             ["ALL", t("Tất cả cơ sở", "All branches")],
             ["CHIAN_1", t("Chian 1 Hoa Lư", "Chian 1 Hoa Lu")],
-            ["CHIAN_2", t("Chian 2 Hang Múa", "Chian 2 Mua Cave")],
+            ["CHIAN_HOTEL", t("Chian Hotel", "Chian Hotel")],
             ["FAVORITES", `♥ ${t("Yêu thích", "Favorites")} (${state.favorites.size})`],
           ]
             .map(
@@ -707,13 +707,31 @@
       }
 
       ${
-        filtered.length
-          ? `<div class="grid-3">${filtered.map((r) => roomCardHtml(r)).join("")}</div>`
-          : `<div class="card" style="padding:36px; text-align:center;">
-              <h3 style="margin:0 0 8px;">${t("Không có phòng phù hợp bộ lọc", "No rooms match these filters")}</h3>
-              <p style="color:var(--text-muted); margin:0 0 16px;">${t("Hãy đặt lại bộ lọc để xem toàn bộ phòng nghỉ tại Chian Homes.", "Reset filters to view all Chian Homes rooms.")}</p>
-              <button class="btn btn-primary btn-sm" id="resetRoomsBtn">${t("Đặt lại bộ lọc", "Reset filters")}</button>
+        state.roomBranch === "CHIAN_HOTEL"
+          ? `<div class="card" style="padding:28px; display:flex; gap:20px; align-items:center; flex-wrap:wrap; margin-bottom:16px;">
+              <img src="assets/img/real_chian1_night_walk.jpg" alt="Chian Hotel • 75 Trịnh Tú" style="width:260px; max-width:100%; aspect-ratio:16/10; object-fit:cover; border-radius:var(--radius-md);" />
+              <div style="flex:1; min-width:240px; display:flex; flex-direction:column; gap:10px;">
+                <span class="badge badge-coming-soon" style="align-self:flex-start;">${t("Khách sạn boutique • Sắp khai trương", "Boutique Hotel • Coming Soon")}</span>
+                <h3 style="margin:0; font-family:var(--font-display); font-size:24px;">${t("Chian Hotel • 75 Trịnh Tú", "Chian Hotel • 75 Trinh Tu")}</h3>
+                <p style="margin:0; color:var(--text-muted); font-size:14px;">
+                  ${t(
+                    "75 Đường Trịnh Tú, Khu đô thị Xuân Thành, TP. Hoa Lư, Ninh Bình. Vui lòng mở mục Đặt Phòng để xem phòng trống và đặt trực tuyến.",
+                    "75 Trinh Tu St, Xuan Thanh Urban Area, Hoa Lu City, Ninh Binh. Open Booking to check live availability and reserve online."
+                  )}
+                </p>
+                <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                  <button class="btn btn-primary" id="roomsBookHotelBtn">${t("Đặt Chian Hotel", "Book Chian Hotel")}</button>
+                  <a class="btn btn-outline" href="https://maps.app.goo.gl/zynbY59mpFyYX5Pt5" target="_blank" rel="noopener">${t("Xem bản đồ ↗", "View map ↗")}</a>
+                </div>
+              </div>
             </div>`
+          : filtered.length
+            ? `<div class="grid-3">${filtered.map((r) => roomCardHtml(r)).join("")}</div>`
+            : `<div class="card" style="padding:36px; text-align:center;">
+                <h3 style="margin:0 0 8px;">${t("Không có phòng phù hợp bộ lọc", "No rooms match these filters")}</h3>
+                <p style="color:var(--text-muted); margin:0 0 16px;">${t("Hãy đặt lại bộ lọc để xem toàn bộ phòng nghỉ tại Chian Homes.", "Reset filters to view all Chian Homes rooms.")}</p>
+                <button class="btn btn-primary btn-sm" id="resetRoomsBtn">${t("Đặt lại bộ lọc", "Reset filters")}</button>
+              </div>`
       }
     `;
 
@@ -733,6 +751,13 @@
         renderRooms();
       };
     });
+    const roomsHotelBtn = el.querySelector("#roomsBookHotelBtn");
+    if (roomsHotelBtn) {
+      roomsHotelBtn.onclick = () => {
+        state.bookingTab = "kiotviet_hotel";
+        switchTab("booking");
+      };
+    }
     const resetBtn = el.querySelector("#resetRoomsBtn");
     if (resetBtn) {
       resetBtn.onclick = () => {
@@ -906,7 +931,7 @@
               </div>
               <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-top:4px;">
                 <button class="btn btn-primary" id="hotelGalleryBookBtn">${t("Đặt phòng Chian Hotel", "Book Chian Hotel")}</button>
-                <a class="btn btn-outline" href="https://www.google.com/maps/search/?api=1&query=20.2732,105.9641" target="_blank" rel="noopener">${t("Xem vị trí 75 Trịnh Tú ↗", "View 75 Trinh Tu Map ↗")}</a>
+                <a class="btn btn-outline" href="https://maps.app.goo.gl/zynbY59mpFyYX5Pt5" target="_blank" rel="noopener">${t("Xem vị trí 75 Trịnh Tú ↗", "View 75 Trinh Tu Map ↗")}</a>
               </div>
             </div>`
           : `<div class="gallery-grid editorial">
@@ -994,7 +1019,7 @@
         <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
           <div>
             <h3 style="margin:0 0 4px; font-family:var(--font-display); font-size:20px;">
-              ${isHotelKiot ? t("Chian Hotel • 75 Trịnh Tú", "Chian Hotel • 75 Trinh Tu") : t("Chian Homestay • Hoa Lư & Hang Múa", "Chian Homestay • Hoa Lu & Mua Cave")}
+              ${isHotelKiot ? t("Chian Hotel • 75 Trịnh Tú", "Chian Hotel • 75 Trinh Tu") : t("Chian Homestay • Hoa Lư", "Chian Homestay • Hoa Lu")}
             </h3>
             <p style="margin:0; font-size:13.5px; color:var(--text-muted); max-width:680px;">
               ${
@@ -1004,8 +1029,8 @@
                       "Official direct online booking portal for Chian Hotel at 75 Trinh Tu St, Hoa Lu, Ninh Binh."
                     )
                   : t(
-                      "Đặt phòng trực tuyến & thanh toán QR chính thức cho Chian Homestay Hoa Lư & Hang Múa.",
-                      "Direct online booking & QR payment for Chian Homestay Hoa Lu & Mua Cave."
+                      "Đặt phòng trực tuyến & thanh toán QR chính thức cho Chian Homestay (45 Đinh Điền, Hoa Lư).",
+                      "Direct online booking & QR payment for Chian Homestay (45 Dinh Dien, Hoa Lu)."
                     )
               }
             </p>
@@ -1076,6 +1101,7 @@
                 <div class="history-card-img">
                   <img src="${esc(c.image)}" alt="${esc(isEn() ? c.titleEn : c.titleVi)}" loading="lazy" />
                   <span class="badge branch-img-badge">${esc(c.orderLabel)} &bull; ${esc(c.yearSpan)}</span>
+                  <span class="badge hist-photo-count">${(c.images && c.images.length) || 1} ${t("ảnh", "photos")}</span>
                   ${c.highlightHoaLu ? `<span class="badge badge-gold branch-img-badge" style="left:auto; right:12px;">★ Hoa Lư</span>` : ""}
                 </div>
                 <div class="history-card-body">
@@ -1098,6 +1124,7 @@
                 <div class="history-card-img">
                   <img src="${esc(f.image)}" alt="${esc(isEn() ? f.nameEn : f.nameVi)}" loading="lazy" />
                   <span class="badge branch-img-badge ${f.sourceTag === "OFFICIAL_HISTORY" ? "badge-olive" : "badge-secondary"}">${esc(srcTagLabel(f.sourceTag))}</span>
+                  <span class="badge hist-photo-count">${(f.images && f.images.length) || 1} ${t("ảnh", "photos")}</span>
                 </div>
                 <div class="history-card-body">
                   <h3 class="branch-title" style="font-size:17.5px;">${esc(isEn() ? f.nameEn : f.nameVi)}</h3>
@@ -1126,6 +1153,7 @@
                 <div class="history-card-img">
                   <img src="${esc(s.image)}" alt="${esc(isEn() ? s.nameEn : s.nameVi)}" loading="lazy" />
                   <span class="badge branch-img-badge">${esc(regionLabel(s.region))}</span>
+                  <span class="badge hist-photo-count">${(s.images && s.images.length) || 1} ${t("ảnh", "photos")}</span>
                   ${s.isNationalTreasure ? `<span class="badge badge-gold branch-img-badge" style="left:auto; right:12px;">${t("Bảo vật QG", "Treasure")}</span>` : ""}
                 </div>
                 <div class="history-card-body">
@@ -1270,14 +1298,19 @@
   function openHistoryModal(type, id) {
     const H = DATA.history;
     const modalBody = document.getElementById("detailModalContent");
+    let itemTitle = "";
+    let imgs = [];
+    let bodyContent = "";
+
     if (type === "chapter") {
       const c = H.chapters.find((x) => x.id === id);
       if (!c) return;
-      modalBody.innerHTML = `
-        <div class="carousel-wrap"><img src="${esc(c.image)}" alt="${esc(isEn() ? c.titleEn : c.titleVi)}" /></div>
-        <div class="modal-body" style="padding-top:20px;">
+      itemTitle = isEn() ? c.titleEn : c.titleVi;
+      imgs = c.images && c.images.length ? c.images : [c.image];
+      bodyContent = `
+        <div class="modal-body" style="padding-top:16px;">
           <p class="eyebrow">${esc(c.orderLabel)} &bull; ${esc(c.yearSpan)} &bull; ${esc(isEn() ? c.capitalEn : c.capitalVi)}</p>
-          <h2 class="section-title">${esc(isEn() ? c.titleEn : c.titleVi)}</h2>
+          <h2 class="section-title">${esc(itemTitle)}</h2>
           <p style="margin:12px 0; color:var(--text-muted);">${esc(isEn() ? c.storyEn : c.storyVi)}</p>
           <div class="grid-2" style="margin-top:14px;">
             <div class="card" style="padding:14px; background:var(--surface-mid);">
@@ -1294,11 +1327,12 @@
     } else if (type === "figure") {
       const f = H.figures.find((x) => x.id === id);
       if (!f) return;
-      modalBody.innerHTML = `
-        <div class="carousel-wrap"><img src="${esc(f.image)}" alt="${esc(isEn() ? f.nameEn : f.nameVi)}" /></div>
-        <div class="modal-body" style="padding-top:20px;">
+      itemTitle = isEn() ? f.nameEn : f.nameVi;
+      imgs = f.images && f.images.length ? f.images : [f.image];
+      bodyContent = `
+        <div class="modal-body" style="padding-top:16px;">
           <p class="eyebrow">${esc(isEn() ? f.dynastyEn : f.dynastyVi)} &bull; ${esc(f.years)}</p>
-          <h2 class="section-title">${esc(isEn() ? f.nameEn : f.nameVi)}</h2>
+          <h2 class="section-title">${esc(itemTitle)}</h2>
           <p style="font-weight:600; color:var(--secondary); margin:6px 0 12px;">${esc(isEn() ? f.roleEn : f.roleVi)}</p>
           <p style="margin:0 0 14px; color:var(--text-muted);">${esc(isEn() ? f.bioEn : f.bioVi)}</p>
           <div class="card" style="padding:12px 14px; background:var(--surface-mid); font-size:13px;">
@@ -1309,11 +1343,12 @@
     } else {
       const s = H.sites.find((x) => x.id === id);
       if (!s) return;
-      modalBody.innerHTML = `
-        <div class="carousel-wrap"><img src="${esc(s.image)}" alt="${esc(isEn() ? s.nameEn : s.nameVi)}" /></div>
-        <div class="modal-body" style="padding-top:20px;">
+      itemTitle = isEn() ? s.nameEn : s.nameVi;
+      imgs = s.images && s.images.length ? s.images : [s.image];
+      bodyContent = `
+        <div class="modal-body" style="padding-top:16px;">
           <p class="eyebrow">${esc(isEn() ? s.locationEn : s.locationVi)} &bull; ${esc(isEn() ? s.periodEn : s.periodVi)}</p>
-          <h2 class="section-title">${esc(isEn() ? s.nameEn : s.nameVi)}</h2>
+          <h2 class="section-title">${esc(itemTitle)}</h2>
           <p style="margin:12px 0; color:var(--text-muted);">${esc(isEn() ? s.descriptionEn : s.descriptionVi)}</p>
           <div class="card" style="padding:12px 14px; background:var(--tertiary-container); color:var(--on-tertiary-container); font-size:13px;">
             <strong>${t("Gợi ý tham quan:", "Observation tip:")}</strong> ${esc(isEn() ? s.observationTipEn : s.observationTipVi)}
@@ -1321,6 +1356,67 @@
         </div>
       `;
     }
+
+    state.modalGallery = imgs;
+    state.modalGalleryIdx = 0;
+
+    modalBody.innerHTML = `
+      <div class="carousel-wrap hist-carousel-wrap">
+        <img id="histCarouselImg" src="${esc(imgs[0])}" alt="${esc(itemTitle)}" style="cursor:zoom-in;" />
+        ${
+          imgs.length > 1
+            ? `<button class="carousel-nav prev" id="histModalPrev" aria-label="${t("Ảnh trước", "Previous photo")}">❮</button>
+               <button class="carousel-nav next" id="histModalNext" aria-label="${t("Ảnh sau", "Next photo")}">❯</button>`
+            : ""
+        }
+        <span class="badge branch-img-badge" style="top:auto; bottom:12px; left:12px;" id="histImgCounter">1 / ${imgs.length}</span>
+      </div>
+      ${
+        imgs.length > 1
+          ? `<div class="hist-thumb-strip" role="tablist" aria-label="${t("Chọn ảnh minh họa", "Select photo")}">
+              ${imgs
+                .map(
+                  (src, idx) => `
+                  <button type="button" class="hist-thumb-btn ${idx === 0 ? "active" : ""}" data-hist-thumb="${idx}" aria-label="${esc(itemTitle)} — ${idx + 1}/${imgs.length}">
+                    <img src="${esc(src)}" alt="${esc(itemTitle)} ${idx + 1}" />
+                  </button>`
+                )
+                .join("")}
+            </div>`
+          : ""
+      }
+      ${bodyContent}
+    `;
+
+    const mainImg = modalBody.querySelector("#histCarouselImg");
+    const counter = modalBody.querySelector("#histImgCounter");
+    const thumbBtns = modalBody.querySelectorAll("[data-hist-thumb]");
+    const setHistPhoto = (nextIdx) => {
+      state.modalGalleryIdx = (nextIdx + imgs.length) % imgs.length;
+      if (mainImg) mainImg.src = imgs[state.modalGalleryIdx];
+      if (counter) counter.textContent = `${state.modalGalleryIdx + 1} / ${imgs.length}`;
+      thumbBtns.forEach((b) => {
+        b.classList.toggle("active", Number(b.getAttribute("data-hist-thumb")) === state.modalGalleryIdx);
+      });
+    };
+    const prevBtn = modalBody.querySelector("#histModalPrev");
+    const nextBtn = modalBody.querySelector("#histModalNext");
+    if (prevBtn) prevBtn.onclick = () => setHistPhoto(state.modalGalleryIdx - 1);
+    if (nextBtn) nextBtn.onclick = () => setHistPhoto(state.modalGalleryIdx + 1);
+    thumbBtns.forEach((b) => {
+      b.onclick = () => setHistPhoto(Number(b.getAttribute("data-hist-thumb")));
+    });
+    if (mainImg) {
+      mainImg.onclick = () => {
+        const list = imgs.map((src, i) => ({
+          image: src,
+          title: `${itemTitle} (${i + 1}/${imgs.length})`,
+          album: "HISTORY",
+        }));
+        openLightbox(list, state.modalGalleryIdx);
+      };
+    }
+
     openModal();
   }
 
@@ -1342,44 +1438,13 @@
     return lat >= bounds.latSouth && lat <= bounds.latNorth && lng >= bounds.lngWest && lng <= bounds.lngEast;
   }
 
-  function fitFullscreenViewport() {
-    const wrap = document.getElementById("mapViewportWrap");
-    const vp = document.getElementById("mapViewport");
-    if (!vp) return;
-    if (!state.mapFullscreen || !wrap) {
-      vp.style.width = "";
-      vp.style.height = "";
-      return;
-    }
-    const ratio = parseFloat(vp.getAttribute("data-aspect") || "1");
-    const cw = wrap.clientWidth;
-    const ch = wrap.clientHeight;
-    if (cw <= 0 || ch <= 0 || ratio <= 0) return;
-    let w = cw;
-    let h = cw / ratio;
-    if (h > ch) {
-      h = ch;
-      w = ch * ratio;
-    }
-    vp.style.width = Math.floor(w) + "px";
-    vp.style.height = Math.floor(h) + "px";
-  }
-
-  window.addEventListener("resize", fitFullscreenViewport);
-
   function renderContact() {
     const el = document.getElementById("tab-contact");
     const spots = DATA.ninhBinhSpots;
     const selectedSpot = spots.find((s) => s.id === state.selectedSpotId) || spots[0];
     const originObj = DATA.maps.origins.find((o) => o.id === state.mapOrigin) || DATA.maps.origins[0];
 
-    // Auto-switch to overview if selected spot is outside Hoa Lu zoom bounds
-    const hoaluBounds = DATA.maps.hoalu;
-    const effectiveMode =
-      state.mapMode === "hoalu" && !inBounds(hoaluBounds, selectedSpot.lat, selectedSpot.lng)
-        ? "overview"
-        : state.mapMode;
-    const bounds = effectiveMode === "overview" ? DATA.maps.overview : DATA.maps.hoalu;
+    const bounds = DATA.maps.overview;
 
     const visibleSpots =
       state.mapCategory === "ALL" ? spots : spots.filter((s) => s.category === state.mapCategory);
@@ -1389,15 +1454,6 @@
     const selKm = spotDistanceKm(selectedSpot, originObj.id);
     const selMin = minutesEst(selKm);
     const dirUrl = `https://www.google.com/maps/dir/?api=1&origin=${originObj.lat},${originObj.lng}&destination=${selectedSpot.lat},${selectedSpot.lng}&travelmode=driving`;
-
-    const fsSpot = state.mapFullscreen && state.fsPopupSpotId
-      ? spots.find((s) => s.id === state.fsPopupSpotId) || null
-      : null;
-    const fsKm = fsSpot ? spotDistanceKm(fsSpot, originObj.id) : 0;
-    const fsMin = fsSpot ? minutesEst(fsKm) : 0;
-    const fsDirUrl = fsSpot
-      ? `https://www.google.com/maps/dir/?api=1&origin=${originObj.lat},${originObj.lng}&destination=${fsSpot.lat},${fsSpot.lng}&travelmode=driving`
-      : "";
 
     el.innerHTML = `
       <div class="page-header">
@@ -1441,7 +1497,7 @@
                   <p class="branch-meta">📍 ${esc(b.address)}</p>
                   <p style="margin:0; font-size:12.5px; color:var(--text-muted);">${t("Nhận phòng 14:00 • Trả phòng 12:00", "Check-in 14:00 • Check-out 12:00")}</p>
                   <div style="margin-top:auto; padding-top:8px;">
-                    <a class="btn btn-outline btn-sm" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${b.lat},${b.lng}">${t("Chỉ đường trên Google Maps ↗", "Directions on Google Maps ↗")}</a>
+                    <a class="btn btn-outline btn-sm" target="_blank" rel="noopener" href="${esc(b.mapsUrl || b.geoUri)}">${t("Chỉ đường trên Google Maps ↗", "Directions on Google Maps ↗")}</a>
                   </div>
                 </article>`;
             })
@@ -1453,29 +1509,12 @@
       <div class="section-block" id="ninh-binh-guide">
         <div class="section-header">
           <div>
-            <p class="eyebrow">${t("Cẩm nang du lịch • 13 địa điểm", "Travel guide • 13 spots")}</p>
+            <p class="eyebrow">${t("Cẩm nang du lịch • Toàn tỉnh Ninh Bình", "Travel guide • Ninh Binh Province")}</p>
             <h2 class="section-title">${t("Các địa điểm nổi tiếng tại Ninh Bình", "Famous Attractions in Ninh Binh")}</h2>
-          </div>
-          <div class="segmented-tabs">
-            <button class="seg-btn ${effectiveMode === "hoalu" ? "active" : ""}" data-mapmode="hoalu">${t("Hoa Lư & lân cận", "Hoa Lu zoom")}</button>
-            <button class="seg-btn ${effectiveMode === "overview" ? "active" : ""}" data-mapmode="overview">${t("Toàn tỉnh Ninh Bình", "Full province")}</button>
           </div>
         </div>
 
-        <div class="card map-card ${state.mapFullscreen ? "is-fullscreen" : ""}" id="mapCardEl">
-          <div class="map-fullscreen-header">
-            <div>
-              <strong style="font-family:var(--font-display); font-size:18px;">${t("Bản đồ du lịch Ninh Bình", "Ninh Binh Interactive Map")}</strong>
-              <div style="font-size:12px; color:var(--text-muted);">${t("Chụm 2 ngón để phóng to • Chạm địa điểm xem chi tiết", "Pinch with 2 fingers to zoom • Tap a pin for details")}</div>
-            </div>
-            <div style="display:flex; gap:8px; align-items:center;">
-              <div class="segmented-tabs">
-                <button class="seg-btn ${effectiveMode === "hoalu" ? "active" : ""}" data-mapmode="hoalu">${t("Hoa Lư", "Hoa Lu")}</button>
-                <button class="seg-btn ${effectiveMode === "overview" ? "active" : ""}" data-mapmode="overview">${t("Toàn tỉnh", "Province")}</button>
-              </div>
-              <button type="button" class="btn btn-outline btn-sm" id="mapFullscreenCloseBtn">✕ ${t("Đóng", "Close")}</button>
-            </div>
-          </div>
+        <div class="card map-card" id="mapCardEl">
           <div class="map-viewport-wrap" id="mapViewportWrap">
             <div class="map-viewport" id="mapViewport" data-aspect="${bounds.aspectRatio}" style="aspect-ratio:${bounds.aspectRatio};">
               <div class="map-stage ${state.mapZoom > 1 ? "zoomed" : ""}" id="mapStage" style="--pin-scale:${(1 / state.mapZoom).toFixed(4)}; transform: translate(${state.mapPanX}px, ${state.mapPanY}px) scale(${state.mapZoom});">
@@ -1500,16 +1539,17 @@
                   .map((o) => {
                     const pt = projectPct(bounds, o.lat, o.lng);
                     const cls = o.id === "CHIAN_1" ? "origin-c1" : o.id === "CHIAN_2" ? "origin-c2" : "origin-ch";
+                    const posCls = o.id === "CHIAN_HOTEL" ? "lbl-top-right" : o.id === "CHIAN_1" ? "lbl-right" : "lbl-right";
+                    const label = originName(o);
                     return `
-                      <button class="map-pin origin ${o.id === originObj.id ? "active" : ""}" style="left:${pt.x}%; top:${pt.y}%;" data-pin-origin="${esc(o.id)}" title="${esc(o.shortVi)}">
-                        <span class="pin-dot ${cls}">${esc(o.code)}</span>
-                        <span class="pin-label">${esc(o.code)}</span>
+                      <button class="map-pin origin ${posCls} ${o.id === originObj.id ? "active" : ""}" style="left:${pt.x}%; top:${pt.y}%;" data-pin-origin="${esc(o.id)}" title="${esc(label)}">
+                        <span class="pin-dot ${cls}" aria-hidden="true">★</span>
+                        <span class="pin-label">${esc(label)}</span>
                       </button>`;
                   })
                   .join("")}
               </div>
               <div class="map-zoom-controls" aria-label="Map zoom controls">
-                <button type="button" class="map-zoom-btn" id="mapFullscreenToggle" title="${state.mapFullscreen ? t("Thoát toàn màn hình", "Exit fullscreen") : t("Phóng to toàn màn hình", "Fullscreen map")}">${state.mapFullscreen ? "⤡" : "⛶"}</button>
                 <button type="button" class="map-zoom-btn" id="mapZoomIn" title="${t("Phóng to", "Zoom in")}" ${state.mapZoom >= 4 ? "disabled" : ""}>+</button>
                 <button type="button" class="map-zoom-btn" id="mapZoomOut" title="${t("Thu nhỏ", "Zoom out")}" ${state.mapZoom <= 1 ? "disabled" : ""}>−</button>
                 ${
@@ -1520,29 +1560,6 @@
               </div>
               <span class="map-attribution">© Esri &bull; OpenStreetMap</span>
             </div>
-            ${
-              fsSpot
-                ? `
-              <div class="map-fs-bottom-popup" role="region" aria-label="${esc(isEn() ? fsSpot.nameEn : fsSpot.nameVi)}">
-                <div class="map-fs-bottom-row">
-                  <img src="${esc(fsSpot.image)}" alt="${esc(isEn() ? fsSpot.nameEn : fsSpot.nameVi)}" />
-                  <div style="flex:1; min-width:0; display:flex; flex-direction:column; gap:3px;">
-                    <div style="display:flex; gap:5px; flex-wrap:wrap; align-items:center;">
-                      <span class="badge ${fsSpot.isFreeEntry ? "badge-olive" : "badge-secondary"}" style="font-size:10.5px; padding:2px 7px;">${esc(isEn() ? fsSpot.ticketEn : fsSpot.ticketVi)}</span>
-                    </div>
-                    <strong style="font-family:var(--font-display); font-size:15.5px; line-height:1.25; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${esc(isEn() ? fsSpot.nameEn : fsSpot.nameVi)}</strong>
-                    <div style="font-size:12px; color:var(--text-muted);">${fsKm.toFixed(1)} km ${t("từ", "from")} ${esc(originObj.code)} &bull; ~${fsMin} ${t("phút", "min")} &bull; ${esc(isEn() ? fsSpot.openHoursEn : fsSpot.openHoursVi)}</div>
-                  </div>
-                  <button type="button" class="map-fs-close" id="fsPopupCloseBtn" aria-label="${t("Đóng", "Close")}">✕</button>
-                </div>
-                <div style="display:flex; justify-content:flex-end;">
-                  <a href="${esc(fsDirUrl)}" target="_blank" rel="noopener" class="btn btn-primary btn-sm" style="width:100%; justify-content:center;">
-                    🧭 ${t(`Chỉ đường từ ${originObj.code} (${fsKm.toFixed(1)} km • ~${fsMin} phút) ↗`, `Directions from ${originObj.code} (${fsKm.toFixed(1)} km • ~${fsMin} min) ↗`)}
-                  </a>
-                </div>
-              </div>`
-                : ""
-            }
           </div>
 
           <!-- Origin comparison strip -->
@@ -1551,10 +1568,12 @@
               .map((o) => {
                 const km = spotDistanceKm(selectedSpot, o.id);
                 const min = minutesEst(km);
+                const sub = isEn() ? (o.subEn || "") : (o.subVi || "");
                 return `
                   <button class="origin-compare-box ${o.id === originObj.id ? "active" : ""}" data-select-origin="${esc(o.id)}">
-                    <div style="font-size:11.5px; font-weight:700; opacity:0.85;">${esc(o.code)} &bull; ${esc(isEn() ? o.shortEn : o.shortVi)}</div>
-                    <div style="font-size:18px; font-weight:800; margin-top:2px;">${km.toFixed(1)} km <span style="font-size:12px; font-weight:600; opacity:0.8;">(~${min} ${t("phút", "min")})</span></div>
+                    <div style="font-size:12.5px; font-weight:700;">${esc(originName(o))}</div>
+                    ${sub ? `<div style="font-size:11px; opacity:0.78;">${esc(sub)}</div>` : ""}
+                    <div style="font-size:18px; font-weight:800; margin-top:3px;">${km.toFixed(1)} km <span style="font-size:12px; font-weight:600; opacity:0.8;">(~${min} ${t("phút", "min")})</span></div>
                   </button>`;
               })
               .join("")}
@@ -1575,7 +1594,7 @@
               </div>
               <div style="margin-top:6px;">
                 <a href="${esc(dirUrl)}" target="_blank" rel="noopener" class="btn btn-primary btn-sm">
-                  🧭 ${t(`Chỉ đường từ ${originObj.code} (${selKm.toFixed(1)} km • ~${selMin} phút) ↗`, `Directions from ${originObj.code} (${selKm.toFixed(1)} km • ~${selMin} min) ↗`)}
+                  🧭 ${t(`Chỉ đường từ ${originName(originObj)} (${selKm.toFixed(1)} km • ~${selMin} phút) ↗`, `Directions from ${originName(originObj)} (${selKm.toFixed(1)} km • ~${selMin} min) ↗`)}
                 </a>
               </div>
             </div>
@@ -1604,7 +1623,7 @@
                   </div>
                   <div class="spot-card-body">
                     <div style="font-size:11px; font-weight:700; color:var(--secondary); text-transform:uppercase;">
-                      ${esc(spotCatLabel(s.category))} &bull; ${km.toFixed(1)} km ${t("từ", "from")} ${esc(originObj.code)}
+                      ${esc(spotCatLabel(s.category))} &bull; ${km.toFixed(1)} km ${t("từ", "from")} ${esc(originName(originObj))}
                     </div>
                     <h4 style="margin:0; font-family:var(--font-display); font-size:17px;">${esc(isEn() ? s.nameEn : s.nameVi)}</h4>
                     <p style="margin:0; font-size:12.5px; color:var(--text-muted);">${esc(isEn() ? s.descriptionEn : s.descriptionVi)}</p>
@@ -1644,30 +1663,9 @@
       ${renderPlayStoreBanner()}
     `;
 
-    el.querySelectorAll("[data-mapmode]").forEach((btn) => {
-      btn.onclick = () => {
-        state.mapMode = btn.getAttribute("data-mapmode");
-        state.mapZoom = 1;
-        state.mapPanX = 0;
-        state.mapPanY = 0;
-        // If switching to Hoa Lu zoom and current spot is outside, jump to Hang Mua
-        if (state.mapMode === "hoalu" && !inBounds(DATA.maps.hoalu, selectedSpot.lat, selectedSpot.lng)) {
-          state.selectedSpotId = "hang_mua";
-        }
-        if (state.mapMode === "hoalu" && state.fsPopupSpotId) {
-          const curFs = spots.find((s) => s.id === state.fsPopupSpotId);
-          if (!curFs || !inBounds(DATA.maps.hoalu, curFs.lat, curFs.lng)) {
-            state.fsPopupSpotId = null;
-          }
-        }
-        renderContact();
-      };
-    });
-
     // Zoom In / Out / Reset + smooth drag-to-pan when zoomed
     const viewport = el.querySelector("#mapViewport");
     const stage = el.querySelector("#mapStage");
-    fitFullscreenViewport();
     const clampPan = (px, py, z) => {
       if (!viewport || z <= 1) return [0, 0];
       const maxX = ((viewport.clientWidth * (z - 1)) / 2);
@@ -1681,18 +1679,6 @@
     const zoomInBtn = el.querySelector("#mapZoomIn");
     const zoomOutBtn = el.querySelector("#mapZoomOut");
     const zoomResetBtn = el.querySelector("#mapZoomReset");
-    const fsToggleBtn = el.querySelector("#mapFullscreenToggle");
-    const fsCloseBtn = el.querySelector("#mapFullscreenCloseBtn");
-    const fsPopupCloseBtn = el.querySelector("#fsPopupCloseBtn");
-    const toggleFullscreen = (force) => {
-      state.mapFullscreen = typeof force === "boolean" ? force : !state.mapFullscreen;
-      if (!state.mapFullscreen) state.fsPopupSpotId = null;
-      document.body.style.overflow = state.mapFullscreen ? "hidden" : "";
-      renderContact();
-    };
-    if (fsToggleBtn) fsToggleBtn.onclick = () => toggleFullscreen();
-    if (fsCloseBtn) fsCloseBtn.onclick = () => toggleFullscreen(false);
-    if (fsPopupCloseBtn) fsPopupCloseBtn.onclick = () => { state.fsPopupSpotId = null; renderContact(); };
     if (zoomInBtn) {
       zoomInBtn.onclick = () => {
         state.mapZoom = Math.min(4, +(state.mapZoom + 0.5).toFixed(2));
@@ -1805,7 +1791,7 @@
       viewport.addEventListener("touchcancel", endTouch, { passive: true });
 
       viewport.addEventListener("wheel", (e) => {
-        if (!e.ctrlKey && state.mapZoom <= 1 && !state.mapFullscreen) return;
+        if (!e.ctrlKey && state.mapZoom <= 1) return;
         e.preventDefault();
         const delta = e.deltaY < 0 ? 0.25 : -0.25;
         state.mapZoom = Math.max(1, Math.min(4, +(state.mapZoom + delta).toFixed(2)));
@@ -1838,7 +1824,7 @@
             const min = minutesEst(km);
             return `
               <div class="spot-popup-origin ${o.id === activeOrig.id ? "active" : ""}">
-                <div style="font-weight:700; opacity:0.8;">${esc(o.code)}</div>
+                <div style="font-weight:700; font-size:11.5px; opacity:0.88;">${esc(originName(o))}</div>
                 <div style="font-weight:800; font-size:14px;">${km.toFixed(1)} km</div>
                 <div style="font-size:11px; color:var(--text-muted);">~${min} ${t("phút", "min")}</div>
               </div>`;
@@ -1846,7 +1832,7 @@
         </div>
         <div style="display:flex; gap:8px; justify-content:flex-end;">
           <button class="btn btn-outline" id="spotPopupCloseBtn">${t("Đóng", "Close")}</button>
-          <a href="${esc(dUrl)}" target="_blank" rel="noopener" class="btn btn-primary">🧭 ${t(`Chỉ đường từ ${activeOrig.code} ↗`, `Directions from ${activeOrig.code} ↗`)}</a>
+          <a href="${esc(dUrl)}" target="_blank" rel="noopener" class="btn btn-primary">🧭 ${t(`Chỉ đường từ ${originName(activeOrig)} ↗`, `Directions from ${originName(activeOrig)} ↗`)}</a>
         </div>
       `;
       modalBody.querySelector("#spotPopupCloseBtn").onclick = closeModal;
@@ -1858,13 +1844,8 @@
         const id = btn.getAttribute("data-pin-spot");
         state.selectedSpotId = id;
         const sp = spots.find((s) => s.id === id);
-        if (state.mapFullscreen) {
-          state.fsPopupSpotId = id;
-          renderContact();
-        } else {
-          renderContact();
-          openSpotModal(sp);
-        }
+        renderContact();
+        openSpotModal(sp);
       };
     });
     el.querySelectorAll("[data-pick-spot]").forEach((btn) => {
@@ -1939,15 +1920,6 @@
         closeModal();
       } else if (document.getElementById("lightbox").classList.contains("open")) {
         closeLightbox();
-      } else if (state.mapFullscreen) {
-        if (state.fsPopupSpotId) {
-          state.fsPopupSpotId = null;
-          renderContact();
-        } else {
-          state.mapFullscreen = false;
-          document.body.style.overflow = "";
-          renderContact();
-        }
       }
     } else if (document.getElementById("lightbox").classList.contains("open")) {
       if (e.key === "ArrowLeft") document.getElementById("lightboxPrev").click();

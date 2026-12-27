@@ -20,4 +20,8 @@
     <string name="cd_share">Chia sẻ</string>
     <string name="error_invalid_guest_name">Vui lòng nhập họ tên khách hàng.</string>
     <string name="error_invalid_phone">Vui lòng nhập số điện thoại liên hệ hợp lệ.</string>
+    <string name="cd_webview_refresh">Tải lại trang</string>
+    <string name="webview_error_title">Không thể tải chianhomes.com</string>
+    <string name="webview_error_message">Vui lòng kiểm tra kết nối mạng rồi nhấn Thử lại.</string>
+    <string name="webview_retry">Thử lại</string>
 </resources>

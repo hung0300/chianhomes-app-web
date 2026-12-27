@@ -22,9 +22,14 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
@@ -197,6 +202,122 @@ fun DongSonSunMotif(
     }
 }
 
+@Composable
+fun HistoryPhotoGalleryPager(
+    images: List<Int>,
+    contentDescription: String,
+    isEn: Boolean,
+    modifier: Modifier = Modifier,
+    imageHeight: Dp = 200.dp,
+    testTagPrefix: String = "history_gallery",
+    overlayContent: (@Composable androidx.compose.foundation.layout.BoxScope.() -> Unit)? = null,
+) {
+    val safeImages = if (images.isNotEmpty()) images else return
+    val pagerState = rememberPagerState(pageCount = { safeImages.size })
+    val scope = rememberCoroutineScope()
+    val chianColors = LocalChianColors.current
+
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(imageHeight)
+                .clip(MaterialTheme.shapes.medium)
+                .testTag("${testTagPrefix}_pager"),
+        ) {
+            HorizontalPager(
+                state = pagerState,
+                modifier = Modifier.fillMaxSize(),
+            ) { page ->
+                Image(
+                    painter = painterResource(id = safeImages[page]),
+                    contentDescription = if (isEn) {
+                        "$contentDescription — photo ${page + 1} of ${safeImages.size}"
+                    } else {
+                        "$contentDescription — ảnh ${page + 1}/${safeImages.size}"
+                    },
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize(),
+                )
+            }
+
+            if (overlayContent != null) {
+                overlayContent()
+            }
+
+            if (safeImages.size > 1) {
+                Surface(
+                    color = Color(0xBB1E120B),
+                    shape = MaterialTheme.shapes.small,
+                    border = BorderStroke(1.dp, Color(0xFFE0B978).copy(alpha = 0.55f)),
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(10.dp),
+                ) {
+                    Text(
+                        text = "${pagerState.currentPage + 1} / ${safeImages.size}",
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = Color(0xFFFFF5E6),
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                    )
+                }
+            }
+        }
+
+        if (safeImages.size > 1) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                safeImages.forEachIndexed { idx, resId ->
+                    val isSelected = pagerState.currentPage == idx
+                    Surface(
+                        shape = MaterialTheme.shapes.small,
+                        border = BorderStroke(
+                            width = if (isSelected) 2.dp else 1.dp,
+                            color = if (isSelected) chianColors.goldAccent else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f),
+                        ),
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(52.dp)
+                            .clickable {
+                                scope.launch { pagerState.animateScrollToPage(idx) }
+                            }
+                            .testTag("${testTagPrefix}_thumb_${idx + 1}"),
+                    ) {
+                        Box(modifier = Modifier.fillMaxSize()) {
+                            Image(
+                                painter = painterResource(id = resId),
+                                contentDescription = if (isEn) {
+                                    "Select photo ${idx + 1} of $contentDescription"
+                                } else {
+                                    "Chọn ảnh ${idx + 1} của $contentDescription"
+                                },
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .graphicsLayer { alpha = if (isSelected) 1f else 0.65f },
+                            )
+                            if (isSelected) {
+                                Box(
+                                    modifier = Modifier
+                                        .align(Alignment.BottomCenter)
+                                        .fillMaxWidth()
+                                        .height(3.dp)
+                                        .background(chianColors.goldAccent),
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
 @Composable
 fun AnimatedHeritageHero(
     language: AppLanguage,
@@ -487,21 +608,13 @@ fun ChapterDetailSheet(
                 }
             }
             Spacer(modifier = Modifier.height(10.dp))
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(210.dp)
-                    .clip(MaterialTheme.shapes.medium),
-            ) {
-                KenBurnsArtwork(
-                    imageRes = chapter.imageRes,
-                    contentDescription = if (isEn) chapter.titleEn else chapter.titleVi,
-                    modifier = Modifier.fillMaxSize(),
-                    zoomRange = 1.0f..1.10f,
-                    panDistanceDp = 12f,
-                    durationMs = 12000,
-                )
-            }
+            HistoryPhotoGalleryPager(
+                images = chapter.galleryImages.ifEmpty { listOf(chapter.imageRes) },
+                contentDescription = if (isEn) chapter.titleEn else chapter.titleVi,
+                isEn = isEn,
+                imageHeight = 215.dp,
+                testTagPrefix = "chapter_${chapter.id}_gallery",
+            )
             Spacer(modifier = Modifier.height(14.dp))
             Text(
                 text = if (isEn) chapter.titleEn else chapter.titleVi,
@@ -688,20 +801,13 @@ fun FigureDetailSheet(
                 }
             }
             Spacer(modifier = Modifier.height(8.dp))
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(185.dp)
-                    .clip(MaterialTheme.shapes.medium),
-            ) {
-                KenBurnsArtwork(
-                    imageRes = figure.imageRes,
-                    contentDescription = if (isEn) figure.nameEn else figure.nameVi,
-                    modifier = Modifier.fillMaxSize(),
-                    zoomRange = 1.0f..1.09f,
-                    panDistanceDp = 10f,
-                )
-            }
+            HistoryPhotoGalleryPager(
+                images = figure.galleryImages.ifEmpty { listOf(figure.imageRes) },
+                contentDescription = if (isEn) figure.nameEn else figure.nameVi,
+                isEn = isEn,
+                imageHeight = 200.dp,
+                testTagPrefix = "figure_${figure.id}_gallery",
+            )
             Spacer(modifier = Modifier.height(14.dp))
             Text(
                 text = if (isEn) figure.nameEn else figure.nameVi,

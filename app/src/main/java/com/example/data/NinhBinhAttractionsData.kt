@@ -29,9 +29,9 @@ enum class NinhBinhOrigin(
     val lat: Double,
     val lng: Double,
 ) {
-    CHIAN_1("Chian 1 (Đinh Điền)", "Chian 1 (Center)", 20.2665, 105.9619),
-    CHIAN_2("Chian 2 (Hang Múa)", "Chian 2 (Mua Cave)", 20.2314, 105.9372),
-    CHIAN_HOTEL("Chian Hotel (75 Trịnh Tú)", "Chian Hotel (Soon)", 20.2732, 105.9641),
+    CHIAN_1("Chian Homestay", "Chian Homestay", 20.2676423, 105.9651208),
+    CHIAN_2("Chian Hang Múa", "Chian Mua Cave", 20.2319186, 105.9434435),
+    CHIAN_HOTEL("Chian Hotel", "Chian Hotel", 20.2746041, 105.9689052),
 }
 
 data class NinhBinhSpot(
