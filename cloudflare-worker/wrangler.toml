@@ -1,7 +1,0 @@
-name = "chian-hotel-kiotviet-proxy"
-main = "kiotviet-hotel-proxy.js"
-compatibility_date = "2025-01-01"
-
-# Configure private credentials securely via Cloudflare Secrets (never commit them here):
-#   npx wrangler secret put KIOTVIET_CLIENT_ID
-#   npx wrangler secret put KIOTVIET_PUBLIC_API_KEY
