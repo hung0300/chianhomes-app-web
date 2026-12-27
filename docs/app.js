@@ -104,6 +104,7 @@
     // Gallery
     galBranch: "ALL",
     galAlbum: "ALL",
+    galAlbumOpen: false,
     galLayout: "editorial", // Editorial / Magazine only
     galLimit: 36,
 
@@ -121,6 +122,27 @@
     guestNote: "",
     lastCreatedSlip: null,
     savedSlips: loadJson("chian_slips", []),
+
+    // Dedicated Chian Hotel Direct KiotViet API Booking
+    hotelProxyUrl: loadJson("chian_hotel_proxy_url", (DATA.meta && DATA.meta.chianHotelApiProxyUrl) || ""),
+    hotelBranches: [],
+    hotelBranchId: null,
+    hotelRooms: [],
+    hotelQty: {},
+    hotelLoading: false,
+    hotelSubmitting: false,
+    hotelError: "",
+    hotelBookingResult: null,
+    hotelCheckIn: formatDateInput(1),
+    hotelCheckOut: formatDateInput(2),
+    hotelGuests: 2,
+    hotelGuestName: "",
+    hotelGuestPhone: "",
+    hotelGuestEmail: "",
+    hotelGuestNote: "",
+    hotelShowFallbackIframe: false,
+    hotelShowProxyPanel: false,
+    hotelAutoFetched: false,
 
     // History
     historySubTab: "timeline", // 'timeline' | 'figures' | 'heritage' | 'quiz'
@@ -906,14 +928,30 @@
         </div>
         ${
           !isHotelTab || hotelPhotos.length
-            ? `<div class="chip-row">
-                ${albumsAvailable
-                  .map((a) => {
-                    const cnt = a === "ALL" ? branchFiltered.length : branchFiltered.filter((p) => p.album === a).length;
-                    return `<button class="chip ${state.galAlbum === a ? "active" : ""}" data-galbum="${a}">${esc(albumLabel(a))} (${cnt})</button>`;
-                  })
-                  .join("")}
-              </div>`
+            ? (() => {
+                const activeAlbumCount =
+                  state.galAlbum === "ALL"
+                    ? branchFiltered.length
+                    : branchFiltered.filter((p) => p.album === state.galAlbum).length;
+                return `<div class="album-dropdown ${state.galAlbumOpen ? "open" : ""}" id="galAlbumDropdown">
+                  <button type="button" class="album-dropdown-trigger" id="galAlbumTrigger" aria-haspopup="listbox" aria-expanded="${state.galAlbumOpen ? "true" : "false"}">
+                    <span>${t("Album", "Album")}: ${esc(albumLabel(state.galAlbum))} (${activeAlbumCount})</span>
+                    <span class="album-dropdown-caret" aria-hidden="true">▾</span>
+                  </button>
+                  <div class="album-dropdown-menu" role="listbox" aria-label="${t("Chọn album ảnh", "Select photo album")}">
+                    ${albumsAvailable
+                      .map((a) => {
+                        const cnt = a === "ALL" ? branchFiltered.length : branchFiltered.filter((p) => p.album === a).length;
+                        const isActive = state.galAlbum === a;
+                        return `<button type="button" role="option" aria-selected="${isActive ? "true" : "false"}" class="album-dropdown-item ${isActive ? "active" : ""}" data-galbum="${esc(a)}">
+                          <span>${isActive ? "✓ " : ""}${esc(albumLabel(a))}</span>
+                          <span class="album-count-pill">${cnt}</span>
+                        </button>`;
+                      })
+                      .join("")}
+                  </div>
+                </div>`;
+              })()
             : ""
         }
       </div>
@@ -965,13 +1003,26 @@
       btn.onclick = () => {
         state.galBranch = btn.getAttribute("data-gbranch");
         state.galAlbum = "ALL";
+        state.galAlbumOpen = false;
         state.galLimit = 36;
         renderGallery();
       };
     });
+    const albumDropdown = el.querySelector("#galAlbumDropdown");
+    const albumTrigger = el.querySelector("#galAlbumTrigger");
+    if (albumDropdown && albumTrigger) {
+      albumTrigger.onclick = (e) => {
+        e.stopPropagation();
+        state.galAlbumOpen = !state.galAlbumOpen;
+        albumDropdown.classList.toggle("open", state.galAlbumOpen);
+        albumTrigger.setAttribute("aria-expanded", state.galAlbumOpen ? "true" : "false");
+      };
+    }
     el.querySelectorAll("[data-galbum]").forEach((btn) => {
-      btn.onclick = () => {
+      btn.onclick = (e) => {
+        e.stopPropagation();
         state.galAlbum = btn.getAttribute("data-galbum");
+        state.galAlbumOpen = false;
         state.galLimit = 36;
         renderGallery();
       };
@@ -1001,34 +1052,561 @@
     });
   }
 
-  // ---------- 4. BOOKING (Edge-to-edge full width KiotViet portal) ----------
+  // ---------- 4. BOOKING (Chian Homestay full-bleed KiotViet + Dedicated Chian Hotel Direct API Booking) ----------
+  function sanitizeHttpsProxyUrl(raw) {
+    const clean = String(raw || "").trim().replace(/\/+$/, "");
+    if (!clean) return "";
+    try {
+      const u = new URL(clean);
+      if (u.protocol !== "https:") return "";
+      const h = (u.hostname || "").toLowerCase();
+      if (
+        !h ||
+        h === "localhost" ||
+        h === "0.0.0.0" ||
+        h === "::1" ||
+        h === "[::1]" ||
+        h.startsWith("127.") ||
+        h.startsWith("10.") ||
+        h.startsWith("192.168.") ||
+        h.startsWith("169.254.")
+      ) {
+        return "";
+      }
+      const path = (u.pathname || "").replace(/\/+$/, "");
+      return `${u.origin}${path}`;
+    } catch {
+      return "";
+    }
+  }
+
+  function normalizeKiotHotelRooms(rawData) {
+    const list = Array.isArray(rawData)
+      ? rawData
+      : Array.isArray(rawData?.data)
+        ? rawData.data
+        : Array.isArray(rawData?.items)
+          ? rawData.items
+          : [];
+    return list
+      .map((item) => {
+        const id = Number(item.id ?? item.roomClassId ?? item.Id);
+        if (!Number.isInteger(id) || id <= 0) return null;
+        const name = String(item.name ?? item.roomClassName ?? item.Name ?? `Hạng phòng #${id}`);
+        const price = Number(
+          item.dailyPrice ??
+            item.priceByDay ??
+            item.overnightPrice ??
+            item.basePrice ??
+            item.price ??
+            0
+        );
+        const rawAvail =
+          item.availableRooms ??
+          item.totalRoomAvailable ??
+          item.emptyRoomCount ??
+          item.availableCount ??
+          item.totalRooms ??
+          1;
+        const available = Math.max(0, Number(rawAvail) || 0);
+        const maxAdults = Number(item.maxAdults ?? item.standardAdults ?? item.capacity ?? 2) || 2;
+        const desc = String(item.description ?? item.note ?? "").trim();
+        return { id, name, price, available, maxAdults, desc };
+      })
+      .filter(Boolean);
+  }
+
+  async function fetchChianHotelAvailability() {
+    const proxyBase = sanitizeHttpsProxyUrl(state.hotelProxyUrl);
+    if (!proxyBase) {
+      state.hotelError = t(
+        "Vui lòng nhập địa chỉ HTTPS hợp lệ của máy chủ trung gian KiotViet Hotel.",
+        "Please enter a valid HTTPS proxy URL for KiotViet Hotel."
+      );
+      renderBooking();
+      return;
+    }
+    if (!state.hotelCheckIn || !state.hotelCheckOut || state.hotelCheckOut <= state.hotelCheckIn) {
+      state.hotelError = t(
+        "Ngày trả phòng phải sau ngày nhận phòng ít nhất 1 đêm.",
+        "Check-out date must be at least 1 night after check-in."
+      );
+      renderBooking();
+      return;
+    }
+
+    state.hotelLoading = true;
+    state.hotelError = "";
+    state.hotelBookingResult = null;
+    renderBooking();
+
+    try {
+      if (!state.hotelBranches.length) {
+        const bRes = await fetch(`${proxyBase}/api/branches`, { headers: { Accept: "application/json" } });
+        const bJson = await bRes.json().catch(() => ({}));
+        if (bRes.ok && bJson.ok) {
+          const rawB = Array.isArray(bJson.data)
+            ? bJson.data
+            : Array.isArray(bJson.data?.data)
+              ? bJson.data.data
+              : [];
+          state.hotelBranches = rawB
+            .map((b) => ({
+              id: Number(b.id ?? b.branchId ?? b.Id),
+              name: String(b.branchName ?? b.name ?? b.Name ?? "Chian Hotel"),
+              address: String(b.address ?? ""),
+            }))
+            .filter((b) => Number.isInteger(b.id) && b.id > 0);
+          if (!state.hotelBranchId && state.hotelBranches.length) {
+            const preferred =
+              state.hotelBranches.find((b) => /hotel|chian/i.test(b.name)) || state.hotelBranches[0];
+            state.hotelBranchId = preferred.id;
+          }
+        }
+      }
+
+      const qs = new URLSearchParams({
+        startDate: state.hotelCheckIn,
+        endDate: state.hotelCheckOut,
+      });
+      if (state.hotelBranchId) qs.set("branchId", String(state.hotelBranchId));
+
+      const rRes = await fetch(`${proxyBase}/api/rooms?${qs.toString()}`, {
+        headers: { Accept: "application/json" },
+      });
+      const rJson = await rRes.json().catch(() => ({}));
+      if (!rRes.ok || !rJson.ok) {
+        throw new Error(
+          rJson.message ||
+            t("Không thể tải danh sách phòng trống từ KiotViet Hotel.", "Could not load rooms from KiotViet Hotel.")
+        );
+      }
+
+      const rooms = normalizeKiotHotelRooms(rJson.data);
+      state.hotelRooms = rooms;
+      const nextQty = {};
+      rooms.forEach((rm) => {
+        const prev = Number(state.hotelQty[rm.id] || 0);
+        if (prev > 0 && rm.available > 0) {
+          nextQty[rm.id] = Math.min(prev, rm.available);
+        }
+      });
+      state.hotelQty = nextQty;
+      state.hotelError = "";
+    } catch (err) {
+      state.hotelError =
+        (err && err.message) ||
+        t("Lỗi kết nối tới máy chủ KiotViet Hotel. Vui lòng thử lại.", "Failed to connect to KiotViet Hotel API.");
+    } finally {
+      state.hotelLoading = false;
+      renderBooking();
+    }
+  }
+
+  async function submitChianHotelOrder() {
+    const proxyBase = sanitizeHttpsProxyUrl(state.hotelProxyUrl);
+    if (!proxyBase) {
+      state.hotelError = t("Chưa cấu hình địa chỉ máy chủ trung gian KiotViet Hotel.", "Proxy URL not configured.");
+      renderBooking();
+      return;
+    }
+
+    const name = String(state.hotelGuestName || "").trim();
+    const phoneDigits = String(state.hotelGuestPhone || "").replace(/[^\d+]/g, "");
+    const email = String(state.hotelGuestEmail || "").trim();
+    const note = String(state.hotelGuestNote || "").trim();
+    const orderDetails = Object.entries(state.hotelQty)
+      .map(([id, qty]) => ({ roomClassId: Number(id), quantity: Number(qty) }))
+      .filter((d) => Number.isInteger(d.roomClassId) && d.roomClassId > 0 && d.quantity > 0);
+
+    if (orderDetails.length === 0) {
+      state.hotelError = t("Vui lòng chọn ít nhất 1 hạng phòng trước khi đặt.", "Please select at least 1 room.");
+      renderBooking();
+      return;
+    }
+    if (name.length < 2) {
+      state.hotelError = t("Vui lòng nhập họ tên khách lưu trú.", "Please enter guest full name.");
+      renderBooking();
+      return;
+    }
+    if (phoneDigits.length < 8) {
+      state.hotelError = t("Vui lòng nhập số điện thoại hợp lệ (ít nhất 8 chữ số).", "Please enter a valid phone number.");
+      renderBooking();
+      return;
+    }
+    if (!state.hotelCheckIn || !state.hotelCheckOut || state.hotelCheckOut <= state.hotelCheckIn) {
+      state.hotelError = t("Ngày trả phòng phải sau ngày nhận phòng.", "Check-out must be after check-in.");
+      renderBooking();
+      return;
+    }
+    if (!state.hotelBranchId) {
+      state.hotelError = t("Thiếu thông tin chi nhánh KiotViet Hotel. Bấm 'Tìm phòng trống' để đồng bộ lại.", "Missing hotel branch ID. Please search rooms again.");
+      renderBooking();
+      return;
+    }
+
+    state.hotelSubmitting = true;
+    state.hotelError = "";
+    renderBooking();
+
+    try {
+      const res = await fetch(`${proxyBase}/api/orders`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({
+          phone: phoneDigits,
+          customerName: name,
+          email: email || undefined,
+          checkInTime: `${state.hotelCheckIn} 14:00:00`,
+          checkOutTime: `${state.hotelCheckOut} 12:00:00`,
+          branchId: state.hotelBranchId,
+          note: note ? `${note} (${state.hotelGuests} khách)` : `Đặt từ chianhomes.com (${state.hotelGuests} khách)`,
+          orderDetails,
+        }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || !json.ok) {
+        throw new Error(
+          json.message ||
+            t("KiotViet Hotel không thể tạo đơn đặt phòng lúc này.", "KiotViet Hotel could not create this booking.")
+        );
+      }
+
+      const d = json.data || {};
+      state.hotelBookingResult = {
+        code: String(d.code ?? d.bookingCode ?? d.orderCode ?? d.id ?? "OK"),
+        customerName: name,
+        phone: phoneDigits,
+        checkIn: state.hotelCheckIn,
+        checkOut: state.hotelCheckOut,
+        roomsSummary: orderDetails
+          .map((od) => {
+            const rm = state.hotelRooms.find((r) => r.id === od.roomClassId);
+            return `${rm ? rm.name : "#" + od.roomClassId} × ${od.quantity}`;
+          })
+          .join(", "),
+      };
+      state.hotelQty = {};
+      state.hotelError = "";
+    } catch (err) {
+      state.hotelError =
+        (err && err.message) ||
+        t("Gửi đơn đặt phòng thất bại. Vui lòng thử lại hoặc gọi hotline.", "Booking submission failed. Please try again.");
+    } finally {
+      state.hotelSubmitting = false;
+      renderBooking();
+    }
+  }
+
   function renderBooking() {
     const el = document.getElementById("tab-booking");
     const hotelKiotUrl = DATA.meta.chianHotelKiotVietUrl || "https://bookhotel.kiotviet.vn/chianhotel";
     const isHotelKiot = state.bookingTab === "kiotviet_hotel";
-    const activeKiotUrl = isHotelKiot ? hotelKiotUrl : DATA.meta.kiotVietUrl;
+
+    if (!isHotelKiot) {
+      el.innerHTML = `
+        <div class="kiotviet-topbar">
+          <div class="segmented-tabs">
+            <button class="seg-btn active" data-btab="kiotviet">${t("Chian Homestay", "Chian Homestay")}</button>
+            <button class="seg-btn" data-btab="kiotviet_hotel">${t("Chian Hotel", "Chian Hotel")}</button>
+          </div>
+          <a class="btn btn-primary btn-sm" href="${esc(DATA.meta.kiotVietUrl)}" target="_blank" rel="noopener">
+            ${t("Mở tab mới • Chian Homestay ↗", "Open Booking ↗")}
+          </a>
+        </div>
+
+        <div class="kiotviet-fullbleed">
+          <iframe src="${esc(DATA.meta.kiotVietUrl)}" title="Đặt phòng Chian Homestay" loading="eager" referrerpolicy="no-referrer-when-downgrade"></iframe>
+        </div>
+
+        <p class="kiotviet-footnote">
+          ${t(
+            "Nếu trang đặt phòng không tải được trên trình duyệt, bấm nút 'Mở tab mới' ở góc trên.",
+            "If the embedded booking view does not load in your browser, use the 'Open' button above."
+          )}
+        </p>
+      `;
+
+      el.querySelectorAll("[data-btab]").forEach((btn) => {
+        btn.onclick = () => {
+          state.bookingTab = btn.getAttribute("data-btab") === "kiotviet_hotel" ? "kiotviet_hotel" : "kiotviet";
+          renderBooking();
+        };
+      });
+      return;
+    }
+
+    const proxyBase = sanitizeHttpsProxyUrl(state.hotelProxyUrl);
+    const nights = diffNights(state.hotelCheckIn, state.hotelCheckOut);
+    const selectedEntries = Object.entries(state.hotelQty)
+      .map(([id, qty]) => {
+        const room = state.hotelRooms.find((r) => r.id === Number(id));
+        return room && Number(qty) > 0 ? { room, qty: Number(qty) } : null;
+      })
+      .filter(Boolean);
+    const totalRoomsSelected = selectedEntries.reduce((sum, item) => sum + item.qty, 0);
+    const estimatedTotal = selectedEntries.reduce((sum, item) => sum + item.room.price * item.qty * nights, 0);
+
+    if (proxyBase && !state.hotelAutoFetched && !state.hotelLoading) {
+      state.hotelAutoFetched = true;
+      setTimeout(() => fetchChianHotelAvailability(), 0);
+    }
 
     el.innerHTML = `
       <div class="kiotviet-topbar">
         <div class="segmented-tabs">
-          <button class="seg-btn ${!isHotelKiot ? "active" : ""}" data-btab="kiotviet">${t("Chian Homestay", "Chian Homestay")}</button>
-          <button class="seg-btn ${isHotelKiot ? "active" : ""}" data-btab="kiotviet_hotel">${t("Chian Hotel", "Chian Hotel")}</button>
+          <button class="seg-btn" data-btab="kiotviet">${t("Chian Homestay", "Chian Homestay")}</button>
+          <button class="seg-btn active" data-btab="kiotviet_hotel">${t("Chian Hotel", "Chian Hotel")}</button>
         </div>
-        <a class="btn btn-primary btn-sm" href="${esc(activeKiotUrl)}" target="_blank" rel="noopener">
-          ${isHotelKiot ? t("Mở tab mới • Chian Hotel ↗", "Open Chian Hotel ↗") : t("Mở tab mới • Chian Homestay ↗", "Open Booking ↗")}
-        </a>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <button type="button" class="btn btn-outline btn-sm" id="hotelToggleProxyBtn">
+            ${t("Kết nối API", "API Endpoint")}
+          </button>
+          <a class="btn btn-primary btn-sm" href="${esc(hotelKiotUrl)}" target="_blank" rel="noopener">
+            ${t("Cổng KiotViet Hotel ↗", "KiotViet Portal ↗")}
+          </a>
+        </div>
       </div>
 
-      <div class="kiotviet-fullbleed">
-        <iframe src="${esc(activeKiotUrl)}" title="${isHotelKiot ? "Đặt phòng Chian Hotel" : "Đặt phòng Chian Homestay"}" loading="eager" referrerpolicy="no-referrer-when-downgrade"></iframe>
-      </div>
+      <div class="hotel-booking-shell">
+        <div class="card hotel-booking-banner">
+          <div>
+            <p class="eyebrow" style="margin:0 0 4px;">${t("ĐẶT PHÒNG TRỰC TIẾP • KIOTVIET HOTEL API", "DIRECT BOOKING • KIOTVIET HOTEL API")}</p>
+            <h2 class="section-title" style="margin:0 0 4px;">Chian Hotel &bull; 75 Trịnh Tú, TP. Hoa Lư</h2>
+            <p style="margin:0; font-size:13.5px; color:var(--text-muted);">
+              ${t(
+                "Tra cứu phòng trống theo thời gian thực và gửi đơn đặt phòng thẳng về hệ thống lễ tân KiotViet của Chian Hotel.",
+                "Check live availability and send reservations straight to Chian Hotel's KiotViet desk."
+              )}
+            </p>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <a class="btn btn-outline btn-sm" href="${esc(DATA.meta.phoneHref)}">📞 ${esc(DATA.meta.phoneDisplay)}</a>
+            <a class="btn btn-outline btn-sm" href="${esc(DATA.meta.zaloUrl)}" target="_blank" rel="noopener">Zalo</a>
+          </div>
+        </div>
 
-      <p class="kiotviet-footnote">
-        ${t(
-          "Nếu trang đặt phòng không tải được trên trình duyệt, bấm nút 'Mở tab mới' ở góc trên.",
-          "If the embedded booking view does not load in your browser, use the 'Open' button above."
-        )}
-      </p>
+        ${
+          !proxyBase || state.hotelShowProxyPanel
+            ? `<div class="hotel-proxy-config">
+                <div style="font-size:13px; font-weight:700;">
+                  ${
+                    proxyBase
+                      ? t("Máy chủ trung gian KiotViet Hotel API đang kết nối:", "Connected KiotViet Hotel API Proxy:")
+                      : t("Kết nối máy chủ trung gian KiotViet Hotel API (Cloudflare Worker)", "Connect KiotViet Hotel API Proxy (Cloudflare Worker)")
+                  }
+                </div>
+                <p style="margin:0; font-size:12.5px; color:var(--text-muted);">
+                  ${t(
+                    "Vì bảo mật, Mã bảo mật & Client ID KiotViet được lưu hoàn toàn trên Cloudflare Worker Secrets — không lưu trên trình duyệt. Dán địa chỉ HTTPS Worker tại đây để kích hoạt đồng bộ phòng & đẩy đơn trực tiếp:",
+                    "For security, KiotViet API keys live only in Cloudflare Worker Secrets — never in the browser. Paste your HTTPS Worker URL below:"
+                  )}
+                </p>
+                <div class="hotel-proxy-row">
+                  <input type="url" id="hotelProxyInput" value="${esc(state.hotelProxyUrl)}" placeholder="https://chian-hotel-kiotviet-proxy.your-name.workers.dev" />
+                  <button type="button" class="btn btn-primary btn-sm" id="hotelProxySaveBtn">${t("Lưu & Đồng bộ", "Save & Sync")}</button>
+                  ${
+                    proxyBase
+                      ? `<button type="button" class="btn btn-outline btn-sm" id="hotelProxyClearBtn">${t("Ngắt kết nối", "Disconnect")}</button>`
+                      : ""
+                  }
+                </div>
+              </div>`
+            : ""
+        }
+
+        <div class="card hotel-search-bar">
+          <div class="field">
+            <label for="hotelCheckIn">${t("Ngày nhận phòng (14:00)", "Check-in (14:00)")}</label>
+            <input type="date" id="hotelCheckIn" value="${esc(state.hotelCheckIn)}" min="${esc(formatDateInput(0))}" />
+          </div>
+          <div class="field">
+            <label for="hotelCheckOut">${t("Ngày trả phòng (12:00)", "Check-out (12:00)")}</label>
+            <input type="date" id="hotelCheckOut" value="${esc(state.hotelCheckOut)}" min="${esc(state.hotelCheckIn || formatDateInput(1))}" />
+          </div>
+          <div class="field">
+            <label for="hotelGuests">${t("Số khách", "Guests")}</label>
+            <select id="hotelGuests">
+              ${[1, 2, 3, 4, 5, 6, 8, 10]
+                .map((n) => `<option value="${n}" ${state.hotelGuests === n ? "selected" : ""}>${n} ${t("khách", "guests")}</option>`)
+                .join("")}
+            </select>
+          </div>
+          <button type="button" class="btn btn-primary" id="hotelSearchBtn" ${state.hotelLoading ? "disabled" : ""}>
+            ${state.hotelLoading ? t("Đang tải phòng...", "Checking...") : t("Tìm phòng trống", "Check Availability")}
+          </button>
+        </div>
+
+        ${
+          state.hotelBranches.length > 1
+            ? `<div class="chip-row">
+                ${state.hotelBranches
+                  .map(
+                    (b) =>
+                      `<button type="button" class="chip ${state.hotelBranchId === b.id ? "active" : ""}" data-hbranch="${b.id}">${esc(b.name)}</button>`
+                  )
+                  .join("")}
+              </div>`
+            : ""
+        }
+
+        ${
+          state.hotelError
+            ? `<div class="card" style="padding:14px 16px; border-color:var(--error); color:var(--error); font-size:13.5px; font-weight:600;">
+                ${esc(state.hotelError)}
+              </div>`
+            : ""
+        }
+
+        ${
+          state.hotelBookingResult
+            ? `<div class="hotel-success-card">
+                <div class="eyebrow" style="margin:0; color:inherit;">${t("✓ ĐÃ ĐẨY ĐƠN VỀ KIOTVIET HOTEL", "✓ BOOKING SENT TO KIOTVIET HOTEL")}</div>
+                <h3 class="section-title" style="margin:0;">${t("Mã đặt phòng:", "Booking Code:")} ${esc(state.hotelBookingResult.code)}</h3>
+                <p style="margin:0; font-size:14px;">
+                  <strong>${esc(state.hotelBookingResult.customerName)}</strong> &bull; ${esc(state.hotelBookingResult.phone)}<br/>
+                  ${t("Nhận phòng", "Check-in")}: <strong>${esc(state.hotelBookingResult.checkIn)} (14:00)</strong> &rarr;
+                  ${t("Trả phòng", "Check-out")}: <strong>${esc(state.hotelBookingResult.checkOut)} (12:00)</strong><br/>
+                  ${t("Phòng đã đặt", "Rooms")}: <strong>${esc(state.hotelBookingResult.roomsSummary)}</strong>
+                </p>
+                <div>
+                  <button type="button" class="btn btn-primary btn-sm" id="hotelNewBookingBtn">${t("Đặt thêm đơn mới", "Create another booking")}</button>
+                </div>
+              </div>`
+            : ""
+        }
+
+        ${
+          proxyBase
+            ? `<div class="hotel-booking-grid">
+                <div class="hotel-room-list">
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                    <h3 class="section-title" style="margin:0; font-size:18px;">
+                      ${t(`Hạng phòng trống (${nights} đêm)`, `Available Rooms (${nights} night${nights > 1 ? "s" : ""})`)}
+                    </h3>
+                    <span class="badge badge-olive">${state.hotelRooms.length} ${t("hạng phòng", "types")}</span>
+                  </div>
+                  ${
+                    state.hotelLoading
+                      ? `<div class="card hotel-status-card"><p style="margin:0; color:var(--text-muted);">${t("Đang đồng bộ phòng trống trực tiếp từ KiotViet Hotel...", "Syncing live room availability from KiotViet Hotel...")}</p></div>`
+                      : state.hotelRooms.length === 0
+                        ? `<div class="card hotel-status-card">
+                            <p style="margin:0; color:var(--text-muted);">
+                              ${t(
+                                "Chưa có dữ liệu hạng phòng cho ngày đã chọn. Bấm 'Tìm phòng trống' để tải lại hoặc gọi hotline để kiểm tra nhanh.",
+                                "No available room classes returned for these dates. Tap 'Check Availability' to refresh."
+                              )}
+                            </p>
+                          </div>`
+                        : state.hotelRooms
+                            .map((rm) => {
+                              const q = Number(state.hotelQty[rm.id] || 0);
+                              const soldOut = rm.available <= 0;
+                              return `<div class="card hotel-room-row ${q > 0 ? "selected" : ""}">
+                                <div style="flex:1; min-width:200px;">
+                                  <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                                    <strong style="font-size:16px;">${esc(rm.name)}</strong>
+                                    <span class="badge ${soldOut ? "badge-coming-soon" : "badge-olive"}">
+                                      ${soldOut ? t("Hết phòng", "Sold out") : t(`Còn ${rm.available} phòng`, `${rm.available} left`)}
+                                    </span>
+                                  </div>
+                                  <div style="font-size:12.5px; color:var(--text-muted); margin-top:4px;">
+                                    ${t(`Tối đa ${rm.maxAdults} khách`, `Up to ${rm.maxAdults} guests`)}${rm.desc ? ` &bull; ${esc(rm.desc)}` : ""}
+                                  </div>
+                                  ${
+                                    rm.price > 0
+                                      ? `<div style="margin-top:6px; font-weight:700; color:var(--primary); font-size:15px;">
+                                          ${formatVnd(rm.price)} <span style="font-size:12px; font-weight:500; color:var(--text-muted);">/ ${t("đêm", "night")}</span>
+                                        </div>`
+                                      : ""
+                                  }
+                                </div>
+                                <div class="hotel-room-qty">
+                                  <button type="button" class="btn btn-outline btn-sm" data-hqty-dec="${rm.id}" ${q <= 0 ? "disabled" : ""} aria-label="${t("Giảm số phòng", "Decrease rooms")}">−</button>
+                                  <strong style="min-width:24px; text-align:center;">${q}</strong>
+                                  <button type="button" class="btn btn-primary btn-sm" data-hqty-inc="${rm.id}" ${soldOut || q >= rm.available ? "disabled" : ""} aria-label="${t("Tăng số phòng", "Increase rooms")}">+</button>
+                                </div>
+                              </div>`;
+                            })
+                            .join("")
+                  }
+                </div>
+
+                <form class="card hotel-status-card" id="hotelBookingForm" novalidate>
+                  <h3 class="section-title" style="margin:0; font-size:18px;">${t("Thông tin khách đặt phòng", "Guest Details")}</h3>
+                  <div class="field">
+                    <label for="hotelGuestName">${t("Họ và tên *", "Full name *")}</label>
+                    <input type="text" id="hotelGuestName" required maxlength="120" value="${esc(state.hotelGuestName)}" placeholder="${t("Nguyễn Văn A", "Your full name")}" />
+                  </div>
+                  <div class="field">
+                    <label for="hotelGuestPhone">${t("Số điện thoại / Zalo *", "Phone / Zalo *")}</label>
+                    <input type="tel" id="hotelGuestPhone" required maxlength="20" value="${esc(state.hotelGuestPhone)}" placeholder="09xx xxx xxx" />
+                  </div>
+                  <div class="field">
+                    <label for="hotelGuestEmail">${t("Email nhận xác nhận (tuỳ chọn)", "Email (optional)")}</label>
+                    <input type="email" id="hotelGuestEmail" maxlength="120" value="${esc(state.hotelGuestEmail)}" placeholder="email@example.com" />
+                  </div>
+                  <div class="field">
+                    <label for="hotelGuestNote">${t("Ghi chú cho lễ tân", "Note for reception")}</label>
+                    <textarea id="hotelGuestNote" rows="2" maxlength="500" placeholder="${t("Giờ đến dự kiến, yêu cầu giường phụ...", "Arrival time, extra bed request...")}">${esc(state.hotelGuestNote)}</textarea>
+                  </div>
+
+                  <div style="padding:12px 14px; border-radius:12px; background:var(--surface-mid); font-size:13px; display:flex; flex-direction:column; gap:4px;">
+                    <div style="display:flex; justify-content:space-between;">
+                      <span>${t("Thời gian lưu trú", "Stay")}:</span>
+                      <strong>${esc(state.hotelCheckIn)} → ${esc(state.hotelCheckOut)} (${nights} ${t("đêm", "nights")})</strong>
+                    </div>
+                    <div style="display:flex; justify-content:space-between;">
+                      <span>${t("Số phòng đã chọn", "Selected rooms")}:</span>
+                      <strong>${totalRoomsSelected} ${t("phòng", "room(s)")}</strong>
+                    </div>
+                    ${
+                      estimatedTotal > 0
+                        ? `<div style="display:flex; justify-content:space-between; font-size:14.5px; margin-top:4px; padding-top:6px; border-top:1px solid var(--outline-variant);">
+                            <span>${t("Tạm tính", "Estimated total")}:</span>
+                            <strong style="color:var(--primary);">${formatVnd(estimatedTotal)}</strong>
+                          </div>`
+                        : ""
+                    }
+                  </div>
+
+                  <button type="submit" class="btn btn-primary" id="hotelSubmitOrderBtn" ${state.hotelSubmitting || totalRoomsSelected === 0 ? "disabled" : ""}>
+                    ${
+                      state.hotelSubmitting
+                        ? t("Đang gửi đơn về KiotViet...", "Sending to KiotViet...")
+                        : t("Đặt phòng ngay (Gửi thẳng KiotViet)", "Book Now (Direct to KiotViet)")
+                    }
+                  </button>
+                </form>
+              </div>`
+            : `<div class="card hotel-status-card">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
+                  <div>
+                    <strong style="font-size:15.5px;">${t("Đặt phòng nhanh qua cổng KiotViet Chian Hotel", "Quick Booking via KiotViet Chian Hotel Portal")}</strong>
+                    <p style="margin:4px 0 0; font-size:13px; color:var(--text-muted);">
+                      ${t(
+                        "Trong lúc chờ kết nối địa chỉ Cloudflare Worker API ở khung trên, quý khách vẫn có thể đặt phòng Chian Hotel ngay lập tức tại đây.",
+                        "While the Cloudflare Worker API endpoint above is being connected, you can book Chian Hotel immediately below."
+                      )}
+                    </p>
+                  </div>
+                  <button type="button" class="btn btn-primary btn-sm" id="hotelFallbackToggleBtn">
+                    ${state.hotelShowFallbackIframe ? t("Thu gọn cổng KiotViet", "Hide KiotViet Portal") : t("Mở cổng KiotViet ngay tại đây", "Open KiotViet Portal Here")}
+                  </button>
+                </div>
+              </div>
+              ${
+                state.hotelShowFallbackIframe
+                  ? `<div class="kiotviet-fullbleed">
+                      <iframe src="${esc(hotelKiotUrl)}" title="Đặt phòng Chian Hotel" loading="eager" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                    </div>`
+                  : ""
+              }`
+        }
+      </div>
     `;
 
     el.querySelectorAll("[data-btab]").forEach((btn) => {
@@ -1037,6 +1615,159 @@
         renderBooking();
       };
     });
+
+    const toggleProxyBtn = el.querySelector("#hotelToggleProxyBtn");
+    if (toggleProxyBtn) {
+      toggleProxyBtn.onclick = () => {
+        state.hotelShowProxyPanel = !state.hotelShowProxyPanel;
+        renderBooking();
+      };
+    }
+
+    const proxySaveBtn = el.querySelector("#hotelProxySaveBtn");
+    if (proxySaveBtn) {
+      proxySaveBtn.onclick = () => {
+        const raw = el.querySelector("#hotelProxyInput")?.value || "";
+        const valid = sanitizeHttpsProxyUrl(raw);
+        if (!valid) {
+          state.hotelError = t(
+            "Địa chỉ máy chủ trung gian phải bắt đầu bằng https:// (ví dụ: https://chian-hotel-kiotviet-proxy.xxx.workers.dev).",
+            "Proxy URL must be a public https:// endpoint."
+          );
+          renderBooking();
+          return;
+        }
+        state.hotelProxyUrl = valid;
+        saveJson("chian_hotel_proxy_url", valid);
+        state.hotelBranches = [];
+        state.hotelBranchId = null;
+        state.hotelShowProxyPanel = false;
+        state.hotelAutoFetched = true;
+        fetchChianHotelAvailability();
+      };
+    }
+
+    const proxyClearBtn = el.querySelector("#hotelProxyClearBtn");
+    if (proxyClearBtn) {
+      proxyClearBtn.onclick = () => {
+        state.hotelProxyUrl = "";
+        saveJson("chian_hotel_proxy_url", "");
+        state.hotelBranches = [];
+        state.hotelBranchId = null;
+        state.hotelRooms = [];
+        state.hotelQty = {};
+        state.hotelAutoFetched = false;
+        state.hotelError = "";
+        renderBooking();
+      };
+    }
+
+    const checkInInput = el.querySelector("#hotelCheckIn");
+    if (checkInInput) {
+      checkInInput.onchange = () => {
+        state.hotelCheckIn = checkInInput.value;
+        if (state.hotelCheckOut <= state.hotelCheckIn) {
+          const d = new Date(state.hotelCheckIn);
+          if (!Number.isNaN(d.getTime())) {
+            d.setDate(d.getDate() + 1);
+            state.hotelCheckOut = d.toISOString().slice(0, 10);
+          }
+        }
+        renderBooking();
+      };
+    }
+    const checkOutInput = el.querySelector("#hotelCheckOut");
+    if (checkOutInput) {
+      checkOutInput.onchange = () => {
+        state.hotelCheckOut = checkOutInput.value;
+        renderBooking();
+      };
+    }
+    const guestsSelect = el.querySelector("#hotelGuests");
+    if (guestsSelect) {
+      guestsSelect.onchange = () => {
+        state.hotelGuests = Number(guestsSelect.value) || 2;
+      };
+    }
+
+    const searchBtn = el.querySelector("#hotelSearchBtn");
+    if (searchBtn) {
+      searchBtn.onclick = () => {
+        if (!sanitizeHttpsProxyUrl(state.hotelProxyUrl)) {
+          state.hotelShowProxyPanel = true;
+          state.hotelShowFallbackIframe = true;
+          state.hotelError = t(
+            "Chưa kết nối địa chỉ Cloudflare Worker API. Bạn có thể dán URL Worker ở trên hoặc đặt ngay qua cổng KiotViet bên dưới.",
+            "No API proxy URL configured yet. Paste your Worker URL above or use the KiotViet portal below."
+          );
+          renderBooking();
+          return;
+        }
+        fetchChianHotelAvailability();
+      };
+    }
+
+    el.querySelectorAll("[data-hbranch]").forEach((btn) => {
+      btn.onclick = () => {
+        state.hotelBranchId = Number(btn.getAttribute("data-hbranch")) || null;
+        fetchChianHotelAvailability();
+      };
+    });
+
+    el.querySelectorAll("[data-hqty-dec]").forEach((btn) => {
+      btn.onclick = () => {
+        const id = Number(btn.getAttribute("data-hqty-dec"));
+        const cur = Number(state.hotelQty[id] || 0);
+        if (cur <= 1) delete state.hotelQty[id];
+        else state.hotelQty[id] = cur - 1;
+        renderBooking();
+      };
+    });
+    el.querySelectorAll("[data-hqty-inc]").forEach((btn) => {
+      btn.onclick = () => {
+        const id = Number(btn.getAttribute("data-hqty-inc"));
+        const rm = state.hotelRooms.find((r) => r.id === id);
+        if (!rm || rm.available <= 0) return;
+        const cur = Number(state.hotelQty[id] || 0);
+        if (cur < rm.available) {
+          state.hotelQty[id] = cur + 1;
+          renderBooking();
+        }
+      };
+    });
+
+    const nameEl = el.querySelector("#hotelGuestName");
+    if (nameEl) nameEl.oninput = () => { state.hotelGuestName = nameEl.value; };
+    const phoneEl = el.querySelector("#hotelGuestPhone");
+    if (phoneEl) phoneEl.oninput = () => { state.hotelGuestPhone = phoneEl.value; };
+    const emailEl = el.querySelector("#hotelGuestEmail");
+    if (emailEl) emailEl.oninput = () => { state.hotelGuestEmail = emailEl.value; };
+    const noteEl = el.querySelector("#hotelGuestNote");
+    if (noteEl) noteEl.oninput = () => { state.hotelGuestNote = noteEl.value; };
+
+    const formEl = el.querySelector("#hotelBookingForm");
+    if (formEl) {
+      formEl.onsubmit = (e) => {
+        e.preventDefault();
+        submitChianHotelOrder();
+      };
+    }
+
+    const newBookingBtn = el.querySelector("#hotelNewBookingBtn");
+    if (newBookingBtn) {
+      newBookingBtn.onclick = () => {
+        state.hotelBookingResult = null;
+        fetchChianHotelAvailability();
+      };
+    }
+
+    const fallbackBtn = el.querySelector("#hotelFallbackToggleBtn");
+    if (fallbackBtn) {
+      fallbackBtn.onclick = () => {
+        state.hotelShowFallbackIframe = !state.hotelShowFallbackIframe;
+        renderBooking();
+      };
+    }
   }
 
   // ---------- 5. VIETNAM HISTORY (Clean: no Vàng Son references) ----------
@@ -1079,7 +1810,7 @@
               (c) => `
               <article class="card chapter-card ${c.highlightHoaLu ? "hoa-lu-highlight" : ""}" data-open-chapter="${esc(c.id)}">
                 <div class="history-card-img">
-                  <img src="${esc(c.image)}" alt="${esc(isEn() ? c.titleEn : c.titleVi)}" loading="lazy" />
+                  <img src="${esc(c.image)}" alt="${esc(isEn() ? c.titleEn : c.titleVi)}" loading="lazy" data-hist-img="1" />
                   <span class="badge branch-img-badge">${esc(c.orderLabel)} &bull; ${esc(c.yearSpan)}</span>
                   <span class="badge hist-photo-count">${(c.images && c.images.length) || 1} ${t("ảnh", "photos")}</span>
                   ${c.highlightHoaLu ? `<span class="badge badge-gold branch-img-badge" style="left:auto; right:12px;">★ Hoa Lư</span>` : ""}
@@ -1102,7 +1833,7 @@
               (f) => `
               <article class="card chapter-card ${f.highlightHoaLu ? "hoa-lu-highlight" : ""}" data-open-figure="${esc(f.id)}">
                 <div class="history-card-img">
-                  <img src="${esc(f.image)}" alt="${esc(isEn() ? f.nameEn : f.nameVi)}" loading="lazy" />
+                  <img src="${esc(f.image)}" alt="${esc(isEn() ? f.nameEn : f.nameVi)}" loading="lazy" data-hist-img="1" />
                   <span class="badge branch-img-badge ${f.sourceTag === "OFFICIAL_HISTORY" ? "badge-olive" : "badge-secondary"}">${esc(srcTagLabel(f.sourceTag))}</span>
                   <span class="badge hist-photo-count">${(f.images && f.images.length) || 1} ${t("ảnh", "photos")}</span>
                 </div>
@@ -1131,7 +1862,7 @@
               (s) => `
               <article class="card chapter-card ${s.region === "HOA_LU" ? "hoa-lu-highlight" : ""}" data-open-site="${esc(s.id)}">
                 <div class="history-card-img">
-                  <img src="${esc(s.image)}" alt="${esc(isEn() ? s.nameEn : s.nameVi)}" loading="lazy" />
+                  <img src="${esc(s.image)}" alt="${esc(isEn() ? s.nameEn : s.nameVi)}" loading="lazy" data-hist-img="1" />
                   <span class="badge branch-img-badge">${esc(regionLabel(s.region))}</span>
                   <span class="badge hist-photo-count">${(s.images && s.images.length) || 1} ${t("ảnh", "photos")}</span>
                   ${s.isNationalTreasure ? `<span class="badge badge-gold branch-img-badge" style="left:auto; right:12px;">${t("Bảo vật QG", "Treasure")}</span>` : ""}
@@ -1201,7 +1932,7 @@
 
     el.innerHTML = `
       <div class="history-hero">
-        <img src="assets/img/hist_den_vua_dinh.jpg" alt="Cố đô Hoa Lư" />
+        <img src="assets/img/hist_den_vua_dinh.jpg" alt="Cố đô Hoa Lư" data-hist-img="1" />
         <div class="history-hero-overlay"></div>
         <div class="history-hero-body">
           <p class="eyebrow" style="color:var(--gold);">${t("SỬ VIỆT • CỐ ĐÔ HOA LƯ", "VIETNAM HISTORY • HOA LU CAPITAL")}</p>
@@ -1342,7 +2073,7 @@
 
     modalBody.innerHTML = `
       <div class="carousel-wrap hist-carousel-wrap">
-        <img id="histCarouselImg" src="${esc(imgs[0])}" alt="${esc(itemTitle)}" style="cursor:zoom-in;" />
+        <img id="histCarouselImg" src="${esc(imgs[0])}" alt="${esc(itemTitle)}" style="cursor:zoom-in;" data-hist-img="1" />
         ${
           imgs.length > 1
             ? `<button class="carousel-nav prev" id="histModalPrev" aria-label="${t("Ảnh trước", "Previous photo")}">❮</button>
@@ -1358,7 +2089,7 @@
                 .map(
                   (src, idx) => `
                   <button type="button" class="hist-thumb-btn ${idx === 0 ? "active" : ""}" data-hist-thumb="${idx}" aria-label="${esc(itemTitle)} — ${idx + 1}/${imgs.length}">
-                    <img src="${esc(src)}" alt="${esc(itemTitle)} ${idx + 1}" />
+                    <img src="${esc(src)}" alt="${esc(itemTitle)} ${idx + 1}" data-hist-img="1" />
                   </button>`
                 )
                 .join("")}
@@ -1373,7 +2104,10 @@
     const thumbBtns = modalBody.querySelectorAll("[data-hist-thumb]");
     const setHistPhoto = (nextIdx) => {
       state.modalGalleryIdx = (nextIdx + imgs.length) % imgs.length;
-      if (mainImg) mainImg.src = imgs[state.modalGalleryIdx];
+      if (mainImg) {
+        mainImg.removeAttribute("data-hist-fallback");
+        mainImg.src = imgs[state.modalGalleryIdx];
+      }
       if (counter) counter.textContent = `${state.modalGalleryIdx + 1} / ${imgs.length}`;
       thumbBtns.forEach((b) => {
         b.classList.toggle("active", Number(b.getAttribute("data-hist-thumb")) === state.modalGalleryIdx);
@@ -1926,6 +2660,13 @@
   };
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
+      if (state.galAlbumOpen) {
+        state.galAlbumOpen = false;
+        const dd = document.getElementById("galAlbumDropdown");
+        const trig = document.getElementById("galAlbumTrigger");
+        if (dd) dd.classList.remove("open");
+        if (trig) trig.setAttribute("aria-expanded", "false");
+      }
       if (document.getElementById("detailModal").classList.contains("open")) {
         closeModal();
       } else if (document.getElementById("lightbox").classList.contains("open")) {
@@ -1936,6 +2677,40 @@
       if (e.key === "ArrowRight") document.getElementById("lightboxNext").click();
     }
   });
+
+  // Close collapsible Gallery album dropdown when clicking outside
+  document.addEventListener("click", (e) => {
+    if (!state.galAlbumOpen) return;
+    if (e.target && e.target.closest && e.target.closest(".album-dropdown")) return;
+    state.galAlbumOpen = false;
+    const dd = document.getElementById("galAlbumDropdown");
+    const trig = document.getElementById("galAlbumTrigger");
+    if (dd) dd.classList.remove("open");
+    if (trig) trig.setAttribute("aria-expanded", "false");
+  });
+
+  // Auto-recover Sử Việt images (retry once with cache-bust, then verified heritage fallback)
+  document.addEventListener(
+    "error",
+    (e) => {
+      const img = e.target;
+      if (!img || img.tagName !== "IMG" || img.getAttribute("data-hist-img") !== "1") return;
+      const step = img.getAttribute("data-hist-fallback") || "0";
+      if (step === "0") {
+        img.setAttribute("data-hist-fallback", "1");
+        const base = (img.getAttribute("src") || "").split("?")[0];
+        if (base) {
+          img.src = `${base}?v=34`;
+          return;
+        }
+      }
+      if (step !== "2") {
+        img.setAttribute("data-hist-fallback", "2");
+        img.src = "assets/img/nb_hoa_lu.jpg";
+      }
+    },
+    true
+  );
 
   // Ambient seasonal canvas: falling peach blossoms (light) & falling/shooting stars (dark)
   function initAmbientCanvas() {
