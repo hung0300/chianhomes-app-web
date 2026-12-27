@@ -131,13 +131,17 @@
     quizScore: 0,
     quizFinished: false,
 
-    // Ninh Binh Map (always full province)
+    // Ninh Binh Map (always full province, crisp multi-zoom Google Maps tiles)
     mapOrigin: "CHIAN_1",
     mapCategory: "ALL",
     selectedSpotId: DATA.ninhBinhSpots[0]?.id || "hang_mua",
     mapZoom: 1,
     mapPanX: 0,
     mapPanY: 0,
+    mapLayer: "road", // 'road' | 'satellite'
+    mapCenter: null,
+    mapZoomLevel: null,
+    leafletMap: null,
 
     // Lightbox
     lightboxList: [],
@@ -997,7 +1001,7 @@
     });
   }
 
-  // ---------- 4. BOOKING (Cleaned heading: "Đặt phòng & Thanh toán") ----------
+  // ---------- 4. BOOKING (Edge-to-edge full width KiotViet portal) ----------
   function renderBooking() {
     const el = document.getElementById("tab-booking");
     const hotelKiotUrl = DATA.meta.chianHotelKiotVietUrl || "https://bookhotel.kiotviet.vn/chianhotel";
@@ -1005,50 +1009,26 @@
     const activeKiotUrl = isHotelKiot ? hotelKiotUrl : DATA.meta.kiotVietUrl;
 
     el.innerHTML = `
-      <div class="page-header">
-        <div>
-          <h1 class="page-title">${t("Đặt phòng & Thanh toán", "Reservations & Payment")}</h1>
-        </div>
+      <div class="kiotviet-topbar">
         <div class="segmented-tabs">
           <button class="seg-btn ${!isHotelKiot ? "active" : ""}" data-btab="kiotviet">${t("Chian Homestay", "Chian Homestay")}</button>
           <button class="seg-btn ${isHotelKiot ? "active" : ""}" data-btab="kiotviet_hotel">${t("Chian Hotel", "Chian Hotel")}</button>
         </div>
+        <a class="btn btn-primary btn-sm" href="${esc(activeKiotUrl)}" target="_blank" rel="noopener">
+          ${isHotelKiot ? t("Mở tab mới • Chian Hotel ↗", "Open Chian Hotel ↗") : t("Mở tab mới • Chian Homestay ↗", "Open Booking ↗")}
+        </a>
       </div>
 
-      <div class="card kiotviet-card">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
-          <div>
-            <h3 style="margin:0 0 4px; font-family:var(--font-display); font-size:20px;">
-              ${isHotelKiot ? t("Chian Hotel • 75 Trịnh Tú", "Chian Hotel • 75 Trinh Tu") : t("Chian Homestay • Hoa Lư", "Chian Homestay • Hoa Lu")}
-            </h3>
-            <p style="margin:0; font-size:13.5px; color:var(--text-muted); max-width:680px;">
-              ${
-                isHotelKiot
-                  ? t(
-                      "Trang đặt phòng trực tuyến chính thức cho Chian Hotel tại 75 Đường Trịnh Tú, TP. Hoa Lư, Ninh Bình.",
-                      "Official direct online booking portal for Chian Hotel at 75 Trinh Tu St, Hoa Lu, Ninh Binh."
-                    )
-                  : t(
-                      "Đặt phòng trực tuyến & thanh toán QR chính thức cho Chian Homestay (45 Đinh Điền, Hoa Lư).",
-                      "Direct online booking & QR payment for Chian Homestay (45 Dinh Dien, Hoa Lu)."
-                    )
-              }
-            </p>
-          </div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <a class="btn btn-primary" href="${esc(activeKiotUrl)}" target="_blank" rel="noopener">${isHotelKiot ? t("Mở đặt phòng Chian Hotel ↗", "Open Chian Hotel Booking ↗") : t("Mở trang đặt phòng ↗", "Open Booking Portal ↗")}</a>
-          </div>
-        </div>
-        <div class="kiotviet-frame-wrap">
-          <iframe src="${esc(activeKiotUrl)}" title="${isHotelKiot ? "Đặt phòng Chian Hotel" : "Đặt phòng Chian Homestay"}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
-        </div>
-        <p style="margin:0; font-size:12px; color:var(--text-muted);">
-          ${t(
-            "Nếu khung đặt phòng bên trên không hiển thị do trình duyệt chặn nhúng chéo, hãy bấm nút 'Mở trang đặt phòng' phía trên.",
-            "If the embedded frame is blocked by your browser, use the 'Open Booking Portal' button above."
-          )}
-        </p>
+      <div class="kiotviet-fullbleed">
+        <iframe src="${esc(activeKiotUrl)}" title="${isHotelKiot ? "Đặt phòng Chian Hotel" : "Đặt phòng Chian Homestay"}" loading="eager" referrerpolicy="no-referrer-when-downgrade"></iframe>
       </div>
+
+      <p class="kiotviet-footnote">
+        ${t(
+          "Nếu trang đặt phòng không tải được trên trình duyệt, bấm nút 'Mở tab mới' ở góc trên.",
+          "If the embedded booking view does not load in your browser, use the 'Open' button above."
+        )}
+      </p>
     `;
 
     el.querySelectorAll("[data-btab]").forEach((btn) => {
@@ -1440,11 +1420,21 @@
 
   function renderContact() {
     const el = document.getElementById("tab-contact");
+    if (state.leafletMap) {
+      try {
+        state.leafletMap.remove();
+      } catch {
+        /* ignore cleanup error */
+      }
+      state.leafletMap = null;
+    }
+
     const spots = DATA.ninhBinhSpots;
     const selectedSpot = spots.find((s) => s.id === state.selectedSpotId) || spots[0];
     const originObj = DATA.maps.origins.find((o) => o.id === state.mapOrigin) || DATA.maps.origins[0];
 
     const bounds = DATA.maps.overview;
+    const hasLeaflet = typeof window.L !== "undefined";
 
     const visibleSpots =
       state.mapCategory === "ALL" ? spots : spots.filter((s) => s.category === state.mapCategory);
@@ -1505,7 +1495,7 @@
         </div>
       </div>
 
-      <!-- Famous Attractions in Ninh Binh + Interactive Real Topo Map -->
+      <!-- Famous Attractions in Ninh Binh + Sharp Multi-Zoom Google Maps Layer -->
       <div class="section-block" id="ninh-binh-guide">
         <div class="section-header">
           <div>
@@ -1515,52 +1505,57 @@
         </div>
 
         <div class="card map-card" id="mapCardEl">
-          <div class="map-viewport-wrap" id="mapViewportWrap">
-            <div class="map-viewport" id="mapViewport" data-aspect="${bounds.aspectRatio}" style="aspect-ratio:${bounds.aspectRatio};">
-              <div class="map-stage ${state.mapZoom > 1 ? "zoomed" : ""}" id="mapStage" style="--pin-scale:${(1 / state.mapZoom).toFixed(4)}; transform: translate(${state.mapPanX}px, ${state.mapPanY}px) scale(${state.mapZoom});">
-                <img src="${esc(bounds.image)}" alt="Bản đồ Ninh Bình" draggable="false" />
-                <svg class="map-route-svg" viewBox="0 0 100 100" preserveAspectRatio="none">
-                  <line x1="${originPt.x}" y1="${originPt.y}" x2="${spotPt.x}" y2="${spotPt.y}" stroke="#c0392b" stroke-width="${Math.max(0.32, 0.65 / Math.sqrt(state.mapZoom))}" stroke-dasharray="1.8 1.2" />
-                </svg>
-                ${spots
-                  .filter((s) => inBounds(bounds, s.lat, s.lng))
-                  .map((s) => {
-                    const pt = projectPct(bounds, s.lat, s.lng);
-                    const active = s.id === selectedSpot.id;
-                    return `
-                      <button class="map-pin ${active ? "active" : ""}" style="left:${pt.x}%; top:${pt.y}%;" data-pin-spot="${esc(s.id)}" title="${esc(s.nameVi)}">
-                        <span class="pin-dot spot ${active ? "active" : ""}"></span>
-                        <span class="pin-label">${esc(SHORT_PIN_LABELS[s.id] || s.nameVi)}</span>
-                      </button>`;
-                  })
-                  .join("")}
-                ${DATA.maps.origins
-                  .filter((o) => inBounds(bounds, o.lat, o.lng))
-                  .map((o) => {
-                    const pt = projectPct(bounds, o.lat, o.lng);
-                    const cls = o.id === "CHIAN_1" ? "origin-c1" : o.id === "CHIAN_2" ? "origin-c2" : "origin-ch";
-                    const posCls = o.id === "CHIAN_HOTEL" ? "lbl-top-right" : o.id === "CHIAN_1" ? "lbl-right" : "lbl-right";
-                    const label = originName(o);
-                    return `
-                      <button class="map-pin origin ${posCls} ${o.id === originObj.id ? "active" : ""}" style="left:${pt.x}%; top:${pt.y}%;" data-pin-origin="${esc(o.id)}" title="${esc(label)}">
-                        <span class="pin-dot ${cls}" aria-hidden="true">★</span>
-                        <span class="pin-label">${esc(label)}</span>
-                      </button>`;
-                  })
-                  .join("")}
-              </div>
-              <div class="map-zoom-controls" aria-label="Map zoom controls">
-                <button type="button" class="map-zoom-btn" id="mapZoomIn" title="${t("Phóng to", "Zoom in")}" ${state.mapZoom >= 4 ? "disabled" : ""}>+</button>
-                <button type="button" class="map-zoom-btn" id="mapZoomOut" title="${t("Thu nhỏ", "Zoom out")}" ${state.mapZoom <= 1 ? "disabled" : ""}>−</button>
-                ${
-                  state.mapZoom > 1
-                    ? `<button type="button" class="map-zoom-btn reset" id="mapZoomReset" title="${t("Đặt lại thu phóng", "Reset zoom")}">${Math.round(state.mapZoom * 100)}%</button>`
-                    : ""
-                }
-              </div>
-              <span class="map-attribution">© Esri &bull; OpenStreetMap</span>
-            </div>
-          </div>
+          ${
+            hasLeaflet
+              ? `<div class="leaflet-map-viewport" id="leafletMapViewport">
+                  <div class="leaflet-map-canvas" id="leafletMapCanvas"></div>
+                  <div class="map-layer-toggle" role="group" aria-label="Map style">
+                    <button type="button" class="map-layer-btn ${state.mapLayer === "road" ? "active" : ""}" data-map-layer="road">${t("Bản đồ", "Map")}</button>
+                    <button type="button" class="map-layer-btn ${state.mapLayer === "satellite" ? "active" : ""}" data-map-layer="satellite">${t("Vệ tinh", "Satellite")}</button>
+                  </div>
+                  <div class="map-zoom-controls" aria-label="Map zoom controls">
+                    <button type="button" class="map-zoom-btn" id="mapZoomIn" title="${t("Phóng to", "Zoom in")}">+</button>
+                    <button type="button" class="map-zoom-btn" id="mapZoomOut" title="${t("Thu nhỏ", "Zoom out")}">−</button>
+                    <button type="button" class="map-zoom-btn reset" id="mapZoomReset" title="${t("Toàn tỉnh Ninh Bình", "Full Ninh Binh view")}">100%</button>
+                  </div>
+                </div>`
+              : `<div class="map-viewport-wrap" id="mapViewportWrap">
+                  <div class="map-viewport" id="mapViewport" data-aspect="${bounds.aspectRatio}" style="aspect-ratio:${bounds.aspectRatio};">
+                    <div class="map-stage ${state.mapZoom > 1 ? "zoomed" : ""}" id="mapStage" style="--pin-scale:${(1 / state.mapZoom).toFixed(4)}; transform: translate(${state.mapPanX}px, ${state.mapPanY}px) scale(${state.mapZoom});">
+                      <img src="${esc(bounds.image)}" alt="Bản đồ Ninh Bình" draggable="false" />
+                      <svg class="map-route-svg" viewBox="0 0 100 100" preserveAspectRatio="none">
+                        <line x1="${originPt.x}" y1="${originPt.y}" x2="${spotPt.x}" y2="${spotPt.y}" stroke="#c0392b" stroke-width="${Math.max(0.32, 0.65 / Math.sqrt(state.mapZoom))}" stroke-dasharray="1.8 1.2" />
+                      </svg>
+                      ${spots
+                        .filter((s) => inBounds(bounds, s.lat, s.lng))
+                        .map((s) => {
+                          const pt = projectPct(bounds, s.lat, s.lng);
+                          const active = s.id === selectedSpot.id;
+                          return `
+                            <button class="map-pin ${active ? "active" : ""}" style="left:${pt.x}%; top:${pt.y}%;" data-pin-spot="${esc(s.id)}" title="${esc(s.nameVi)}">
+                              <span class="pin-dot spot ${active ? "active" : ""}"></span>
+                              <span class="pin-label">${esc(SHORT_PIN_LABELS[s.id] || s.nameVi)}</span>
+                            </button>`;
+                        })
+                        .join("")}
+                      ${DATA.maps.origins
+                        .filter((o) => inBounds(bounds, o.lat, o.lng))
+                        .map((o) => {
+                          const pt = projectPct(bounds, o.lat, o.lng);
+                          const cls = o.id === "CHIAN_1" ? "origin-c1" : o.id === "CHIAN_2" ? "origin-c2" : "origin-ch";
+                          const posCls = o.id === "CHIAN_HOTEL" ? "lbl-top-right" : "lbl-right";
+                          const label = originName(o);
+                          return `
+                            <button class="map-pin origin ${posCls} ${o.id === originObj.id ? "active" : ""}" style="left:${pt.x}%; top:${pt.y}%;" data-pin-origin="${esc(o.id)}" title="${esc(label)}">
+                              <span class="pin-dot ${cls}" aria-hidden="true">★</span>
+                              <span class="pin-label">${esc(label)}</span>
+                            </button>`;
+                        })
+                        .join("")}
+                    </div>
+                  </div>
+                </div>`
+          }
 
           <!-- Origin comparison strip -->
           <div class="origin-compare-strip">
@@ -1663,143 +1658,6 @@
       ${renderPlayStoreBanner()}
     `;
 
-    // Zoom In / Out / Reset + smooth drag-to-pan when zoomed
-    const viewport = el.querySelector("#mapViewport");
-    const stage = el.querySelector("#mapStage");
-    const clampPan = (px, py, z) => {
-      if (!viewport || z <= 1) return [0, 0];
-      const maxX = ((viewport.clientWidth * (z - 1)) / 2);
-      const maxY = ((viewport.clientHeight * (z - 1)) / 2);
-      return [Math.max(-maxX, Math.min(maxX, px)), Math.max(-maxY, Math.min(maxY, py))];
-    };
-    if (stage && viewport) {
-      [state.mapPanX, state.mapPanY] = clampPan(state.mapPanX, state.mapPanY, state.mapZoom);
-      stage.style.transform = `translate(${state.mapPanX}px, ${state.mapPanY}px) scale(${state.mapZoom})`;
-    }
-    const zoomInBtn = el.querySelector("#mapZoomIn");
-    const zoomOutBtn = el.querySelector("#mapZoomOut");
-    const zoomResetBtn = el.querySelector("#mapZoomReset");
-    if (zoomInBtn) {
-      zoomInBtn.onclick = () => {
-        state.mapZoom = Math.min(4, +(state.mapZoom + 0.5).toFixed(2));
-        [state.mapPanX, state.mapPanY] = clampPan(state.mapPanX, state.mapPanY, state.mapZoom);
-        renderContact();
-      };
-    }
-    if (zoomOutBtn) {
-      zoomOutBtn.onclick = () => {
-        state.mapZoom = Math.max(1, +(state.mapZoom - 0.5).toFixed(2));
-        [state.mapPanX, state.mapPanY] = clampPan(state.mapPanX, state.mapPanY, state.mapZoom);
-        renderContact();
-      };
-    }
-    if (zoomResetBtn) {
-      zoomResetBtn.onclick = () => {
-        state.mapZoom = 1;
-        state.mapPanX = 0;
-        state.mapPanY = 0;
-        renderContact();
-      };
-    }
-    if (stage && viewport) {
-      let dragging = false;
-      let startX = 0, startY = 0, baseX = 0, baseY = 0;
-      const updateStageTransform = (z, px, py) => {
-        stage.style.setProperty("--pin-scale", (1 / z).toFixed(4));
-        stage.style.transform = `translate(${px}px, ${py}px) scale(${z})`;
-        stage.classList.toggle("zoomed", z > 1);
-        if (zoomInBtn) zoomInBtn.disabled = z >= 4;
-        if (zoomOutBtn) zoomOutBtn.disabled = z <= 1;
-      };
-      stage.addEventListener("pointerdown", (e) => {
-        if (e.pointerType === "touch") return; // handled by touch listeners for smooth 2-finger pinch
-        if (state.mapZoom <= 1 || e.target.closest("button")) return;
-        dragging = true;
-        startX = e.clientX;
-        startY = e.clientY;
-        baseX = state.mapPanX;
-        baseY = state.mapPanY;
-        stage.classList.add("dragging");
-        stage.setPointerCapture(e.pointerId);
-      });
-      stage.addEventListener("pointermove", (e) => {
-        if (!dragging) return;
-        const dx = e.clientX - startX;
-        const dy = e.clientY - startY;
-        const [nx, ny] = clampPan(baseX + dx, baseY + dy, state.mapZoom);
-        state.mapPanX = nx;
-        state.mapPanY = ny;
-        updateStageTransform(state.mapZoom, nx, ny);
-      });
-      const endDrag = () => {
-        if (!dragging) return;
-        dragging = false;
-        stage.classList.remove("dragging");
-      };
-      stage.addEventListener("pointerup", endDrag);
-      stage.addEventListener("pointercancel", endDrag);
-
-      // 2-finger touch pinch-to-zoom & 1-finger pan when zoomed
-      let pinchStartDist = 0;
-      let pinchStartZoom = 1;
-      let touchPanActive = false;
-      let tStartX = 0, tStartY = 0, tBaseX = 0, tBaseY = 0;
-      const touchDist = (t1, t2) => Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
-      viewport.addEventListener("touchstart", (e) => {
-        if (e.touches.length === 2) {
-          pinchStartDist = touchDist(e.touches[0], e.touches[1]);
-          pinchStartZoom = state.mapZoom;
-          touchPanActive = false;
-          stage.classList.add("dragging");
-        } else if (e.touches.length === 1 && state.mapZoom > 1 && !e.target.closest("button")) {
-          touchPanActive = true;
-          tStartX = e.touches[0].clientX;
-          tStartY = e.touches[0].clientY;
-          tBaseX = state.mapPanX;
-          tBaseY = state.mapPanY;
-          stage.classList.add("dragging");
-        }
-      }, { passive: true });
-      viewport.addEventListener("touchmove", (e) => {
-        if (e.touches.length === 2 && pinchStartDist > 10) {
-          e.preventDefault();
-          const ratio = touchDist(e.touches[0], e.touches[1]) / pinchStartDist;
-          const nextZ = Math.max(1, Math.min(4, +(pinchStartZoom * ratio).toFixed(2)));
-          const [nx, ny] = clampPan(state.mapPanX, state.mapPanY, nextZ);
-          state.mapZoom = nextZ;
-          state.mapPanX = nx;
-          state.mapPanY = ny;
-          updateStageTransform(nextZ, nx, ny);
-        } else if (e.touches.length === 1 && touchPanActive && state.mapZoom > 1) {
-          e.preventDefault();
-          const dx = e.touches[0].clientX - tStartX;
-          const dy = e.touches[0].clientY - tStartY;
-          const [nx, ny] = clampPan(tBaseX + dx, tBaseY + dy, state.mapZoom);
-          state.mapPanX = nx;
-          state.mapPanY = ny;
-          updateStageTransform(state.mapZoom, nx, ny);
-        }
-      }, { passive: false });
-      const endTouch = (e) => {
-        if (e.touches.length < 2) pinchStartDist = 0;
-        if (e.touches.length === 0) {
-          touchPanActive = false;
-          stage.classList.remove("dragging");
-        }
-      };
-      viewport.addEventListener("touchend", endTouch, { passive: true });
-      viewport.addEventListener("touchcancel", endTouch, { passive: true });
-
-      viewport.addEventListener("wheel", (e) => {
-        if (!e.ctrlKey && state.mapZoom <= 1) return;
-        e.preventDefault();
-        const delta = e.deltaY < 0 ? 0.25 : -0.25;
-        state.mapZoom = Math.max(1, Math.min(4, +(state.mapZoom + delta).toFixed(2)));
-        [state.mapPanX, state.mapPanY] = clampPan(state.mapPanX, state.mapPanY, state.mapZoom);
-        updateStageTransform(state.mapZoom, state.mapPanX, state.mapPanY);
-      }, { passive: false });
-    }
-
     const openSpotModal = (spot) => {
       if (!spot) return;
       const modalBody = document.getElementById("detailModalContent");
@@ -1838,6 +1696,158 @@
       modalBody.querySelector("#spotPopupCloseBtn").onclick = closeModal;
       openModal();
     };
+
+    // Mount razor-sharp multi-zoom Leaflet map with Google Maps Vietnamese tiles + OSM fallback
+    if (hasLeaflet) {
+      const mapEl = el.querySelector("#leafletMapCanvas");
+      if (mapEl) {
+        const L = window.L;
+        const provinceBounds = L.latLngBounds(
+          [bounds.latSouth, bounds.lngWest],
+          [bounds.latNorth, bounds.lngEast]
+        );
+        const map = L.map(mapEl, {
+          zoomControl: false,
+          attributionControl: true,
+          minZoom: 10,
+          maxZoom: 19,
+          scrollWheelZoom: true,
+          tap: true,
+        });
+        state.leafletMap = map;
+
+        const langCode = isEn() ? "en" : "vi";
+        const gLyrs = state.mapLayer === "satellite" ? "y" : "m";
+        const googleTileUrl = `https://mt{s}.google.com/vt/lyrs=${gLyrs}&hl=${langCode}&scale=2&x={x}&y={y}&z={z}`;
+        const primaryLayer = L.tileLayer(googleTileUrl, {
+          subdomains: ["0", "1", "2", "3"],
+          maxZoom: 20,
+          tileSize: 256,
+          attribution: "© Google Maps",
+        });
+
+        let tileErrCount = 0;
+        let switchedFallback = false;
+        primaryLayer.on("tileerror", () => {
+          tileErrCount += 1;
+          if (tileErrCount >= 4 && !switchedFallback) {
+            switchedFallback = true;
+            map.removeLayer(primaryLayer);
+            L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+              maxZoom: 19,
+              attribution: "© OpenStreetMap",
+            }).addTo(map);
+          }
+        });
+        primaryLayer.addTo(map);
+
+        if (state.mapCenter && Number.isFinite(state.mapZoomLevel)) {
+          map.setView(state.mapCenter, state.mapZoomLevel, { animate: false });
+        } else {
+          map.fitBounds(provinceBounds, { padding: [14, 14] });
+        }
+
+        const saveView = () => {
+          const c = map.getCenter();
+          state.mapCenter = [c.lat, c.lng];
+          state.mapZoomLevel = map.getZoom();
+        };
+        map.on("moveend", saveView);
+        map.on("zoomend", saveView);
+
+        // Route dashed line between active Chian branch and selected spot
+        L.polyline(
+          [
+            [originObj.lat, originObj.lng],
+            [selectedSpot.lat, selectedSpot.lng],
+          ],
+          {
+            color: "#c0392b",
+            weight: 3,
+            opacity: 0.88,
+            dashArray: "7 6",
+          }
+        ).addTo(map);
+
+        // 13 Ninh Binh attraction markers
+        spots.forEach((s) => {
+          const active = s.id === selectedSpot.id;
+          const icon = L.divIcon({
+            className: "leaflet-chian-marker",
+            iconSize: [0, 0],
+            iconAnchor: [0, 0],
+            html: `
+              <button type="button" class="map-pin ${active ? "active" : ""}" title="${esc(s.nameVi)}">
+                <span class="pin-dot spot ${active ? "active" : ""}"></span>
+                <span class="pin-label">${esc(SHORT_PIN_LABELS[s.id] || s.nameVi)}</span>
+              </button>`,
+          });
+          const m = L.marker([s.lat, s.lng], {
+            icon,
+            zIndexOffset: active ? 600 : 100,
+          }).addTo(map);
+          m.on("click", () => {
+            saveView();
+            state.selectedSpotId = s.id;
+            renderContact();
+            openSpotModal(s);
+          });
+        });
+
+        // 3 Chian branch markers (exact Google Maps pin coordinates + full names)
+        DATA.maps.origins.forEach((o) => {
+          const cls = o.id === "CHIAN_1" ? "origin-c1" : o.id === "CHIAN_2" ? "origin-c2" : "origin-ch";
+          const posCls = o.id === "CHIAN_HOTEL" ? "lbl-top-right" : "lbl-right";
+          const label = originName(o);
+          const isActiveOrig = o.id === originObj.id;
+          const icon = L.divIcon({
+            className: "leaflet-chian-marker",
+            iconSize: [0, 0],
+            iconAnchor: [0, 0],
+            html: `
+              <button type="button" class="map-pin origin ${posCls} ${isActiveOrig ? "active" : ""}" title="${esc(label)}">
+                <span class="pin-dot ${cls}" aria-hidden="true">★</span>
+                <span class="pin-label">${esc(label)}</span>
+              </button>`,
+          });
+          const m = L.marker([o.lat, o.lng], {
+            icon,
+            zIndexOffset: isActiveOrig ? 900 : 750,
+          }).addTo(map);
+          m.on("click", () => {
+            saveView();
+            state.mapOrigin = o.id;
+            renderContact();
+          });
+        });
+
+        const zoomInBtn = el.querySelector("#mapZoomIn");
+        const zoomOutBtn = el.querySelector("#mapZoomOut");
+        const zoomResetBtn = el.querySelector("#mapZoomReset");
+        if (zoomInBtn) zoomInBtn.onclick = () => map.zoomIn();
+        if (zoomOutBtn) zoomOutBtn.onclick = () => map.zoomOut();
+        if (zoomResetBtn) {
+          zoomResetBtn.onclick = () => {
+            state.mapCenter = null;
+            state.mapZoomLevel = null;
+            map.fitBounds(provinceBounds, { padding: [14, 14] });
+          };
+        }
+
+        el.querySelectorAll("[data-map-layer]").forEach((btn) => {
+          btn.onclick = () => {
+            saveView();
+            state.mapLayer = btn.getAttribute("data-map-layer");
+            renderContact();
+          };
+        });
+
+        // Ensure accurate tile sizing after tab slide transition settles
+        setTimeout(() => {
+          if (state.leafletMap === map) map.invalidateSize();
+        }, 260);
+      }
+    }
 
     el.querySelectorAll("[data-pin-spot]").forEach((btn) => {
       btn.onclick = () => {

@@ -21,7 +21,14 @@
     <string name="error_invalid_guest_name">Vui lòng nhập họ tên khách hàng.</string>
     <string name="error_invalid_phone">Vui lòng nhập số điện thoại liên hệ hợp lệ.</string>
     <string name="cd_webview_refresh">Tải lại trang</string>
-    <string name="webview_error_title">Không thể tải chianhomes.com</string>
-    <string name="webview_error_message">Vui lòng kiểm tra kết nối mạng rồi nhấn Thử lại.</string>
-    <string name="webview_retry">Thử lại</string>
+    <string name="webview_connecting_title">Đang kết nối Chian Homes</string>
+    <string name="webview_connecting_subtitle">Tự động kiểm tra và xoay vòng địa chỉ cho đến khi trang hiển thị…</string>
+    <string name="webview_trying_url">Đang thử: %1$s</string>
+    <string name="webview_attempt_count">Lần thử #%1$d</string>
+    <string name="webview_try_next_now">Chuyển địa chỉ tiếp theo ngay</string>
+    <string name="webview_status_ssl">HTTPS chưa sẵn sàng, đang chuyển sang địa chỉ tiếp theo…</string>
+    <string name="webview_status_network">Không thể kết nối, đang thử địa chỉ tiếp theo…</string>
+    <string name="webview_status_http">Máy chủ trả về mã lỗi %1$d, đang thử địa chỉ tiếp theo…</string>
+    <string name="webview_status_blank">Trang chưa hiển thị nội dung, đang chuyển địa chỉ tiếp theo…</string>
+    <string name="webview_status_timeout">Phản hồi quá chậm, đang thử địa chỉ tiếp theo…</string>
 </resources>

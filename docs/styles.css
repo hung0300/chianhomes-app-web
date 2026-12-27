@@ -101,6 +101,7 @@ body {
   font-family: var(--font-body);
   font-size: 15px;
   line-height: 1.55;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   transition: background-color 0.25s ease, color 0.25s ease;
 }
@@ -1316,26 +1317,39 @@ a {
   color: var(--primary);
 }
 
-.kiotviet-card {
-  padding: 22px;
+.kiotviet-topbar {
   display: flex;
-  flex-direction: column;
-  gap: 14px;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 0 12px;
 }
 
-.kiotviet-frame-wrap {
-  width: 100%;
-  height: 620px;
-  border-radius: var(--radius-md);
+.kiotviet-fullbleed {
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  margin-right: calc(50% - 50vw);
+  background: #fff;
+  border-top: 1px solid var(--outline-variant);
+  border-bottom: 1px solid var(--outline-variant);
   overflow: hidden;
-  border: 1px solid var(--outline-variant);
+}
+
+.kiotviet-fullbleed iframe {
+  display: block;
+  width: 100%;
+  height: calc(100dvh - 170px);
+  min-height: 760px;
+  border: 0;
   background: #fff;
 }
 
-.kiotviet-frame-wrap iframe {
-  width: 100%;
-  height: 100%;
-  border: 0;
+.kiotviet-footnote {
+  margin: 10px 0 0;
+  font-size: 12px;
+  color: var(--text-muted);
+  text-align: center;
 }
 
 .slip-alert {
@@ -1695,6 +1709,100 @@ a {
   height: 30px;
   font-weight: 800;
   letter-spacing: 0.02em;
+}
+
+/* Sharp multi-zoom Leaflet + Google Maps layer */
+.leaflet-map-viewport {
+  position: relative;
+  width: 100%;
+  height: 500px;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1px solid var(--outline-variant);
+  background: #e5e0d5;
+  z-index: 1;
+}
+
+.leaflet-map-canvas {
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+
+.leaflet-container img {
+  max-width: none !important;
+  max-height: none !important;
+}
+
+.leaflet-map-canvas .leaflet-control-attribution {
+  font-size: 10px;
+  background: rgba(255, 248, 240, 0.84);
+  color: #3a2d25;
+  border-top-left-radius: 6px;
+}
+
+.leaflet-chian-marker {
+  background: transparent !important;
+  border: none !important;
+}
+
+.leaflet-chian-marker .map-pin {
+  position: relative;
+  left: 0;
+  top: 0;
+  transform: translate(-50%, -50%);
+}
+
+.leaflet-chian-marker .map-pin:hover,
+.leaflet-chian-marker .map-pin.active {
+  transform: translate(-50%, -50%) scale(1.1);
+}
+
+.map-layer-toggle {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 500;
+  display: inline-flex;
+  padding: 3px;
+  gap: 3px;
+  border-radius: 12px;
+  background: rgba(244, 236, 224, 0.94);
+  border: 1px solid rgba(90, 59, 43, 0.25);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.18);
+  backdrop-filter: blur(6px);
+}
+
+.map-layer-btn {
+  border: none;
+  background: transparent;
+  color: #2a1d16;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 6px 11px;
+  border-radius: 9px;
+  min-height: 32px;
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s;
+}
+
+.map-layer-btn.active {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.leaflet-map-viewport .map-zoom-controls {
+  z-index: 500;
+}
+
+@media (max-width: 640px) {
+  .leaflet-map-viewport {
+    height: 410px;
+  }
+  .kiotviet-fullbleed iframe {
+    height: calc(100dvh - 155px);
+    min-height: 680px;
+  }
 }
 
 #ambientCanvas {
@@ -2280,7 +2388,7 @@ a {
   font-weight: 700;
 }
 
-/* Sử Việt 3-photo gallery badge & thumbnail selector */
+/* Sử Việt 5-photo gallery badge & thumbnail selector */
 .hist-photo-count {
   position: absolute;
   bottom: 10px;
@@ -2298,14 +2406,14 @@ a {
 
 .hist-thumb-strip {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-  padding: 10px 20px 0;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  padding: 10px 18px 0;
 }
 
 .hist-thumb-btn {
   padding: 0;
-  height: 60px;
+  height: 54px;
   border-radius: 10px;
   overflow: hidden;
   border: 2px solid var(--outline-variant);
