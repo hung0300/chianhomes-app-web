@@ -1,0 +1,23 @@
+<resources>
+    <string name="app_name">Chian Homes</string>
+    <string name="brand_tagline">Nghỉ dưỡng &amp; Cà phê giữa lòng Cố đô Hoa Lư</string>
+    <string name="nav_home">Khám phá</string>
+    <string name="nav_rooms">Phòng nghỉ</string>
+    <string name="nav_gallery">Gallery</string>
+    <string name="nav_booking">Đặt phòng</string>
+    <string name="nav_contact">Liên hệ</string>
+    <string name="action_book_now">Đặt phòng ngay</string>
+    <string name="action_view_detail">Chi tiết phòng</string>
+    <string name="action_call_hotline">Gọi hotline</string>
+    <string name="action_send_email">Gửi email</string>
+    <string name="action_open_website">Mở chianhomes.com</string>
+    <string name="action_open_maps">Chỉ đường</string>
+    <string name="cd_hero_banner">Không gian hồ bơi và sân vườn Chian Homes Ninh Bình</string>
+    <string name="cd_room_image">Hình ảnh phòng nghỉ tại Chian Homes</string>
+    <string name="cd_cafe_image">Không gian Chian 2 Cafe và Beer Garden</string>
+    <string name="cd_back">Quay lại</string>
+    <string name="cd_favorite">Yêu thích</string>
+    <string name="cd_share">Chia sẻ</string>
+    <string name="error_invalid_guest_name">Vui lòng nhập họ tên khách hàng.</string>
+    <string name="error_invalid_phone">Vui lòng nhập số điện thoại liên hệ hợp lệ.</string>
+</resources>

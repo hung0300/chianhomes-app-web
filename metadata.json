@@ -1,0 +1,6 @@
+{
+  "name": "Chian Homes",
+  "description": "Ứng dụng đặt phòng, khám phá không gian nghỉ dưỡng, thực đơn cafe và trải nghiệm Ninh Bình của Chian Homes.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
