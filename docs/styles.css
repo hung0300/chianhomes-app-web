@@ -1856,11 +1856,14 @@ body.is-booking-tab .mobile-bottom-nav {
   letter-spacing: 0.02em;
 }
 
-/* Sharp multi-zoom Leaflet + Google Maps layer */
+/* Sharp multi-zoom Leaflet + Google Maps layer (compact 9:16 format) */
 .leaflet-map-viewport {
   position: relative;
   width: 100%;
-  height: 500px;
+  max-width: 390px;
+  aspect-ratio: 9 / 16;
+  height: auto;
+  margin: 0 auto;
   border-radius: var(--radius-md);
   overflow: hidden;
   border: 1px solid var(--outline-variant);
@@ -1942,7 +1945,10 @@ body.is-booking-tab .mobile-bottom-nav {
 
 @media (max-width: 640px) {
   .leaflet-map-viewport {
-    height: 410px;
+    width: 100%;
+    max-width: 340px;
+    aspect-ratio: 9 / 16;
+    height: auto;
   }
   .kiotviet-fullbleed iframe {
     height: calc(100dvh - 155px);
@@ -2332,50 +2338,102 @@ body.is-booking-tab .mobile-bottom-nav {
 .carousel-nav.prev { left: 12px; }
 .carousel-nav.next { right: 12px; }
 
-/* Lightbox */
+/* Lightbox — Full-Width Swipe & 2-Finger Pinch-Zoom */
 .lightbox {
   position: fixed;
   inset: 0;
   z-index: 300;
-  background: rgba(14, 9, 6, 0.95);
+  background: rgba(12, 8, 5, 0.96);
   display: none;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 20px;
+  padding: 0;
+  overflow: hidden;
+  touch-action: none;
+  overscroll-behavior: none;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .lightbox.open {
   display: flex;
 }
 
-.lightbox img {
-  max-width: 92vw;
-  max-height: 78vh;
+.lightbox-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  touch-action: none;
+}
+
+.lightbox-stage img {
+  width: 100vw;
+  max-width: 100vw;
+  height: auto;
+  max-height: 88vh;
   object-fit: contain;
-  border-radius: 8px;
+  border-radius: 0;
+  transform-origin: center center;
+  will-change: transform;
+  user-select: none;
+  -webkit-user-drag: none;
+  touch-action: none;
+  display: block;
+}
+
+@media (min-width: 900px) {
+  .lightbox-stage img {
+    width: auto;
+    max-width: 94vw;
+    max-height: 84vh;
+    border-radius: 6px;
+  }
 }
 
 .lightbox-bar {
   position: absolute;
-  top: 14px;
-  left: 18px;
-  right: 18px;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 12;
+  padding: 14px 18px 28px;
+  background: linear-gradient(180deg, rgba(12, 8, 5, 0.82), rgba(12, 8, 5, 0));
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 12px;
   color: #fff8f0;
   font-size: 13.5px;
+  pointer-events: none;
+}
+
+.lightbox-bar button {
+  pointer-events: auto;
+}
+
+.lightbox .carousel-nav {
+  z-index: 12;
+  transition: opacity 0.18s ease;
+}
+
+.lightbox.is-zoomed .carousel-nav {
+  opacity: 0;
+  pointer-events: none;
 }
 
 .lightbox-btn {
-  background: rgba(255, 248, 240, 0.14);
-  border: 1px solid rgba(255, 248, 240, 0.28);
+  background: rgba(255, 248, 240, 0.16);
+  border: 1px solid rgba(255, 248, 240, 0.3);
   color: #fff8f0;
-  min-width: 42px;
-  height: 42px;
+  min-width: 44px;
+  height: 44px;
   border-radius: 50%;
-  font-size: 18px;
+  font-size: 20px;
   padding: 0 12px;
 }
 
@@ -2435,6 +2493,7 @@ body.is-booking-tab .mobile-bottom-nav {
   .play-header-btn { display: none; }
   .app-invite-banner { flex-direction: column; align-items: flex-start; }
   .play-store-cta { width: 100%; justify-content: center; }
+  .modal-backdrop { padding: 8px; }
 }
 
 /* Google Play Install CTA (Web Only) */
@@ -2913,7 +2972,7 @@ body.is-booking-tab .mobile-bottom-nav {
   border: 1px solid color-mix(in srgb, var(--primary) 26%, transparent);
 }
 
-/* Historical Figure Portrait Framing (prevent head clipping on statues & portraits) */
+/* Sử Việt Modal Full-Width Photos & Historical Figure Framing */
 .history-figure-img {
   background: #231914;
 }
@@ -2923,12 +2982,33 @@ body.is-booking-tab .mobile-bottom-nav {
   object-position: center 16%;
 }
 
+.hist-carousel-wrap {
+  width: 100%;
+  display: block;
+  touch-action: pan-y;
+}
+
+.hist-carousel-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
 .hist-carousel-wrap.is-figure {
+  aspect-ratio: auto;
+  min-height: 220px;
+  max-height: 70vh;
   background: #1c1410;
 }
 
 .hist-carousel-wrap.is-figure img {
-  object-fit: contain;
+  width: 100%;
+  height: auto;
+  max-height: 70vh;
+  object-fit: cover;
+  object-position: center 15%;
+  display: block;
 }
 
 
