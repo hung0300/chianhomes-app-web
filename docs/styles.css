@@ -1079,12 +1079,18 @@ a {
   box-shadow: var(--shadow-md);
 }
 
-.gallery-cover img {
+.gallery-cover img,
+.gallery-cover video {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
+  pointer-events: none;
+}
+
+.cover-autoplay-video {
+  pointer-events: none;
 }
 
 .gallery-cover-overlay {
@@ -2906,4 +2912,23 @@ body.is-booking-tab .mobile-bottom-nav {
   color: var(--on-primary-container);
   border: 1px solid color-mix(in srgb, var(--primary) 26%, transparent);
 }
+
+/* Historical Figure Portrait Framing (prevent head clipping on statues & portraits) */
+.history-figure-img {
+  background: #231914;
+}
+
+.history-figure-img img {
+  object-fit: cover;
+  object-position: center 16%;
+}
+
+.hist-carousel-wrap.is-figure {
+  background: #1c1410;
+}
+
+.hist-carousel-wrap.is-figure img {
+  object-fit: contain;
+}
+
 

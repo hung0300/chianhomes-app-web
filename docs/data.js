@@ -14,7 +14,9 @@ window.CHIAN_DATA = {
     "chianHotelKiotVietUrl": "https://bookhotel.kiotviet.vn/chianhotel",
     "chianHotelGalleryCount": 0,
     "heroVideo": "assets/video/chian_hero_cover.mp4",
-    "heroPoster": "assets/img/chian_hero_poster.jpg"
+    "heroPoster": "assets/img/chian_hero_poster.jpg",
+    "galleryVideo": "assets/video/chian_gallery_cover.mp4",
+    "galleryPoster": "assets/img/chian_gallery_poster.jpg"
   },
   "maps": {
     "hoalu": {
@@ -2523,13 +2525,11 @@ window.CHIAN_DATA = {
         "keyHighlightVi": "Cội nguồn văn minh lúa nước & trống đồng",
         "keyHighlightEn": "Origins of rice culture & bronze drums",
         "eraGroup": "ANCIENT",
-        "image": "assets/img/hist_dong_son_relief.jpg",
+        "image": "assets/img/ch_dong_son_guimet.jpg",
         "images": [
-          "assets/img/hist_dong_son_relief.jpg",
-          "assets/img/hist_hung_kings_bronze.jpg",
-          "assets/img/hist_thanh_giong_statue.jpg",
-          "assets/img/hist_u_dongson_02.jpg",
-          "assets/img/hist_u_dongson_07.jpg"
+          "assets/img/ch_dong_son_guimet.jpg",
+          "assets/img/hist_hung_temple_festival.jpg",
+          "assets/img/hist_hung_temple_gate.jpg"
         ],
         "keyMilestonesVi": [
           "Thế kỷ VII TCN: Hình thành nhà nước Văn Lang gồm 15 bộ, kinh đô tại Phong Châu (Phú Thọ).",
@@ -2563,13 +2563,9 @@ window.CHIAN_DATA = {
         "keyHighlightVi": "Kiến trúc quân sự cổ đại & kỹ thuật nỏ đồng",
         "keyHighlightEn": "Ancient fortification & crossbow engineering",
         "eraGroup": "ANCIENT",
-        "image": "assets/img/hist_co_loa_rampart.jpg",
+        "image": "assets/img/hist_u_coloa_01.jpg",
         "images": [
-          "assets/img/hist_co_loa_rampart.jpg",
-          "assets/img/hist_u_coloa_02.jpg",
-          "assets/img/hist_u_coloa_05.jpg",
-          "assets/img/hist_u_coloa_08.jpg",
-          "assets/img/hist_u_dongson_08.jpg"
+          "assets/img/hist_u_coloa_01.jpg"
         ],
         "keyMilestonesVi": [
           "257 TCN: Thục Phán hợp nhất Âu Việt và Lạc Việt, lập nước Âu Lạc, xưng An Dương Vương.",
@@ -2606,10 +2602,7 @@ window.CHIAN_DATA = {
         "image": "assets/img/hist_x_hai_ba_trung_me_linh.jpg",
         "images": [
           "assets/img/hist_x_hai_ba_trung_me_linh.jpg",
-          "assets/img/hist_hai_ba_trung_2.jpg",
-          "assets/img/hist_u_bac_thuoc_02.jpg",
-          "assets/img/hist_u_bac_thuoc_09.jpg",
-          "assets/img/hist_u_dongson_09.jpg"
+          "assets/img/hist_x_hai_ba_trung_dong_nhan.jpg"
         ],
         "keyMilestonesVi": [
           "Tháng 3 năm 40: Hai Bà Trưng tế cờ khởi nghĩa ở Hát Môn, nhanh chóng thu phục 65 thành trì.",
@@ -2643,13 +2636,9 @@ window.CHIAN_DATA = {
         "keyHighlightVi": "Quốc hiệu Vạn Xuân & khát vọng hòa bình trường tồn",
         "keyHighlightEn": "Van Xuan's vision of enduring peace",
         "eraGroup": "ANCIENT",
-        "image": "assets/img/hist_chua_tran_quoc_2.jpg",
+        "image": "assets/img/hist_tran_quoc_pagoda.jpg",
         "images": [
-          "assets/img/hist_chua_tran_quoc_2.jpg",
-          "assets/img/hist_x_hai_ba_trung_dong_nhan.jpg",
-          "assets/img/hist_u_bac_thuoc_03.jpg",
-          "assets/img/hist_u_bac_thuoc_10.jpg",
-          "assets/img/hist_u_thanglong_17.jpg"
+          "assets/img/hist_tran_quoc_pagoda.jpg"
         ],
         "keyMilestonesVi": [
           "248: Bà Triệu khởi nghĩa ở Cửu Chân (Thanh Hóa), làm rung chuyển chính quyền đô hộ nhà Ngô.",
@@ -2686,10 +2675,7 @@ window.CHIAN_DATA = {
         "image": "assets/img/hist_ngo_quyen_duoi.jpg",
         "images": [
           "assets/img/hist_ngo_quyen_duoi.jpg",
-          "assets/img/hist_ba_trieu_2.jpg",
-          "assets/img/hist_u_bac_thuoc_04.jpg",
-          "assets/img/hist_u_bac_thuoc_11.jpg",
-          "assets/img/hist_u_tran2_03.jpg"
+          "assets/img/hist_x_ngo_quyen_duong_lam.jpg"
         ],
         "keyMilestonesVi": [
           "905 – 931: Khúc Thừa Dụ và Dương Đình Nghệ mở đường tự chủ, đặt tiền đề phục hưng đất nước.",
@@ -2727,10 +2713,7 @@ window.CHIAN_DATA = {
         "image": "assets/img/hist_hoa_lu_gate.jpg",
         "images": [
           "assets/img/hist_hoa_lu_gate.jpg",
-          "assets/img/hist_bai_dinh_corridor.jpg",
-          "assets/img/hist_u_hoalu_11.jpg",
-          "assets/img/hist_u_hoalu_23.jpg",
-          "assets/img/hist_u_dongson_10.jpg"
+          "assets/img/hist_hoa_lu_aerial.jpg"
         ],
         "keyMilestonesVi": [
           "966 – 968: Đinh Bộ Lĩnh dẹp tan Loạn 12 sứ quân, thống nhất đất nước.",
@@ -2767,11 +2750,7 @@ window.CHIAN_DATA = {
         "highlightHoaLu": true,
         "image": "assets/img/hist_x_nhat_tru_pagoda.jpg",
         "images": [
-          "assets/img/hist_x_nhat_tru_pagoda.jpg",
-          "assets/img/hist_x_bai_dinh_corridor.jpg",
-          "assets/img/hist_u_hoalu_12.jpg",
-          "assets/img/hist_u_hoalu_24.jpg",
-          "assets/img/hist_u_dongson_11.jpg"
+          "assets/img/hist_x_nhat_tru_pagoda.jpg"
         ],
         "keyMilestonesVi": [
           "980: Thái hậu Dương Vân Nga trao áo Long bào, Lê Hoàn lên ngôi mở ra triều Tiền Lê tại Hoa Lư.",
@@ -2809,10 +2788,8 @@ window.CHIAN_DATA = {
         "image": "assets/img/hist_thang_long_cua_bac.jpg",
         "images": [
           "assets/img/hist_thang_long_cua_bac.jpg",
-          "assets/img/hist_thang_long_hau_lau.jpg",
-          "assets/img/hist_u_thanglong_03.jpg",
-          "assets/img/hist_u_thanglong_10.jpg",
-          "assets/img/hist_u_thanglong_18.jpg"
+          "assets/img/ch_ly_coins.jpg",
+          "assets/img/hist_x_chua_thay_ly.jpg"
         ],
         "keyMilestonesVi": [
           "1009: Lý Công Uẩn lên ngôi Lý Thái Tổ, mở ra 216 năm trị vì thịnh trị của nhà Lý.",
@@ -2846,13 +2823,9 @@ window.CHIAN_DATA = {
         "keyHighlightVi": "Nền giáo dục khoa cử & tuyên ngôn đầu tiên",
         "keyHighlightEn": "First university & poetic declaration",
         "eraGroup": "MEDIEVAL",
-        "image": "assets/img/hist_van_mieu_gate.jpg",
+        "image": "assets/img/hist_x_chua_dau_bac_ninh.jpg",
         "images": [
-          "assets/img/hist_van_mieu_gate.jpg",
-          "assets/img/hist_chua_mot_cot_2.jpg",
-          "assets/img/hist_u_thanglong_04.jpg",
-          "assets/img/hist_u_thanglong_11.jpg",
-          "assets/img/hist_u_vanmieu_08.jpg"
+          "assets/img/hist_x_chua_dau_bac_ninh.jpg"
         ],
         "keyMilestonesVi": [
           "1070 – 1076: Dựng Văn Miếu (1070), mở khoa thi đầu tiên (1075) và lập Quốc Tử Giám (1076).",
@@ -2889,10 +2862,7 @@ window.CHIAN_DATA = {
         "image": "assets/img/hist_x_den_tran_nam_dinh.jpg",
         "images": [
           "assets/img/hist_x_den_tran_nam_dinh.jpg",
-          "assets/img/hist_tran_hung_dao_shrine.jpg",
-          "assets/img/hist_u_tran_02.jpg",
-          "assets/img/hist_u_tran_08.jpg",
-          "assets/img/hist_u_tran2_04.jpg"
+          "assets/img/hist_x_thap_pho_minh.jpg"
         ],
         "keyMilestonesVi": [
           "1258: Quân dân nhà Trần đánh bại cuộc xâm lược lần thứ nhất của quân Mông Cổ tại Đông Bộ Đầu.",
@@ -2927,13 +2897,11 @@ window.CHIAN_DATA = {
         "keyHighlightEn": "Tran royal legacy right in Ninh Binh",
         "eraGroup": "MEDIEVAL",
         "highlightHoaLu": true,
-        "image": "assets/img/hist_yen_tu_clouds.jpg",
+        "image": "assets/img/ch_yen_tu_chua_dong.jpg",
         "images": [
-          "assets/img/hist_yen_tu_clouds.jpg",
-          "assets/img/hist_tran_hung_dao_temple.jpg",
-          "assets/img/hist_u_tran_03.jpg",
-          "assets/img/hist_u_tran_09.jpg",
-          "assets/img/hist_u_tran2_05.jpg"
+          "assets/img/ch_yen_tu_chua_dong.jpg",
+          "assets/img/ch_yen_tu_hoa_yen.jpg",
+          "assets/img/hist_yen_tu_clouds.jpg"
         ],
         "keyMilestonesVi": [
           "1293 – 1295: Thượng hoàng Trần Nhân Tông xuất gia tại Hành cung Vũ Lâm (Ninh Bình).",
@@ -2969,11 +2937,7 @@ window.CHIAN_DATA = {
         "eraGroup": "MEDIEVAL",
         "image": "assets/img/hist_thanh_nha_ho_gate.jpg",
         "images": [
-          "assets/img/hist_thanh_nha_ho_gate.jpg",
-          "assets/img/hist_ho_guom_ngoc_son.jpg",
-          "assets/img/hist_u_nhaho_le_02.jpg",
-          "assets/img/hist_u_nhaho_le_09.jpg",
-          "assets/img/hist_u_nhaho_le_16.jpg"
+          "assets/img/hist_thanh_nha_ho_gate.jpg"
         ],
         "keyMilestonesVi": [
           "1397: Xây dựng thần tốc Thành đá Tây Đô (Thành nhà Hồ) bằng đá khối xanh nguyên tảng.",
@@ -3007,13 +2971,11 @@ window.CHIAN_DATA = {
         "keyHighlightVi": "Bản tuyên ngôn nhân nghĩa rực sáng thế kỷ XV",
         "keyHighlightEn": "15th-century manifesto of peace & dignity",
         "eraGroup": "MEDIEVAL",
-        "image": "assets/img/hist_le_loi_statue.jpg",
+        "image": "assets/img/hist_ho_guom.jpg",
         "images": [
-          "assets/img/hist_le_loi_statue.jpg",
-          "assets/img/hist_ho_guom_night.jpg",
-          "assets/img/hist_u_nhaho_le_03.jpg",
-          "assets/img/hist_u_nhaho_le_10.jpg",
-          "assets/img/hist_u_nhaho_le_17.jpg"
+          "assets/img/hist_ho_guom.jpg",
+          "assets/img/hist_ho_guom_ngoc_son.jpg",
+          "assets/img/hist_x_ho_guom_turtle.jpg"
         ],
         "keyMilestonesVi": [
           "1418: Lê Lợi dựng cờ khởi nghĩa Lam Sơn tại Thanh Hóa sau Hội thề Lũng Nhai.",
@@ -3047,13 +3009,11 @@ window.CHIAN_DATA = {
         "keyHighlightVi": "Pháp trị tiến bộ & trọng dụng hiền tài",
         "keyHighlightEn": "Progressive law & meritocratic exams",
         "eraGroup": "MEDIEVAL",
-        "image": "assets/img/hist_bia_tien_si.jpg",
+        "image": "assets/img/ch_an_nam_quoc_do.jpg",
         "images": [
+          "assets/img/ch_an_nam_quoc_do.jpg",
           "assets/img/hist_bia_tien_si.jpg",
-          "assets/img/hist_van_mieu_courtyard.jpg",
-          "assets/img/hist_x_den_chu_van_an.jpg",
-          "assets/img/hist_u_vanmieu_04.jpg",
-          "assets/img/hist_u_vanmieu_09.jpg"
+          "assets/img/hist_bia_tien_si_row.jpg"
         ],
         "keyMilestonesVi": [
           "1460 – 1470: Cải cách hành chính 13 đạo thừa tuyên, mở mang giáo dục và biên soạn Hồng Đức bản đồ.",
@@ -3087,13 +3047,10 @@ window.CHIAN_DATA = {
         "keyHighlightVi": "Giao thương biển quốc tế & mở cõi Nam Bộ",
         "keyHighlightEn": "Maritime commerce & southern frontier",
         "eraGroup": "MEDIEVAL",
-        "image": "assets/img/hist_hoi_an_river.jpg",
+        "image": "assets/img/ch_thuyen_chien_dai_viet.jpg",
         "images": [
-          "assets/img/hist_hoi_an_river.jpg",
-          "assets/img/hist_hoi_an_lanterns.jpg",
-          "assets/img/hist_u_hoian_cham_02.jpg",
-          "assets/img/hist_u_hoian_cham_06.jpg",
-          "assets/img/hist_u_hoian_cham_10.jpg"
+          "assets/img/ch_thuyen_chien_dai_viet.jpg",
+          "assets/img/hist_hoi_an_river.jpg"
         ],
         "keyMilestonesVi": [
           "1558: Nguyễn Hoàng vào trấn thủ Thuận Hóa, mở đầu quá trình xây dựng Đàng Trong.",
@@ -3128,13 +3085,9 @@ window.CHIAN_DATA = {
         "keyHighlightEn": "Quang Trung's Ninh Binh rallying pass",
         "eraGroup": "MEDIEVAL",
         "highlightHoaLu": true,
-        "image": "assets/img/hist_quang_trung.jpg",
+        "image": "assets/img/hist_x_go_dong_da.jpg",
         "images": [
-          "assets/img/hist_quang_trung.jpg",
-          "assets/img/hist_x_ho_guom_turtle.jpg",
-          "assets/img/hist_u_nhaho_le_04.jpg",
-          "assets/img/hist_u_nhaho_le_11.jpg",
-          "assets/img/hist_u_nhaho_le_18.jpg"
+          "assets/img/hist_x_go_dong_da.jpg"
         ],
         "keyMilestonesVi": [
           "1771 – 1786: Khởi nghĩa Tây Sơn bùng nổ, xóa bỏ chia cắt Đàng Trong – Đàng Ngoài.",
@@ -3171,10 +3124,7 @@ window.CHIAN_DATA = {
         "image": "assets/img/hist_hue_citadel.jpg",
         "images": [
           "assets/img/hist_hue_citadel.jpg",
-          "assets/img/hist_x_hoang_thanh_hue.jpg",
-          "assets/img/hist_hue_museum.jpg",
-          "assets/img/hist_u_hue_nguyen_02.jpg",
-          "assets/img/hist_u_hue_nguyen_07.jpg"
+          "assets/img/hist_hue_museum.jpg"
         ],
         "keyMilestonesVi": [
           "1802 – 1804: Gia Long lập triều Nguyễn đóng đô tại Huế, chính thức đặt quốc hiệu Việt Nam (1804).",
@@ -3208,13 +3158,10 @@ window.CHIAN_DATA = {
         "keyHighlightVi": "Khát vọng khai trí, canh tân & độc lập",
         "keyHighlightEn": "Education, reform & self-reliance",
         "eraGroup": "MODERN",
-        "image": "assets/img/hist_phan_boi_chau_house.jpg",
+        "image": "assets/img/ch_chieu_can_vuong.jpg",
         "images": [
-          "assets/img/hist_phan_boi_chau_house.jpg",
-          "assets/img/hist_hue_thai_hoa.jpg",
-          "assets/img/hist_hue_unicorn.jpg",
-          "assets/img/hist_u_hue_nguyen_03.jpg",
-          "assets/img/hist_u_hue_nguyen_08.jpg"
+          "assets/img/ch_chieu_can_vuong.jpg",
+          "assets/img/hist_hue_tu_duc.jpg"
         ],
         "keyMilestonesVi": [
           "1885 – 1896: Chiếu Cần Vương và các cuộc khởi nghĩa Hương Khê, Ba Đình, Bãi Sậy, Yên Thế.",
@@ -3248,13 +3195,11 @@ window.CHIAN_DATA = {
         "keyHighlightVi": "Bước ngoặt độc lập trong thế kỷ XX",
         "keyHighlightEn": "20th-century watershed of sovereignty",
         "eraGroup": "MODERN",
-        "image": "assets/img/hist_dien_bien_phu.jpg",
+        "image": "assets/img/ch_ba_dinh_1945.jpg",
         "images": [
+          "assets/img/ch_ba_dinh_1945.jpg",
           "assets/img/hist_dien_bien_phu.jpg",
-          "assets/img/hist_ba_dinh.jpg",
-          "assets/img/hist_x_dien_bien_monument.jpg",
-          "assets/img/hist_u_modern_south_02.jpg",
-          "assets/img/hist_u_modern_south_05.jpg"
+          "assets/img/hist_x_dien_bien_monument.jpg"
         ],
         "keyMilestonesVi": [
           "19/8/1945: Cách mạng Tháng Tám thành công tại Hà Nội và lan nhanh ra Huế, Sài Gòn.",
@@ -3289,13 +3234,10 @@ window.CHIAN_DATA = {
         "keyHighlightEn": "Modern vitality grounded in timeless heritage",
         "eraGroup": "MODERN",
         "highlightHoaLu": true,
-        "image": "assets/img/hist_reunification.jpg",
+        "image": "assets/img/ch_30_thang_4_1975.jpg",
         "images": [
-          "assets/img/hist_reunification.jpg",
-          "assets/img/hist_x_ba_dinh_hanoi.jpg",
-          "assets/img/hist_ben_nha_rong_2.jpg",
-          "assets/img/hist_u_modern_south_03.jpg",
-          "assets/img/hist_u_modern_south_06.jpg"
+          "assets/img/ch_30_thang_4_1975.jpg",
+          "assets/img/hist_x_ba_dinh_hanoi.jpg"
         ],
         "keyMilestonesVi": [
           "30/4/1975: Đại thắng mùa Xuân 1975, thống nhất hoàn toàn đất nước Việt Nam.",
@@ -3326,13 +3268,10 @@ window.CHIAN_DATA = {
         "bioEn": "The Hung Kings represent the eighteen successive lines of rulers who founded Van Lang, the earliest proto-state of the ancient Viet people across the Red, Ma, and Ca river basins. Born from the founding legend of Lac Long Quan and Au Co, the eldest son ascended as Hung Vuong at Phong Chau (modern Phu Tho), shaping a shared cultural identity that has endured for millennia.\n\nUnder the Hung Kings, Van Lang communities mastered wet-rice cultivation, early Red River flood control, and extraordinary bronze metallurgy exemplified by Dong Son drums, ceremonial jars, arrowheads, and battle axes. Society was organized through hereditary Lac Hau and Lac Tuong leaders uniting fifteen tribes from the midlands to the fertile delta.\n\nEnduring customs—including banh chung and banh day rice cakes, betel chewing, harvest festivals, and ancestor veneration—trace back to this era. The Hung Kings' Commemoration on the 10th day of the third lunar month was inscribed by UNESCO in 2012 as Intangible Cultural Heritage of Humanity.",
         "sourceNoteVi": "Tín ngưỡng thờ cúng Hùng Vương được UNESCO ghi danh là Di sản văn hóa phi vật thể đại diện của nhân loại (2012). Truyền thuyết bọc trăm trứng mang tính biểu tượng đoàn kết.",
         "sourceNoteEn": "Hung Kings worship was inscribed by UNESCO in 2012. The hundred-egg origin myth symbolizes shared brotherhood.",
-        "image": "assets/img/hist_hung_kings.jpg",
+        "image": "assets/img/fig_vua_hung_01.jpg",
         "images": [
-          "assets/img/hist_hung_kings.jpg",
-          "assets/img/hist_hung_temple_festival.jpg",
-          "assets/img/hist_hai_duong_thanh_giong.jpg",
-          "assets/img/hist_u_dongson_03.jpg",
-          "assets/img/hist_u_dongson_12.jpg"
+          "assets/img/fig_vua_hung_01.jpg",
+          "assets/img/fig_vua_hung_02.jpg"
         ],
         "achievementsVi": [
           "Lập nhà nước Văn Lang gồm 15 bộ, định đô tại Phong Châu (Phú Thọ)",
@@ -3361,13 +3300,10 @@ window.CHIAN_DATA = {
         "bioEn": "Thuc Phan, known as King An Duong Vuong, led the alliance of Tay Au and Lac Viet peoples to repel the massive Qin Dynasty invasion in the late 3rd century BCE. Following victory, he united both communities into the kingdom of Au Lac around 257 BCE and relocated the capital from midland Phong Chau down to the strategic plain of Co Loa (modern Dong Anh, Hanoi).\n\nAt Co Loa, he engineered an extraordinary spiral earthen citadel stretching over 16 kilometers across three concentric ramparts linked by moats and the Hoang River. Recognized as ancient Southeast Asia's most formidable fortress, it housed workshops casting tens of thousands of bronze trilobate arrowheads and repeating crossbows—the historical inspiration behind the Magic Crossbow legend.\n\nAlthough Au Lac fell to Zhao Tuo's political intrigue in 179 BCE, An Duong Vuong's legacy endures as a timeless lesson in strategic engineering, sovereignty, and vigilance. The surviving ramparts of Co Loa and his temple remain vivid testimony to early Vietnamese statecraft.",
         "sourceNoteVi": "Truyền thuyết: Rùa Vàng trao vuốt làm lẫy nỏ. Khảo cổ thực tế tìm thấy hàng vạn mũi tên đồng Cổ Loa minh chứng nền quân sự phát triển.",
         "sourceNoteEn": "Legend: Golden Turtle's claw crossbow. Archaeology confirmed tens of thousands of real bronze arrowheads at Co Loa.",
-        "image": "assets/img/hist_u_coloa_01.jpg",
+        "image": "assets/img/fig_an_duong_vuong_01.jpg",
         "images": [
-          "assets/img/hist_u_coloa_01.jpg",
-          "assets/img/hist_u_coloa_03.jpg",
-          "assets/img/hist_u_coloa_06.jpg",
-          "assets/img/hist_u_coloa_09.jpg",
-          "assets/img/hist_u_dongson_13.jpg"
+          "assets/img/fig_an_duong_vuong_01.jpg",
+          "assets/img/fig_an_duong_vuong_02.jpg"
         ],
         "achievementsVi": [
           "Hợp nhất Tây Âu và Lạc Việt lập nên nhà nước Âu Lạc (257 TCN)",
@@ -3396,13 +3332,10 @@ window.CHIAN_DATA = {
         "bioEn": "Saint Giong (Phu Dong Thien Vuong) is one of Vietnam's Four Immortals, embodying the unstoppable collective strength of the nation in times of peril. According to legend during the sixth Hung King's reign, the silent three-year-old boy of Phu Dong village spoke for the first time upon hearing of the Yin invasion, requesting an iron horse, armor, and rod to defend the realm.\n\nHis miraculous growth after villagers pooled their rice and eggplants carries profound symbolism: Vietnam's resilience is forged by the unity and sacrifice of ordinary people. When his iron rod snapped in battle, he uprooted clumps of golden bamboo to rout the invaders, leaving legendary imprints across the northern landscape.\n\nAfter securing peace, Saint Giong sought neither rank nor reward, ascending into the sky from Soc Son Peak. The Giong Festival at Phu Dong and Soc Temples was inscribed by UNESCO in 2010 as Intangible Cultural Heritage of Humanity.",
         "sourceNoteVi": "Hội Gióng đền Phù Đổng và đền Sóc được UNESCO vinh danh năm 2010.",
         "sourceNoteEn": "The Giong Festival was inscribed by UNESCO as Intangible Cultural Heritage in 2010.",
-        "image": "assets/img/hist_thanh_giong_horse.jpg",
+        "image": "assets/img/fig_thanh_giong_01.jpg",
         "images": [
-          "assets/img/hist_thanh_giong_horse.jpg",
-          "assets/img/hist_hung_temple_gate.jpg",
-          "assets/img/hist_x_thanh_giong_temple.jpg",
-          "assets/img/hist_u_dongson_04.jpg",
-          "assets/img/hist_u_dongson_14.jpg"
+          "assets/img/fig_thanh_giong_01.jpg",
+          "assets/img/fig_thanh_giong_02.jpg"
         ],
         "achievementsVi": [
           "Biểu tượng bất tử của tinh thần yêu nước tuổi trẻ và sức mạnh toàn dân giữ nước",
@@ -3431,13 +3364,11 @@ window.CHIAN_DATA = {
         "bioEn": "Trung Trac and Trung Nhi, sisters of noble Lac Tuong lineage from Me Linh, led the first major uprising against Eastern Han domination in the spring of 40 CE. Driven by Governor Su Ding's brutal rule and the execution of Trung Trac's husband Thi Sach, the sisters proclaimed their solemn oath at Hat Mon, rallying patriots across Giao Chi, Cuu Chan, Nhat Nam, and Hop Pho.\n\nCommanding an army that included remarkable female generals such as Le Chan, Thanh Thien, and Bat Nan, the sisters swiftly liberated 65 fortified citadels and forced Su Ding to flee north in disguise. Trung Trac ascended the throne as Queen Trung Vuong at Me Linh, remitted two years of taxes, and restored Vietnamese self-rule.\n\nWhen Han general Ma Yuan launched a massive counteroffensive in 42–43 CE, the sisters fought fiercely at Lang Bac and Cam Khe before sacrificing themselves in the Hat River rather than surrendering. Their legacy stands forever as the pinnacle of Vietnamese women's courage and leadership.",
         "sourceNoteVi": "Chính sử ghi chép rõ mốc khởi nghĩa năm 40; tranh dân gian khắc họa thêm hình ảnh cưỡi voi xuất trận.",
         "sourceNoteEn": "Official records confirm the 40 CE uprising; folk art enriches the war-elephant imagery.",
-        "image": "assets/img/hist_hai_ba_trung.jpg",
+        "image": "assets/img/fig_hai_ba_trung_01.jpg",
         "images": [
-          "assets/img/hist_hai_ba_trung.jpg",
-          "assets/img/hist_ba_trieu_tomb.jpg",
-          "assets/img/hist_u_bac_thuoc_05.jpg",
-          "assets/img/hist_u_bac_thuoc_12.jpg",
-          "assets/img/hist_u_dongson_15.jpg"
+          "assets/img/fig_hai_ba_trung_01.jpg",
+          "assets/img/fig_hai_ba_trung_02.jpg",
+          "assets/img/fig_hai_ba_trung_03.jpg"
         ],
         "achievementsVi": [
           "Lãnh đạo cuộc tổng khởi nghĩa năm 40, giải phóng 65 thành trì từ tay nhà Đông Hán",
@@ -3466,13 +3397,11 @@ window.CHIAN_DATA = {
         "bioEn": "Trieu Thi Trinh, revered as Lady Trieu (226–248 CE), was born in the mountains of Quan Yen in Cuu Chan (modern Thanh Hoa). Witnessing the harsh oppression of Eastern Wu rule, she and her brother Trieu Quoc Dat began recruiting thousands of volunteers on Mount Nua when she was only nineteen.\n\nIn 248 CE, she launched her uprising clad in golden armor, wearing ivory sandals, and riding a one-tusked white elephant into battle. Her fearless leadership inspired terror among Wu garrisons, who nicknamed her the “Lady General in Golden Robe” as the rebellion shook both Cuu Chan and Giao Chi.\n\nOverwhelmed after six months by 8,000 elite troops under General Lu Yin, Lady Trieu chose an honorable death on Mount Tung at just twenty-two. Her defiant words rejecting submission and embracing storms and open seas remain one of the most stirring declarations of freedom in Vietnamese history.",
         "sourceNoteVi": "Phân biệt: Sự kiện khởi nghĩa 248 là chính sử; truyền thuyết dân gian gắn thêm chi tiết hào kiệt mặc áo giáp vàng.",
         "sourceNoteEn": "The 248 revolt is documented history; golden-armor details stem from folklore.",
-        "image": "assets/img/hist_ba_trieu.jpg",
+        "image": "assets/img/fig_ba_trieu_01.jpg",
         "images": [
-          "assets/img/hist_ba_trieu.jpg",
-          "assets/img/hist_x_ngo_quyen_duong_lam.jpg",
-          "assets/img/hist_u_bac_thuoc_06.jpg",
-          "assets/img/hist_u_bac_thuoc_13.jpg",
-          "assets/img/hist_u_dongson_16.jpg"
+          "assets/img/fig_ba_trieu_01.jpg",
+          "assets/img/fig_ba_trieu_02.jpg",
+          "assets/img/fig_ba_trieu_03.jpg"
         ],
         "achievementsVi": [
           "Lãnh đạo cuộc khởi nghĩa năm 248 tại Cửu Chân làm rung chuyển ách đô hộ Đông Ngô",
@@ -3501,13 +3430,10 @@ window.CHIAN_DATA = {
         "bioEn": "Ly Bi, reigning as Emperor Ly Nam De (503–548), came from an influential patriotic family in Pho Yen (modern Thai Nguyen). Disillusioned by the corruption of Liang Dynasty governor Xiao Zi, he resigned his minor post and united regional leaders including Pham Tu, Trieu Tuc, and Tinh Thieu to launch a war of liberation.\n\nIn spring 542, Ly Bi captured Long Bien and repelled two Liang counteroffensives. In January 544, he proclaimed himself Emperor of the Southern Viet (Ly Nam De), named the nation Van Xuan (“Ten Thousand Springs”), established the Thien Duc reign era, minted independent coinage, and founded Khai Quoc Pagoda—forerunner of Hanoi's Tran Quoc Pagoda.\n\nHe was the first Vietnamese monarch to claim the imperial title on equal footing with northern emperors. When Liang general Chen Baxian invaded in 545, Ly Nam De led resistance from Dien Triet Lake before entrusting command to Trieu Quang Phuc, preserving Van Xuan's independence for over fifty years.",
         "sourceNoteVi": "Tư liệu: Đại Việt sử ký toàn thư & bia ký chùa Trấn Quốc (tức chùa Khai Quốc xưa).",
         "sourceNoteEn": "Documented in official chronicles and Tran Quoc Pagoda inscriptions.",
-        "image": "assets/img/hist_tran_quoc_pagoda.jpg",
+        "image": "assets/img/fig_ly_bi_01.jpg",
         "images": [
-          "assets/img/hist_tran_quoc_pagoda.jpg",
-          "assets/img/hist_x_chua_dau_bac_ninh.jpg",
-          "assets/img/hist_u_bac_thuoc_07.jpg",
-          "assets/img/hist_u_bac_thuoc_14.jpg",
-          "assets/img/hist_u_hoian_cham_11.jpg"
+          "assets/img/fig_ly_bi_01.jpg",
+          "assets/img/fig_ly_bi_02.jpg"
         ],
         "achievementsVi": [
           "Đánh đuổi quân nhà Lương năm 542–543, chấm dứt ách đô hộ kéo dài nhiều thế kỷ",
@@ -3536,13 +3462,10 @@ window.CHIAN_DATA = {
         "bioEn": "Ngo Quyen (898–944), born in Duong Lam (modern Son Tay, Hanoi), was a brilliant commander and son-in-law of Governor Duong Dinh Nghe. When traitor Kieu Cong Tien assassinated Duong Dinh Nghe and invited a Southern Han invasion in 938, Ngo Quyen marched north from Ai Chau to eliminate the traitor and prepare a decisive ambush on the Bach Dang River.\n\nExploiting the dramatic tidal swings of the Bach Dang estuary, he ordered thousands of iron-tipped wooden stakes driven secretly beneath the riverbed. At high tide, light Vietnamese boats lured Prince Liu Hongcao's Southern Han armada deep over the hidden field; as the tide receded rapidly, Ngo Quyen counterattacked, impaling the heavy warships, killing the prince, and shattering Southern Han ambitions permanently.\n\nIn spring 939, Ngo Quyen abolished northern tributary titles, proclaimed himself King, and restored the capital to ancient Co Loa—ending over a millennium of Chinese imperial domination. His tidal stake stratagem became a cornerstone of Vietnamese warfare later echoed by Le Hoan and Tran Hung Dao.",
         "sourceNoteVi": "Lăng và đền thờ Ngô Quyền đặt tại quê hương Đường Lâm (Sơn Tây, Hà Nội).",
         "sourceNoteEn": "His tomb and temple stand in Duong Lam ancient village, Hanoi.",
-        "image": "assets/img/hist_ngo_quyen.jpg",
+        "image": "assets/img/fig_ngo_quyen_01.jpg",
         "images": [
-          "assets/img/hist_ngo_quyen.jpg",
-          "assets/img/hist_u_bac_thuoc_01.jpg",
-          "assets/img/hist_u_bac_thuoc_08.jpg",
-          "assets/img/hist_u_bac_thuoc_15.jpg",
-          "assets/img/hist_u_tran2_06.jpg"
+          "assets/img/fig_ngo_quyen_01.jpg",
+          "assets/img/fig_ngo_quyen_02.jpg"
         ],
         "achievementsVi": [
           "Làm nên chiến thắng Bạch Đằng chấn động năm 938, tiêu diệt hạm đội Nam Hán",
@@ -3572,13 +3495,10 @@ window.CHIAN_DATA = {
         "sourceNoteVi": "Chính sử ghi chép đầy đủ; dân gian kể thuở nhỏ ông dùng cờ lau tập trận ở thung lũng Hoa Lư.",
         "sourceNoteEn": "Chronicles document his reign; folk tradition recalls him drilling friends with reed flags in Hoa Lu.",
         "highlightHoaLu": true,
-        "image": "assets/img/hist_dinh_bo_linh_statue.jpg",
+        "image": "assets/img/fig_dinh_bo_linh_01.jpg",
         "images": [
-          "assets/img/hist_dinh_bo_linh_statue.jpg",
-          "assets/img/nb_pho_co_hoa_lu.jpg",
-          "assets/img/hist_u_hoalu_13.jpg",
-          "assets/img/nb_van_long.jpg",
-          "assets/img/hist_u_hoian_cham_12.jpg"
+          "assets/img/fig_dinh_bo_linh_01.jpg",
+          "assets/img/fig_dinh_bo_linh_02.jpg"
         ],
         "achievementsVi": [
           "Dẹp yên Loạn 12 sứ quân, thống nhất đất nước từ vùng đất căn cứ Hoa Lư",
@@ -3608,13 +3528,9 @@ window.CHIAN_DATA = {
         "sourceNoteVi": "Được thờ trang trọng tại các đền phụ cận khu di tích Cố đô Hoa Lư — đặc biệt tên phố Đinh Điền chính là nơi Chian 1 tọa lạc!",
         "sourceNoteEn": "Notably honored in Hoa Lu — Dinh Dien Street is where Chian 1 stands today!",
         "highlightHoaLu": true,
-        "image": "assets/img/hist_hoa_lu_aerial.jpg",
+        "image": "assets/img/fig_nguyen_bac_dinh_dien_01.jpg",
         "images": [
-          "assets/img/hist_hoa_lu_aerial.jpg",
-          "assets/img/hist_u_hoalu_02.jpg",
-          "assets/img/hist_u_hoalu_14.jpg",
-          "assets/img/nb_thung_nham.jpg",
-          "assets/img/hist_u_hoian_cham_13.jpg"
+          "assets/img/fig_nguyen_bac_dinh_dien_01.jpg"
         ],
         "achievementsVi": [
           "Hai trong ‘Tứ trụ triều Đinh’ cùng Đinh Bộ Lĩnh bình định Loạn 12 sứ quân",
@@ -3644,13 +3560,10 @@ window.CHIAN_DATA = {
         "sourceNoteVi": "Được thờ trang trọng tại cả Đền Vua Đinh và Đền Vua Lê ở Cố đô Hoa Lư.",
         "sourceNoteEn": "Venerated at both King Dinh and King Le Temples in Hoa Lu.",
         "highlightHoaLu": true,
-        "image": "assets/img/hist_u_hoalu_01.jpg",
+        "image": "assets/img/fig_duong_van_nga_01.jpg",
         "images": [
-          "assets/img/hist_u_hoalu_01.jpg",
-          "assets/img/hist_u_hoalu_03.jpg",
-          "assets/img/hist_u_hoalu_15.jpg",
-          "assets/img/nb_cuc_phuong.jpg",
-          "assets/img/hist_u_hoian_cham_14.jpg"
+          "assets/img/fig_duong_van_nga_01.jpg",
+          "assets/img/fig_duong_van_nga_02.jpg"
         ],
         "achievementsVi": [
           "Đưa ra quyết định lịch sử năm 980 trao long bào cho Lê Hoàn, thống nhất nội bộ chống Tống",
@@ -3680,13 +3593,10 @@ window.CHIAN_DATA = {
         "sourceNoteVi": "Di tích gốc: Đền Vua Lê Đại Hành & Cột kinh đá năm 995 tại Hoa Lư.",
         "sourceNoteEn": "Legacy site: King Le Temple & the 995 Nhat Tru Stone Pillar in Hoa Lu.",
         "highlightHoaLu": true,
-        "image": "assets/img/hist_cot_kinh_pillar.jpg",
+        "image": "assets/img/fig_le_hoan_01.jpg",
         "images": [
-          "assets/img/hist_cot_kinh_pillar.jpg",
-          "assets/img/hist_u_hoalu_04.jpg",
-          "assets/img/hist_u_hoalu_16.jpg",
-          "assets/img/nb_dong_chuong.jpg",
-          "assets/img/hist_u_hoian_cham_15.jpg"
+          "assets/img/fig_le_hoan_01.jpg",
+          "assets/img/fig_le_hoan_02.jpg"
         ],
         "achievementsVi": [
           "Chỉ huy đại thắng chống quân Tống năm 981 trên sông Bạch Đằng và ải Chi Lăng",
@@ -3716,13 +3626,9 @@ window.CHIAN_DATA = {
         "sourceNoteVi": "Chiếu dời đô là văn kiện chiến lược bất hủ được khắc lại tại nhiều đền đài.",
         "sourceNoteEn": "The Edict on the Transfer of the Capital remains a classic of statecraft.",
         "highlightHoaLu": true,
-        "image": "assets/img/hist_ly_thai_to_statue.jpg",
+        "image": "assets/img/fig_ly_cong_uan_01.jpg",
         "images": [
-          "assets/img/hist_ly_thai_to_statue.jpg",
-          "assets/img/hist_chua_mot_cot_3.jpg",
-          "assets/img/hist_u_thanglong_05.jpg",
-          "assets/img/hist_u_thanglong_12.jpg",
-          "assets/img/hist_u_hoian_cham_16.jpg"
+          "assets/img/fig_ly_cong_uan_01.jpg"
         ],
         "achievementsVi": [
           "Khai sáng vương triều nhà Lý (1009–1225), mở ra kỷ nguyên văn minh Đại Việt",
@@ -3751,13 +3657,10 @@ window.CHIAN_DATA = {
         "bioEn": "Ly Thuong Kiet (1019–1105), born Ngo Tuan in Thang Long, was one of Vietnam's greatest military strategists. Serving loyally under three Ly emperors—Thai Tong, Thanh Tong, and Nhan Tong—he safeguarded Dai Viet's borders both north and south.\n\nFacing preparations for a massive Song Dynasty invasion, Ly Thuong Kiet conceived the daring doctrine of preemptive defense (“strike first to break the enemy's edge”). In late 1075, he led 100,000 land and naval troops to destroy Song staging depots at Qinzhou, Lianzhou, and Yongzhou, crippling their supply network.\n\nWhen Song general Guo Kui counter-invaded in 1077, Ly Thuong Kiet anchored a formidable defensive line along the Nhu Nguyet (Cau) River. Before the decisive battle, the stirring poem “Nam Quoc Son Ha” (“Mountains and Rivers of the Southern Country”) echoed across the camp, rallying Dai Viet forces to repel the Song and secure peace—forever revered as Vietnam's first Declaration of Independence.",
         "sourceNoteVi": "Phân biệt rõ: Chiến công phòng tuyến là chính sử; chuyện tiếng đọc thơ trong đền ban đêm thuộc giai thoại.",
         "sourceNoteEn": "Battle history is documented; the nocturnal voice from the shrine is an anecdote.",
-        "image": "assets/img/hist_thang_long_flag.jpg",
+        "image": "assets/img/fig_ly_thuong_kiet_01.jpg",
         "images": [
-          "assets/img/hist_thang_long_flag.jpg",
-          "assets/img/hist_x_chua_mot_cot_pond.jpg",
-          "assets/img/hist_u_thanglong_06.jpg",
-          "assets/img/hist_u_thanglong_13.jpg",
-          "assets/img/hist_u_vanmieu_10.jpg"
+          "assets/img/fig_ly_thuong_kiet_01.jpg",
+          "assets/img/fig_ly_thuong_kiet_02.jpg"
         ],
         "achievementsVi": [
           "Thực hiện chiến lược ‘Tiên phát chế nhân’ phá hủy căn cứ hậu cần nhà Tống (1075–1076)",
@@ -3786,13 +3689,9 @@ window.CHIAN_DATA = {
         "bioEn": "Imperial Concubine Y Lan (c. 1044–1117), born Le Thi Yen, began life as a humble mulberry-picking girl in Tho Loi village (modern Gia Lam, Hanoi). After a chance encounter with Emperor Ly Thanh Tong, she entered the palace and swiftly distinguished herself through rare intellect and moral clarity, later becoming Empress Dowager under Emperor Ly Nhan Tong.\n\nTwice entrusted with regency—first during Ly Thanh Tong's 1069 southern campaign and again during young Ly Nhan Tong's minority from 1072—Y Lan proved an exceptional stateswoman. Working closely with Ly Thuong Kiet and Ly Dao Thanh, she maintained a rock-solid home front throughout the 1075–1077 war against the Song, curbed official corruption, and organized famine relief.\n\nDeeply compassionate, she enacted strict laws protecting farm buffaloes, redeemed impoverished girls from indentured servitude, promoted silk farming, and sponsored over a hundred Buddhist pagodas. Grateful citizens revered her as the “Female Avalokiteshvara” (Goddess of Mercy).",
         "sourceNoteVi": "Giai thoại cô gái tựa gốc lan hát khi vua Lý Thánh Tông đi qua là câu chuyện dân gian yêu mến.",
         "sourceNoteEn": "The tale of the king hearing her song among mulberry trees is cherished folklore.",
-        "image": "assets/img/hist_x_chua_thay_ly.jpg",
+        "image": "assets/img/fig_y_lan_01.jpg",
         "images": [
-          "assets/img/hist_x_chua_thay_ly.jpg",
-          "assets/img/hist_x_chua_huong.jpg",
-          "assets/img/hist_u_thanglong_07.jpg",
-          "assets/img/hist_u_thanglong_14.jpg",
-          "assets/img/hist_u_vanmieu_11.jpg"
+          "assets/img/fig_y_lan_01.jpg"
         ],
         "achievementsVi": [
           "Hai lần nhiếp chính xuất sắc, giữ vững hậu phương cho đại thắng chống Tống (1075–1077)",
@@ -3821,13 +3720,11 @@ window.CHIAN_DATA = {
         "bioEn": "Tran Quoc Tuan—Grand Prince Hung Dao (1228–1300)—was Supreme Commander of Dai Viet's forces during three legendary victories against the Mongol-Yuan Empire (1258, 1285, 1288), the mightiest military power of the 13th century. Setting aside deep family rivalries within the Tran royal house, he championed national unity above all personal grievances.\n\nA master military theorist who authored the “Essentials of Military Art,” Tran Hung Dao ignited the indomitable Dong A spirit with his stirring “Proclamation to the Officers.” Combining scorched-earth withdrawals, logistics strikes, and decisive counteroffensives at Ham Tu, Chuong Duong, and Tay Ket, he crowned his career with the 1288 Battle of Bach Dang, destroying the Yuan fleet and capturing General Omar.\n\nOn his deathbed at Van Kiep in 1300, he left Emperor Tran Anh Tong timeless counsel: “Ease the burdens of the people to sink deep roots and build an enduring foundation.” Revered nationwide as Saint Tran (Duc Thanh Tran), he stands among history's greatest commanders.",
         "sourceNoteVi": "Tài liệu gốc: Đại Việt sử ký toàn thư & đền Kiếp Bạc (Hải Dương).",
         "sourceNoteEn": "Documented in official Tran chronicles and honored at Kiep Bac Temple.",
-        "image": "assets/img/hist_tran_hung_dao.jpg",
+        "image": "assets/img/fig_tran_hung_dao_01.jpg",
         "images": [
-          "assets/img/hist_tran_hung_dao.jpg",
-          "assets/img/hist_kiep_bac.jpg",
-          "assets/img/hist_u_tran_04.jpg",
-          "assets/img/hist_u_tran_10.jpg",
-          "assets/img/hist_u_tran2_07.jpg"
+          "assets/img/fig_tran_hung_dao_01.jpg",
+          "assets/img/fig_tran_hung_dao_02.jpg",
+          "assets/img/fig_tran_hung_dao_03.jpg"
         ],
         "achievementsVi": [
           "Tổng chỉ huy quân dân Đại Việt ba lần đánh bại đế quốc Nguyên – Mông (1258, 1285, 1288)",
@@ -3857,13 +3754,9 @@ window.CHIAN_DATA = {
         "sourceNoteVi": "Tư tưởng 'Cư trần lạc đạo' trở thành di sản triết học đặc sắc của Việt Nam.",
         "sourceNoteEn": "His philosophy 'Living in the world while delighting in truth' shaped Vietnamese thought.",
         "highlightHoaLu": true,
-        "image": "assets/img/hist_yen_tu_pagoda.jpg",
+        "image": "assets/img/fig_tran_nhan_tong_01.jpg",
         "images": [
-          "assets/img/hist_yen_tu_pagoda.jpg",
-          "assets/img/hist_x_thap_pho_minh.jpg",
-          "assets/img/hist_u_tran_05.jpg",
-          "assets/img/hist_u_tran_11.jpg",
-          "assets/img/hist_u_tran2_08.jpg"
+          "assets/img/fig_tran_nhan_tong_01.jpg"
         ],
         "achievementsVi": [
           "Triệu tập Hội nghị Diên Hồng, lãnh đạo toàn dân đại thắng quân Nguyên – Mông năm 1285 và 1288",
@@ -3892,13 +3785,9 @@ window.CHIAN_DATA = {
         "bioEn": "Marquis Hoai Van Tran Quoc Toan (1267–1285) is the most beloved youthful hero of the Tran Dynasty's indomitable Dong A era. At the 1282 Binh Than War Council against the looming Mongol invasion, the fifteen-year-old prince was excluded because of his youth and gifted an orange by Emperor Tran Nhan Tong as a token of care.\n\nBurning with patriotic fervor and frustration at the invaders' arrogance, Quoc Toan unknowingly crushed the orange in his bare fist. Returning home, he rallied over a thousand retainers and young volunteers, forged weapons, built warships, and raised a great banner embroidered with six golden words: “Crush the mighty enemy, repay the King's grace.”\n\nDuring the 1285 war, his young regiment fought heroically at Ham Tu, Tay Ket, and Chuong Duong, striking fear into Yuan troops. He died heroically at eighteen pursuing Toghon's retreating forces along the Nhu Nguyet River, immortalized as Vietnam's timeless emblem of youthful patriotism.",
         "sourceNoteVi": "Chi tiết bóp nát quả cam được chính sử Đại Việt sử ký toàn thư ghi chép.",
         "sourceNoteEn": "Recorded in the official Dai Viet Su Ky Toan Thu chronicle.",
-        "image": "assets/img/hist_bach_dang_2.jpg",
+        "image": "assets/img/fig_tran_quoc_toan_01.jpg",
         "images": [
-          "assets/img/hist_bach_dang_2.jpg",
-          "assets/img/hist_yen_tu.jpg",
-          "assets/img/hist_u_tran_06.jpg",
-          "assets/img/hist_u_tran2_01.jpg",
-          "assets/img/hist_u_tran2_09.jpg"
+          "assets/img/fig_tran_quoc_toan_01.jpg"
         ],
         "achievementsVi": [
           "Tự chiêu mộ hơn 1.000 tráng sĩ ở tuổi 15, giương cao lá cờ ‘Phá cường địch, báo hoàng ân’",
@@ -3927,13 +3816,11 @@ window.CHIAN_DATA = {
         "bioEn": "Chu Van An (1292–1370), known by the pen name Tieu An from Thanh Tri (Hanoi), is revered as Vietnam's “Teacher of Ten Thousand Generations.” Passing the imperial examination yet shunning early official ambition, he opened a school by the To Lich River, mentoring distinguished Tran statesmen including Pham Su Manh and Le Quat.\n\nDeeply impressed by his scholarship and integrity, Emperor Tran Minh Tong appointed him Rector of Quoc Tu Giam—Vietnam's first national university—and tutor to the Crown Prince. Even when his former students rose to the highest offices of the court, they remained humbly deferential in his presence.\n\nWhen court corruption deepened under Emperor Tran Du Tong, Chu Van An boldly submitted his famous “Seven Beheadings Memorial” demanding the execution of seven corrupt officials. When his plea went unheeded, he resigned his seal and retired to Mount Phuong Hoang (Chi Linh) to teach and write. After his death, he was honored with a tablet inside the Temple of Literature.",
         "sourceNoteVi": "Được thờ tại Văn Miếu – Quốc Tử Giám cùng đền Phượng Hoàng (Chí Linh, Hải Dương).",
         "sourceNoteEn": "Honored at the Temple of Literature in Hanoi and Phuong Hoang Mountain.",
-        "image": "assets/img/hist_chu_van_an_site.jpg",
+        "image": "assets/img/fig_chu_van_an_01.jpg",
         "images": [
-          "assets/img/hist_chu_van_an_site.jpg",
-          "assets/img/hist_van_mieu_courtyard_2.jpg",
-          "assets/img/hist_u_vanmieu_01.jpg",
-          "assets/img/hist_u_vanmieu_05.jpg",
-          "assets/img/hist_u_vanmieu_12.jpg"
+          "assets/img/fig_chu_van_an_01.jpg",
+          "assets/img/fig_chu_van_an_02.jpg",
+          "assets/img/fig_chu_van_an_03.jpg"
         ],
         "achievementsVi": [
           "Giữ chức Tư nghiệp Quốc Tử Giám, đặt chuẩn mực đạo đức và học phong cho giáo dục Việt Nam",
@@ -3962,13 +3849,9 @@ window.CHIAN_DATA = {
         "bioEn": "Le Loi—Emperor Le Thai To (1385–1433)—was born to a patriotic gentry family in Lam Son (modern Thanh Hoa). When Ming Dynasty armies occupied Dai Viet, burning books and brutalizing the populace, he rejected Ming offers of office and spent his family fortune gathering patriots at Lam Son.\n\nIn spring 1418, declaring himself Prince of Pacification, Le Loi launched the decade-long Lam Son Uprising. Enduring harrowing sieges on Mount Chi Linh alongside strategist Nguyen Trai and devoted generals such as Le Lai and Nguyen Xi, the insurgents pivoted south to Nghe An to build momentum before crushing Ming armies at Tot Dong–Chuc Dong (1426) and Chi Lang–Xuong Giang (1427).\n\nIn late 1427, Ming commander Wang Tong swore the Dong Quan Oath, and Le Loi magnanimously supplied ships and provisions for the defeated troops to return home. Crowned Emperor in 1428 at Thang Long, he restored Dai Viet and founded the Later Le Dynasty—immortalized in Hanoi's Hoan Kiem Lake legend of returning the sacred sword to the Golden Turtle.",
         "sourceNoteVi": "Phân biệt: Khởi nghĩa và triều đại là chính sử; chuyện Rùa Vàng đòi gươm là truyền thuyết đẹp.",
         "sourceNoteEn": "Campaigns are official history; returning the magic sword to the Golden Turtle is legend.",
-        "image": "assets/img/hist_ho_guom.jpg",
+        "image": "assets/img/fig_le_loi_01.jpg",
         "images": [
-          "assets/img/hist_ho_guom.jpg",
-          "assets/img/hist_con_son_pagoda.jpg",
-          "assets/img/hist_u_nhaho_le_05.jpg",
-          "assets/img/hist_u_nhaho_le_12.jpg",
-          "assets/img/hist_u_hoian_cham_17.jpg"
+          "assets/img/fig_le_loi_01.jpg"
         ],
         "achievementsVi": [
           "Lãnh đạo cuộc khởi nghĩa Lam Sơn 10 năm (1418–1427) quét sạch quân Minh xâm lược",
@@ -3997,13 +3880,10 @@ window.CHIAN_DATA = {
         "bioEn": "Nguyen Trai (1380–1442), pen name Uc Trai, was medieval Vietnam's supreme statesman, strategist, diplomat, poet, and humanist—honored by UNESCO in 1980 as a World Cultural Celebrity.\n\nJoining Le Loi with his strategic treatise “Binh Ngo Sach,” Nguyen Trai championed psychological diplomacy (“winning hearts and minds”). His incisive letters to Ming commanders, collected in “Quan Trung Tu Menh Tap,” proved “mightier than a hundred thousand troops,” persuading encircled garrisons to surrender and sparing countless lives.\n\nUpon victory in 1428, Nguyen Trai drafted “Binh Ngo Dai Cao” (Great Proclamation upon the Pacification of the Wu)—Vietnam's second Declaration of Independence celebrating distinct geography, customs, and the humanist ethos of conquering cruelty with righteousness. He also authored “Quoc Am Thi Tap,” pioneering classical Nom poetry, and “Du Dia Chi,” Vietnam's oldest surviving geographical treatise.",
         "sourceNoteVi": "Được UNESCO vinh danh Danh nhân văn hóa thế giới năm 1980.",
         "sourceNoteEn": "Honored by UNESCO in 1980 as a World Cultural Celebrity.",
-        "image": "assets/img/hist_con_son_nguyen_trai.jpg",
+        "image": "assets/img/fig_nguyen_trai_01.jpg",
         "images": [
-          "assets/img/hist_con_son_nguyen_trai.jpg",
-          "assets/img/hist_nguyentrai_statue.jpg",
-          "assets/img/hist_u_nhaho_le_06.jpg",
-          "assets/img/hist_u_nhaho_le_13.jpg",
-          "assets/img/hist_u_vanmieu_13.jpg"
+          "assets/img/fig_nguyen_trai_01.jpg",
+          "assets/img/hist_con_son_nguyen_trai.jpg"
         ],
         "achievementsVi": [
           "Soạn ‘Bình Ngô sách’ và ‘Quân trung từ mệnh tập’, góp công quyết định đại thắng Lam Sơn",
@@ -4032,13 +3912,11 @@ window.CHIAN_DATA = {
         "bioEn": "Emperor Le Thanh Tong (1442–1497), born Le Tu Thanh, ushered the Later Le Dynasty and Dai Viet into their golden age—the celebrated Hong Duc era. Ascending at eighteen in 1460, he swiftly restored administrative integrity, exonerated Nguyen Trai, and launched sweeping reforms across governance, law, agriculture, and education.\n\nHis crowning legislative achievement was the Hong Duc Code (722 articles), remarkably progressive for the 15th century in safeguarding women's property and inheritance rights, protecting vulnerable citizens, and defending territorial sovereignty. He commissioned the 1490 Hong Duc Atlas—Vietnam's first national map collection—and initiated the stone doctoral stelae at Hanoi's Temple of Literature in 1484.\n\nAn accomplished poet who founded the Tao Dan Literary Society of twenty-eight scholars, Le Thanh Tong championed vernacular Nom literature while strengthening national defense and southern borders. His 37-year reign remains the benchmark of flourishing classical Vietnamese civilization.",
         "sourceNoteVi": "Bia Tiến sĩ tại Văn Miếu là Di sản tư liệu thế giới UNESCO (2010).",
         "sourceNoteEn": "The doctoral steles are inscribed in UNESCO Memory of the World.",
-        "image": "assets/img/hist_le_thanh_tong.jpg",
+        "image": "assets/img/fig_le_thanh_tong_01.jpg",
         "images": [
-          "assets/img/hist_le_thanh_tong.jpg",
-          "assets/img/hist_quoc_tu_giam.jpg",
-          "assets/img/hist_u_vanmieu_02.jpg",
-          "assets/img/hist_u_vanmieu_06.jpg",
-          "assets/img/hist_u_vanmieu_14.jpg"
+          "assets/img/fig_le_thanh_tong_01.jpg",
+          "assets/img/fig_le_thanh_tong_02.jpg",
+          "assets/img/fig_le_thanh_tong_03.jpg"
         ],
         "achievementsVi": [
           "Ban hành Bộ luật Hồng Đức (722 điều) tiến bộ vượt thời đại, đề cao quyền phụ nữ và pháp quyền",
@@ -4068,13 +3946,11 @@ window.CHIAN_DATA = {
         "sourceNoteVi": "Dấu tích lịch sử tại dãy Tam Điệp – Biện Sơn gắn chặt Ninh Bình với chiến công mùa xuân 1789.",
         "sourceNoteEn": "Tam Diep Pass in Ninh Binh was the strategic springboard of 1789.",
         "highlightHoaLu": true,
-        "image": "assets/img/hist_quang_trung_statue_2.jpg",
+        "image": "assets/img/fig_quang_trung_01.jpg",
         "images": [
-          "assets/img/hist_quang_trung_statue_2.jpg",
-          "assets/img/hist_x_go_dong_da.jpg",
-          "assets/img/hist_u_nhaho_le_07.jpg",
-          "assets/img/hist_u_nhaho_le_14.jpg",
-          "assets/img/hist_u_hue_nguyen_09.jpg"
+          "assets/img/fig_quang_trung_01.jpg",
+          "assets/img/fig_quang_trung_02.jpg",
+          "assets/img/fig_quang_trung_03.jpg"
         ],
         "achievementsVi": [
           "Đánh tan 5 vạn quân Xiêm tại Rạch Gầm – Xoài Mút (1785) và chấm dứt chia cắt Trịnh – Nguyễn",
@@ -4103,13 +3979,10 @@ window.CHIAN_DATA = {
         "bioEn": "Nguyen Du (1765–1820), courtesy name To Nhu, was born in Thang Long into an illustrious scholarly family from Tien Dien (Ha Tinh). Living through the turbulent collapse of the Le–Trinh era, the rise of Tay Son, and the founding of the Nguyen Dynasty, his years of wandering gave him deep empathy for the suffering of ordinary and marginalized lives.\n\nHis immortal masterpiece “Truyen Kieu” (The Tale of Kieu)—3,254 lines of lyrical six-eight (luc bat) Nom verse—elevated the Vietnamese language to its supreme artistic peak. Tracing the fifteen-year ordeal of the gifted Thuy Kieu, Nguyen Du voiced a profound humanist plea for dignity, love, and compassion, especially for women.\n\nHe also composed the deeply moving “Oration to Ten Classes of Wandering Souls” and three collections of classical Chinese poetry. In 2013, UNESCO honored Great Poet Nguyen Du as a World Cultural Celebrity; The Tale of Kieu has been translated into over twenty languages worldwide.",
         "sourceNoteVi": "Được UNESCO vinh danh Danh nhân văn hóa thế giới dịp kỷ niệm 250 năm ngày sinh (2015).",
         "sourceNoteEn": "Honored by UNESCO in 2015 on his 250th birth anniversary.",
-        "image": "assets/img/hist_nguyen_du_memorial.jpg",
+        "image": "assets/img/fig_nguyen_du_01.jpg",
         "images": [
-          "assets/img/hist_nguyen_du_memorial.jpg",
-          "assets/img/hist_hue_thien_mu.jpg",
-          "assets/img/hist_cuu_dinh_2.jpg",
-          "assets/img/hist_u_hue_nguyen_04.jpg",
-          "assets/img/hist_u_hue_nguyen_10.jpg"
+          "assets/img/fig_nguyen_du_01.jpg",
+          "assets/img/hist_nguyen_du.jpg"
         ],
         "achievementsVi": [
           "Tác giả ‘Truyện Kiều’ (3.254 câu lục bát) — kiệt tác đỉnh cao của văn học và tiếng Việt",
@@ -4138,13 +4011,11 @@ window.CHIAN_DATA = {
         "bioEn": "Phan Boi Chau (1867–1940), pen name Sao Nam, was born in Nam Dan (Nghe An) and stood as the foremost nationalist pioneer of early 20th-century Vietnam. Placing first in the 1900 regional examinations yet anguished by French colonial rule, he broke with traditional scholarship to search for a modern path to national liberation.\n\nIn 1904 he co-founded the Reformation Society (Duy Tan Hoi), and in 1905 launched the Dong Du (“Go East”) movement in Japan, sending hundreds of gifted Vietnamese youths abroad to study modern science and military strategy. Later founding the Vietnam Restoration League (1912) on republican ideals, he also authored electrifying patriotic works including “History of the Loss of Vietnam” and “Letter Written in Blood from Overseas.”\n\nAbducted by French agents in Shanghai in 1925, he spent his final fifteen years under house arrest in Hue, revered nationwide as “The Old Man of Ben Ngu.” His unquenchable patriotism awakened the generation that ultimately won Vietnam's independence in 1945.",
         "sourceNoteVi": "Những năm cuối đời ông sống tại Bến Ngự (Huế), để lại nhiều tác phẩm văn học yêu nước.",
         "sourceNoteEn": "Spent his final years in Hue leaving influential patriotic writings.",
-        "image": "assets/img/hist_phan_boi_chau.jpg",
+        "image": "assets/img/fig_phan_boi_chau_01.jpg",
         "images": [
-          "assets/img/hist_phan_boi_chau.jpg",
-          "assets/img/hist_hue_tu_duc.jpg",
-          "assets/img/hist_nguyen_du.jpg",
-          "assets/img/hist_u_hue_nguyen_05.jpg",
-          "assets/img/hist_u_hue_nguyen_11.jpg"
+          "assets/img/fig_phan_boi_chau_01.jpg",
+          "assets/img/fig_phan_boi_chau_02.jpg",
+          "assets/img/fig_phan_boi_chau_03.jpg"
         ],
         "achievementsVi": [
           "Sáng lập Duy Tân Hội (1904) và khởi xướng phong trào Đông Du (1905–1908) canh tân đất nước",
@@ -4179,11 +4050,7 @@ window.CHIAN_DATA = {
         "mapY": 0.25,
         "image": "assets/img/nb_hoa_lu.jpg",
         "images": [
-          "assets/img/nb_hoa_lu.jpg",
-          "assets/img/hist_u_hoalu_05.jpg",
-          "assets/img/hist_u_hoalu_17.jpg",
-          "assets/img/nb_phat_diem.jpg",
-          "assets/img/hist_u_hoian_cham_18.jpg"
+          "assets/img/nb_hoa_lu.jpg"
         ],
         "highlightsVi": [
           "Kinh đô đầu tiên của nhà nước Đại Cồ Việt suốt 42 năm (968–1010) qua 3 triều Đinh – Tiền Lê – Lý",
@@ -4218,11 +4085,7 @@ window.CHIAN_DATA = {
         "mapY": 0.27,
         "image": "assets/img/hist_den_vua_dinh.jpg",
         "images": [
-          "assets/img/hist_den_vua_dinh.jpg",
-          "assets/img/hist_u_hoalu_06.jpg",
-          "assets/img/hist_u_hoalu_18.jpg",
-          "assets/img/hist_u_trangan_01.jpg",
-          "assets/img/hist_u_hue_nguyen_12.jpg"
+          "assets/img/hist_den_vua_dinh.jpg"
         ],
         "highlightsVi": [
           "Dựng ngay trên nền cung điện thế kỷ X, dựa lưng vào núi Mã Yên nơi an nghỉ của Đinh Tiên Hoàng",
@@ -4255,11 +4118,7 @@ window.CHIAN_DATA = {
         "mapY": 0.27,
         "image": "assets/img/hist_le_hoan.jpg",
         "images": [
-          "assets/img/hist_le_hoan.jpg",
-          "assets/img/hist_u_hoalu_07.jpg",
-          "assets/img/hist_u_hoalu_19.jpg",
-          "assets/img/hist_u_trangan_02.jpg",
-          "assets/img/hist_u_hue_nguyen_13.jpg"
+          "assets/img/hist_le_hoan.jpg"
         ],
         "highlightsVi": [
           "Tuyệt tác chạm khắc gỗ thế kỷ XVII tinh xảo bậc nhất trên hệ thống vì kèo, cốn, cửa võng",
@@ -4292,11 +4151,7 @@ window.CHIAN_DATA = {
         "mapY": 0.29,
         "image": "assets/img/hist_cot_kinh_nhat_tru.jpg",
         "images": [
-          "assets/img/hist_cot_kinh_nhat_tru.jpg",
-          "assets/img/hist_u_hoalu_08.jpg",
-          "assets/img/hist_u_hoalu_20.jpg",
-          "assets/img/hist_u_trangan_03.jpg",
-          "assets/img/hist_u_hue_nguyen_14.jpg"
+          "assets/img/hist_cot_kinh_nhat_tru.jpg"
         ],
         "highlightsVi": [
           "Bảo vật Quốc gia được Hoàng đế Lê Đại Hành dựng năm 995 — tồn tại hơn 1.030 năm",
@@ -4331,9 +4186,7 @@ window.CHIAN_DATA = {
         "images": [
           "assets/img/nb_trang_an.jpg",
           "assets/img/hist_x_trang_an_boats.jpg",
-          "assets/img/nb_tam_coc.jpg",
-          "assets/img/hist_u_trangan_04.jpg",
-          "assets/img/hist_u_hue_nguyen_15.jpg"
+          "assets/img/nb_hang_mua.jpg"
         ],
         "highlightsVi": [
           "Di sản Thế giới kép (Văn hóa & Thiên nhiên) đầu tiên của Đông Nam Á (UNESCO 2014)",
@@ -4368,11 +4221,7 @@ window.CHIAN_DATA = {
         "mapY": 0.32,
         "image": "assets/img/nb_thai_vi.jpg",
         "images": [
-          "assets/img/nb_thai_vi.jpg",
-          "assets/img/nb_hang_mua.jpg",
-          "assets/img/nb_bich_dong.jpg",
-          "assets/img/hist_u_trangan_05.jpg",
-          "assets/img/hist_u_tran2_10.jpg"
+          "assets/img/nb_thai_vi.jpg"
         ],
         "highlightsVi": [
           "Di tích trung tâm của Hành cung Vũ Lâm — căn cứ kháng chiến chống Nguyên – Mông thế kỷ XIII",
@@ -4405,11 +4254,7 @@ window.CHIAN_DATA = {
         "mapY": 0.29,
         "image": "assets/img/nb_am_tien.jpg",
         "images": [
-          "assets/img/nb_am_tien.jpg",
-          "assets/img/hist_u_hoalu_09.jpg",
-          "assets/img/hist_u_hoalu_21.jpg",
-          "assets/img/hist_u_bac_thuoc_16.jpg",
-          "assets/img/hist_u_hue_nguyen_16.jpg"
+          "assets/img/nb_am_tien.jpg"
         ],
         "highlightsVi": [
           "Thung lũng hồ nước xanh ngọc bao kín bởi vách đá vôi dựng đứng, lối vào qua hầm xuyên núi",
@@ -4443,10 +4288,7 @@ window.CHIAN_DATA = {
         "image": "assets/img/nb_bai_dinh.jpg",
         "images": [
           "assets/img/nb_bai_dinh.jpg",
-          "assets/img/hist_u_hoalu_10.jpg",
-          "assets/img/hist_u_hoalu_22.jpg",
-          "assets/img/hist_u_coloa_10.jpg",
-          "assets/img/hist_u_hue_nguyen_17.jpg"
+          "assets/img/hist_x_bai_dinh_corridor.jpg"
         ],
         "highlightsVi": [
           "Cổ tự hơn 1.000 năm gắn với Quốc sư Nguyễn Minh Không, Vua Đinh Tiên Hoàng và Vua Quang Trung",
@@ -4479,11 +4321,7 @@ window.CHIAN_DATA = {
         "mapY": 0.16,
         "image": "assets/img/hist_dong_son_drum.jpg",
         "images": [
-          "assets/img/hist_dong_son_drum.jpg",
-          "assets/img/hist_x_hung_temple_gate.jpg",
-          "assets/img/hist_u_dongson_01.jpg",
-          "assets/img/hist_u_dongson_05.jpg",
-          "assets/img/hist_u_hue_nguyen_18.jpg"
+          "assets/img/hist_dong_son_drum.jpg"
         ],
         "highlightsVi": [
           "Bảo vật Quốc gia niên đại ~2.500 năm, kiệt tác hoàn mỹ nhất của văn hóa Đông Sơn",
@@ -4516,11 +4354,7 @@ window.CHIAN_DATA = {
         "mapY": 0.14,
         "image": "assets/img/hist_co_loa.jpg",
         "images": [
-          "assets/img/hist_co_loa.jpg",
-          "assets/img/hist_u_coloa_04.jpg",
-          "assets/img/hist_u_coloa_07.jpg",
-          "assets/img/hist_u_dongson_06.jpg",
-          "assets/img/hist_u_hue_nguyen_19.jpg"
+          "assets/img/hist_co_loa.jpg"
         ],
         "highlightsVi": [
           "Kinh đô hai thời đại lịch sử: Âu Lạc (An Dương Vương, thế kỷ III TCN) và nhà Ngô (Ngô Quyền, 939)",
@@ -4554,10 +4388,7 @@ window.CHIAN_DATA = {
         "image": "assets/img/hist_thang_long.jpg",
         "images": [
           "assets/img/hist_thang_long.jpg",
-          "assets/img/hist_u_thanglong_01.jpg",
-          "assets/img/hist_u_thanglong_08.jpg",
-          "assets/img/hist_u_thanglong_15.jpg",
-          "assets/img/hist_u_vanmieu_15.jpg"
+          "assets/img/hist_thang_long_hau_lau.jpg"
         ],
         "highlightsVi": [
           "Di sản Văn hóa Thế giới (UNESCO 2010) với 13 thế kỷ liên tục là trung tâm quyền lực Việt Nam",
@@ -4591,10 +4422,8 @@ window.CHIAN_DATA = {
         "image": "assets/img/hist_chua_mot_cot.jpg",
         "images": [
           "assets/img/hist_chua_mot_cot.jpg",
-          "assets/img/hist_u_thanglong_02.jpg",
-          "assets/img/hist_u_thanglong_09.jpg",
-          "assets/img/hist_u_thanglong_16.jpg",
-          "assets/img/hist_u_vanmieu_16.jpg"
+          "assets/img/hist_chua_mot_cot_2.jpg",
+          "assets/img/hist_x_chua_mot_cot_pond.jpg"
         ],
         "highlightsVi": [
           "Khởi dựng năm 1049 thời vua Lý Thái Tông, lấy cảm hứng từ đóa hoa sen nở trên mặt nước",
@@ -4628,10 +4457,8 @@ window.CHIAN_DATA = {
         "image": "assets/img/hist_van_mieu.jpg",
         "images": [
           "assets/img/hist_van_mieu.jpg",
-          "assets/img/hist_bia_tien_si_row.jpg",
-          "assets/img/hist_u_vanmieu_03.jpg",
-          "assets/img/hist_u_vanmieu_07.jpg",
-          "assets/img/hist_u_vanmieu_17.jpg"
+          "assets/img/hist_van_mieu_courtyard_2.jpg",
+          "assets/img/hist_van_mieu_gate.jpg"
         ],
         "highlightsVi": [
           "Trường Đại học đầu tiên của Việt Nam (1070–1076), biểu tượng ngàn năm truyền thống hiếu học",
@@ -4665,10 +4492,7 @@ window.CHIAN_DATA = {
         "image": "assets/img/hist_bach_dang.jpg",
         "images": [
           "assets/img/hist_bach_dang.jpg",
-          "assets/img/hist_u_tran_01.jpg",
-          "assets/img/hist_u_tran_07.jpg",
-          "assets/img/hist_u_tran2_02.jpg",
-          "assets/img/hist_u_hue_nguyen_20.jpg"
+          "assets/img/hist_bach_dang_2.jpg"
         ],
         "highlightsVi": [
           "Chứng tích thực địa của 3 đại thủy chiến hiển hách: năm 938 (Ngô Quyền), 981 (Lê Hoàn) và 1288 (Trần Hưng Đạo)",
@@ -4701,11 +4525,7 @@ window.CHIAN_DATA = {
         "mapY": 0.36,
         "image": "assets/img/hist_thanh_nha_ho.jpg",
         "images": [
-          "assets/img/hist_thanh_nha_ho.jpg",
-          "assets/img/hist_u_nhaho_le_01.jpg",
-          "assets/img/hist_u_nhaho_le_08.jpg",
-          "assets/img/hist_u_nhaho_le_15.jpg",
-          "assets/img/hist_u_hue_nguyen_21.jpg"
+          "assets/img/hist_thanh_nha_ho.jpg"
         ],
         "highlightsVi": [
           "Di sản Văn hóa Thế giới (UNESCO 2011), xây dựng thần tốc trong 3 tháng năm 1397",
@@ -4739,10 +4559,8 @@ window.CHIAN_DATA = {
         "image": "assets/img/hist_cuu_dinh.jpg",
         "images": [
           "assets/img/hist_cuu_dinh.jpg",
-          "assets/img/hist_x_hue_tu_duc.jpg",
-          "assets/img/hist_u_hue_nguyen_01.jpg",
-          "assets/img/hist_u_hue_nguyen_06.jpg",
-          "assets/img/hist_u_hue_nguyen_22.jpg"
+          "assets/img/hist_cuu_dinh_2.jpg",
+          "assets/img/hist_x_hoang_thanh_hue.jpg"
         ],
         "highlightsVi": [
           "Di sản Văn hóa Thế giới đầu tiên của Việt Nam (UNESCO 1993) — kinh đô thống nhất suốt 143 năm",
@@ -4776,10 +4594,7 @@ window.CHIAN_DATA = {
         "image": "assets/img/hist_hoi_an.jpg",
         "images": [
           "assets/img/hist_hoi_an.jpg",
-          "assets/img/hist_x_hoi_an_bridge_2.jpg",
-          "assets/img/hist_u_hoian_cham_03.jpg",
-          "assets/img/hist_u_hoian_cham_07.jpg",
-          "assets/img/hist_u_hue_nguyen_23.jpg"
+          "assets/img/hist_x_hoi_an_bridge_2.jpg"
         ],
         "highlightsVi": [
           "Di sản Văn hóa Thế giới (UNESCO 1999) — thương cảng quốc tế sầm uất nhất Đàng Trong thế kỷ XVI–XVIII",
@@ -4812,11 +4627,7 @@ window.CHIAN_DATA = {
         "mapY": 0.58,
         "image": "assets/img/hist_my_son.jpg",
         "images": [
-          "assets/img/hist_my_son.jpg",
-          "assets/img/hist_oc_eo_jewelry.jpg",
-          "assets/img/hist_u_hoian_cham_04.jpg",
-          "assets/img/hist_u_hoian_cham_08.jpg",
-          "assets/img/hist_u_hue_nguyen_24.jpg"
+          "assets/img/hist_my_son.jpg"
         ],
         "highlightsVi": [
           "Di sản Văn hóa Thế giới (UNESCO 1999) — trung tâm tôn giáo linh thiêng nhất vương quốc Champa (thế kỷ IV–XIII)",
@@ -4850,10 +4661,7 @@ window.CHIAN_DATA = {
         "image": "assets/img/hist_ben_nha_rong.jpg",
         "images": [
           "assets/img/hist_ben_nha_rong.jpg",
-          "assets/img/hist_dien_bien_monument.jpg",
-          "assets/img/hist_u_modern_south_01.jpg",
-          "assets/img/hist_u_modern_south_04.jpg",
-          "assets/img/hist_u_modern_south_07.jpg"
+          "assets/img/hist_ben_nha_rong_2.jpg"
         ],
         "highlightsVi": [
           "Nơi thanh niên Nguyễn Tất Thành ra đi tìm đường cứu nước ngày 5/6/1911 trên tàu Latouche-Tréville",
@@ -4887,10 +4695,7 @@ window.CHIAN_DATA = {
         "image": "assets/img/hist_oc_eo.jpg",
         "images": [
           "assets/img/hist_oc_eo.jpg",
-          "assets/img/hist_u_hoian_cham_01.jpg",
-          "assets/img/hist_u_hoian_cham_05.jpg",
-          "assets/img/hist_u_hoian_cham_09.jpg",
-          "assets/img/hist_u_modern_south_08.jpg"
+          "assets/img/hist_oc_eo_jewelry.jpg"
         ],
         "highlightsVi": [
           "Trung tâm thương cảng quốc tế rực rỡ của vương quốc Phù Nam (thế kỷ I–VII) trên Con đường Tơ lụa trên biển",

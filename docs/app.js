@@ -102,7 +102,7 @@
     favorites: new Set(loadJson("chian_favs", [])),
 
     // Gallery
-    galBranch: "ALL",
+    galBranch: "CHIAN_1",
     galAlbum: "ALL",
     galAlbumOpen: false,
     galLayout: "editorial", // Editorial / Magazine only
@@ -277,6 +277,81 @@
     }
   }
 
+  // Safari / iOS / cross-browser bulletproof muted autoplay + seamless loop helper
+  let coverVideoUnlockBound = false;
+  function resumeActiveCoverVideos() {
+    document.querySelectorAll(".tab-panel.active video.cover-autoplay-video").forEach((vid) => {
+      vid.muted = true;
+      vid.defaultMuted = true;
+      vid.volume = 0;
+      vid.loop = true;
+      vid.playsInline = true;
+      if (vid.paused) {
+        const p = vid.play();
+        if (p && typeof p.catch === "function") p.catch(() => {});
+      }
+    });
+  }
+
+  function initCoverVideo(vid) {
+    if (!vid) return;
+    vid.muted = true;
+    vid.defaultMuted = true;
+    vid.volume = 0;
+    vid.loop = true;
+    vid.autoplay = true;
+    vid.playsInline = true;
+    vid.setAttribute("muted", "");
+    vid.setAttribute("loop", "");
+    vid.setAttribute("autoplay", "");
+    vid.setAttribute("playsinline", "");
+    vid.setAttribute("webkit-playsinline", "");
+    vid.setAttribute("x5-playsinline", "");
+
+    const tryPlay = () => {
+      vid.muted = true;
+      vid.defaultMuted = true;
+      vid.volume = 0;
+      const p = vid.play();
+      if (p && typeof p.catch === "function") {
+        p.catch(() => {
+          if (!coverVideoUnlockBound) {
+            coverVideoUnlockBound = true;
+            const unlock = () => {
+              resumeActiveCoverVideos();
+              document.removeEventListener("touchstart", unlock, true);
+              document.removeEventListener("pointerdown", unlock, true);
+              document.removeEventListener("click", unlock, true);
+              coverVideoUnlockBound = false;
+            };
+            document.addEventListener("touchstart", unlock, { capture: true, passive: true, once: true });
+            document.addEventListener("pointerdown", unlock, { capture: true, passive: true, once: true });
+            document.addEventListener("click", unlock, { capture: true, passive: true, once: true });
+          }
+        });
+      }
+    };
+
+    vid.addEventListener("loadedmetadata", tryPlay, { once: true });
+    vid.addEventListener("canplay", tryPlay, { once: true });
+    vid.addEventListener("ended", () => {
+      vid.currentTime = 0;
+      tryPlay();
+    });
+
+    // Force Safari to re-evaluate muted state after innerHTML injection
+    try {
+      vid.load();
+    } catch {
+      /* ignore */
+    }
+    tryPlay();
+  }
+
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) resumeActiveCoverVideos();
+  });
+
   function switchTab(tab, scrollTop = true) {
     stopHistoryCardSlideshow();
     const prevTab = state.activeTab;
@@ -359,12 +434,12 @@
       if (i < c1Prev.length) previewPhotos.push(c1Prev[i]);
       if (i < c2Prev.length) previewPhotos.push(c2Prev[i]);
     }
-    const heroPoster = DATA.meta.heroPoster || DATA.meta.heroImage;
-    const heroVideo = DATA.meta.heroVideo || "assets/video/chian_hero_cover.mp4";
+    const heroPoster = (DATA.meta.heroPoster || DATA.meta.heroImage) + "?v=38";
+    const heroVideo = (DATA.meta.heroVideo || "assets/video/chian_hero_cover.mp4") + "?v=38";
 
     el.innerHTML = `
       <div class="hero-wrap">
-        <video id="heroCoverVideo" class="hero-bg" autoplay muted loop playsinline preload="auto" poster="${esc(heroPoster)}" aria-label="Chian Homes Ninh Bình">
+        <video id="heroCoverVideo" class="hero-bg cover-autoplay-video" autoplay muted loop playsinline webkit-playsinline preload="auto" disablepictureinpicture disableremoteplayback poster="${esc(heroPoster)}" aria-label="Chian Homes Ninh Bình">
           <source src="${esc(heroVideo)}" type="video/mp4" />
         </video>
         <div class="hero-scrim"></div>
@@ -523,14 +598,7 @@
       ${renderPlayStoreBanner()}
     `;
 
-    const heroVid = el.querySelector("#heroCoverVideo");
-    if (heroVid) {
-      heroVid.muted = true;
-      const playPromise = heroVid.play();
-      if (playPromise && typeof playPromise.catch === "function") {
-        playPromise.catch(() => {});
-      }
-    }
+    initCoverVideo(el.querySelector("#heroCoverVideo"));
 
     el.querySelector("#heroBookBtn").onclick = () => switchTab("booking");
     el.querySelector("#heroRoomsBtn").onclick = () => switchTab("rooms");
@@ -884,21 +952,19 @@
     openModal();
   }
 
-  // ---------- 3. GALLERY (HD Chian 1 first, Chian 2, Chian Hotel placeholder) ----------
+  // ---------- 3. GALLERY (3 Branch Tabs Only + Looping Video Cover) ----------
   function renderGallery() {
     const el = document.getElementById("tab-gallery");
+    if (!["CHIAN_1", "CHIAN_2", "CHIAN_HOTEL"].includes(state.galBranch)) {
+      state.galBranch = "CHIAN_1";
+    }
     const isHotelTab = state.galBranch === "CHIAN_HOTEL";
     const uniqueAll = DATA.gallery.filter((p) => !p.dupInAll);
     const chian1Count = uniqueAll.filter((p) => p.branchId === "CHIAN_1").length;
     const chian2Count = uniqueAll.filter((p) => p.branchId === "CHIAN_2").length;
     const hotelPhotos = uniqueAll.filter((p) => p.branchId === "CHIAN_HOTEL");
 
-    const branchFiltered = DATA.gallery.filter((p) => {
-      if (state.galBranch === "CHIAN_1") return p.branchId === "CHIAN_1";
-      if (state.galBranch === "CHIAN_2") return p.branchId === "CHIAN_2";
-      if (state.galBranch === "CHIAN_HOTEL") return p.branchId === "CHIAN_HOTEL";
-      return true;
-    });
+    const branchFiltered = DATA.gallery.filter((p) => p.branchId === state.galBranch);
     const branchUniqueAll = branchFiltered.filter((p) => !p.dupInAll);
     const albumsAvailable = ["ALL", ...new Set(branchFiltered.map((p) => p.album))];
     if (!albumsAvailable.includes(state.galAlbum)) state.galAlbum = "ALL";
@@ -907,9 +973,14 @@
       state.galAlbum === "ALL" ? branchUniqueAll : branchFiltered.filter((p) => p.album === state.galAlbum);
     const visible = finalPhotos.slice(0, state.galLimit);
 
+    const galVideo = (DATA.meta.galleryVideo || "assets/video/chian_gallery_cover.mp4") + "?v=38";
+    const galPoster = (DATA.meta.galleryPoster || "assets/img/chian_gallery_poster.jpg") + "?v=38";
+
     el.innerHTML = `
       <div class="gallery-cover">
-        <img src="assets/img/real_chian1_day.jpg" alt="Chian Homes Gallery" />
+        <video id="galleryCoverVideo" class="gallery-cover-video cover-autoplay-video" autoplay muted loop playsinline webkit-playsinline preload="auto" disablepictureinpicture disableremoteplayback poster="${esc(galPoster)}" aria-label="Chian Homes Gallery">
+          <source src="${esc(galVideo)}" type="video/mp4" />
+        </video>
         <div class="gallery-cover-overlay"></div>
         <div class="gallery-cover-inner">
           <p class="eyebrow" style="color:rgba(255,248,240,0.85);">NINH BÌNH • HOA LƯ &amp; HANG MÚA</p>
@@ -924,7 +995,6 @@
         <div class="gallery-toolbar-top">
           <div class="chip-row">
             ${[
-              ["ALL", `${t("TẤT CẢ", "ALL")} (${uniqueAll.length})`],
               ["CHIAN_1", `CHIAN 1 (${chian1Count})`],
               ["CHIAN_2", `CHIAN 2 (${chian2Count})`],
               ["CHIAN_HOTEL", hotelPhotos.length ? `CHIAN HOTEL (${hotelPhotos.length})` : t("CHIAN HOTEL (Sắp cập nhật)", "CHIAN HOTEL (Soon)")],
@@ -1008,6 +1078,8 @@
             }`
       }
     `;
+
+    initCoverVideo(el.querySelector("#galleryCoverVideo"));
 
     el.querySelectorAll("[data-gbranch]").forEach((btn) => {
       btn.onclick = () => {
@@ -1223,7 +1295,7 @@
                   <img src="${esc(slides[0])}" alt="${esc(isEn() ? c.titleEn : c.titleVi)}" loading="lazy" data-hist-img="1" />
                   <span class="badge branch-img-badge">${esc(c.orderLabel)} &bull; ${esc(c.yearSpan)}</span>
                   ${renderDots(slides)}
-                  <span class="badge hist-photo-count">1/${slides.length}</span>
+                  ${slides.length > 1 ? `<span class="badge hist-photo-count">1/${slides.length}</span>` : ""}
                   ${c.highlightHoaLu ? `<span class="badge badge-gold branch-img-badge" style="left:auto; right:12px;">★ Hoa Lư</span>` : ""}
                 </div>
                 <div class="history-card-body">
@@ -1244,11 +1316,11 @@
               const slides = f.images && f.images.length ? f.images : [f.image];
               return `
               <article class="card chapter-card ${f.highlightHoaLu ? "hoa-lu-highlight" : ""}" data-open-figure="${esc(f.id)}">
-                <div class="history-card-img" data-hist-slides="${esc(JSON.stringify(slides))}">
+                <div class="history-card-img history-figure-img" data-hist-slides="${esc(JSON.stringify(slides))}">
                   <img src="${esc(slides[0])}" alt="${esc(isEn() ? f.nameEn : f.nameVi)}" loading="lazy" data-hist-img="1" />
                   <span class="badge branch-img-badge ${f.sourceTag === "OFFICIAL_HISTORY" ? "badge-olive" : "badge-secondary"}">${esc(srcTagLabel(f.sourceTag))}</span>
                   ${renderDots(slides)}
-                  <span class="badge hist-photo-count">1/${slides.length}</span>
+                  ${slides.length > 1 ? `<span class="badge hist-photo-count">1/${slides.length}</span>` : ""}
                 </div>
                 <div class="history-card-body">
                   <h3 class="branch-title" style="font-size:17.5px;">${esc(isEn() ? f.nameEn : f.nameVi)}</h3>
@@ -1279,7 +1351,7 @@
                   <img src="${esc(slides[0])}" alt="${esc(isEn() ? s.nameEn : s.nameVi)}" loading="lazy" data-hist-img="1" />
                   <span class="badge branch-img-badge">${esc(regionLabel(s.region))}</span>
                   ${renderDots(slides)}
-                  <span class="badge hist-photo-count">1/${slides.length}</span>
+                  ${slides.length > 1 ? `<span class="badge hist-photo-count">1/${slides.length}</span>` : ""}
                   ${s.isNationalTreasure ? `<span class="badge badge-gold branch-img-badge" style="left:auto; right:12px;">${t("Bảo vật QG", "Treasure")}</span>` : ""}
                 </div>
                 <div class="history-card-body">
@@ -1534,7 +1606,7 @@
     state.modalGalleryIdx = 0;
 
     modalBody.innerHTML = `
-      <div class="carousel-wrap hist-carousel-wrap">
+      <div class="carousel-wrap hist-carousel-wrap ${type === "figure" ? "is-figure" : ""}">
         <img id="histCarouselImg" src="${esc(imgs[0])}" alt="${esc(itemTitle)}" style="cursor:zoom-in;" data-hist-img="1" />
         ${
           imgs.length > 1
@@ -1543,7 +1615,7 @@
                <button type="button" class="hist-autoplay-btn" id="histAutoplayBtn">${t("⏸ Tự động", "⏸ Auto")}</button>`
             : ""
         }
-        <span class="badge branch-img-badge" style="top:auto; bottom:12px; left:12px;" id="histImgCounter">1 / ${imgs.length}</span>
+        ${imgs.length > 1 ? `<span class="badge branch-img-badge" style="top:auto; bottom:12px; left:12px;" id="histImgCounter">1 / ${imgs.length}</span>` : ""}
       </div>
       ${
         imgs.length > 1
