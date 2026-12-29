@@ -156,6 +156,12 @@
     // Modal carousel
     modalGallery: [],
     modalGalleryIdx: 0,
+
+    // Live Weather (Hoa Lu, Ninh Binh — Open-Meteo)
+    weather: null,
+    weatherLoading: false,
+    weatherError: false,
+    weatherUpdatedAt: null,
   };
 
   function isEn() {
@@ -192,11 +198,228 @@
     ROOM_B: ["Phòng B Class", "B Class"],
     ROOM_C1: ["Phòng C1 Panorama", "C1 Panorama"],
     ROOM_C: ["Phòng C Class", "C Class"],
-    CHIAN_2_NATURE: ["Chian 2 Hang Múa", "Mua Cave Cafe"],
+    CHIAN_2_NATURE: ["Chian Dorm&Cafe Hang Múa", "Chian Dorm&Cafe Hang Múa"],
   };
   function albumLabel(code) {
     const pair = ALBUM_LABELS[code] || [code, code];
     return isEn() ? pair[1] : pair[0];
+  }
+
+  // ---------- Live Weather (Hoa Lu, Ninh Binh via Open-Meteo) ----------
+  const WEATHER_API_URL =
+    "https://api.open-meteo.com/v1/forecast?latitude=20.2539&longitude=105.9750" +
+    "&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,is_day" +
+    "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max" +
+    "&timezone=Asia%2FHo_Chi_Minh&forecast_days=7";
+
+  const REFRESH_ICON_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>`;
+
+  function weatherCodeMeta(code, isDay = 1) {
+    const c = Number(code);
+    if (c === 0) return { ico: isDay ? "☀️" : "🌙", vi: isDay ? "Trời quang" : "Quang đãng", en: "Clear sky" };
+    if (c === 1) return { ico: isDay ? "🌤️" : "🌙", vi: "Ít mây", en: "Mainly clear" };
+    if (c === 2) return { ico: isDay ? "⛅" : "☁️", vi: "Có mây", en: "Partly cloudy" };
+    if (c === 3) return { ico: "☁️", vi: "Nhiều mây", en: "Overcast" };
+    if (c === 45 || c === 48) return { ico: "🌫️", vi: "Sương mù", en: "Foggy" };
+    if (c >= 51 && c <= 57) return { ico: "🌦️", vi: "Mưa phùn", en: "Drizzle" };
+    if (c === 61 || c === 80) return { ico: "🌦️", vi: "Mưa nhẹ", en: "Light rain" };
+    if (c === 63 || c === 81) return { ico: "🌧️", vi: "Mưa vừa", en: "Moderate rain" };
+    if (c === 65 || c === 66 || c === 67 || c === 82) return { ico: "⛈️", vi: "Mưa rào lớn", en: "Heavy rain" };
+    if (c >= 95) return { ico: "⛈️", vi: "Mưa dông", en: "Thunderstorm" };
+    return { ico: isDay ? "⛅" : "☁️", vi: "Có mây", en: "Cloudy" };
+  }
+
+  function formatWeatherDay(isoDate, idx) {
+    const parts = String(isoDate || "").split("-");
+    const ddmm = parts.length === 3 ? `${parts[2]}/${parts[1]}` : isoDate;
+    if (idx === 0) return { name: t("Hôm nay", "Today"), date: ddmm };
+    const dt = new Date(`${isoDate}T12:00:00+07:00`);
+    const dayIdx = dt.getDay();
+    const viDays = ["CN", "Th 2", "Th 3", "Th 4", "Th 5", "Th 6", "Th 7"];
+    const enDays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+    return { name: isEn() ? enDays[dayIdx] : viDays[dayIdx], date: ddmm };
+  }
+
+  function formatUpdatedClock(dateObj) {
+    if (!dateObj) return "";
+    const hh = String(dateObj.getHours()).padStart(2, "0");
+    const mm = String(dateObj.getMinutes()).padStart(2, "0");
+    return `${hh}:${mm}`;
+  }
+
+  function buildHeroWeatherPillInner() {
+    if (state.weather && state.weather.current) {
+      const cur = state.weather.current;
+      const meta = weatherCodeMeta(cur.weather_code, cur.is_day);
+      const temp = Math.round(cur.temperature_2m);
+      return `
+        <span class="hw-ico" aria-hidden="true">${meta.ico}</span>
+        <span class="hw-temp">${temp}°C</span>
+        <span class="hw-sep" aria-hidden="true"></span>
+        <span class="hw-desc">${esc(isEn() ? meta.en : meta.vi)}</span>
+      `;
+    }
+    if (state.weatherError) {
+      return `
+        <span class="hw-ico" aria-hidden="true">⛅</span>
+        <span class="hw-desc">${t("Thời tiết Ninh Bình", "Ninh Binh Weather")}</span>
+      `;
+    }
+    return `
+      <span class="hw-ico" aria-hidden="true">🌤️</span>
+      <span class="hw-desc">${t("Đang cập nhật...", "Updating...")}</span>
+    `;
+  }
+
+  function buildWeatherSectionInner() {
+    const spinning = state.weatherLoading ? "is-spinning" : "";
+    const updatedText = state.weatherUpdatedAt
+      ? `${t("Cập nhật", "Updated")} ${formatUpdatedClock(state.weatherUpdatedAt)}`
+      : state.weatherLoading
+        ? t("Đang đồng bộ...", "Syncing...")
+        : t("Tự động cập nhật", "Auto-updating");
+
+    let bodyHtml = "";
+    if (state.weather && state.weather.current && state.weather.daily) {
+      const cur = state.weather.current;
+      const daily = state.weather.daily;
+      const curMeta = weatherCodeMeta(cur.weather_code, cur.is_day);
+      const curTemp = Math.round(cur.temperature_2m);
+      const feelsLike = Math.round(cur.apparent_temperature);
+      const humidity = Math.round(cur.relative_humidity_2m);
+      const wind = Math.round(cur.wind_speed_10m);
+
+      const days = (daily.time || []).slice(0, 7).map((iso, i) => {
+        const dLabel = formatWeatherDay(iso, i);
+        const dMeta = weatherCodeMeta(daily.weather_code[i], 1);
+        const tMax = Math.round(daily.temperature_2m_max[i]);
+        const tMin = Math.round(daily.temperature_2m_min[i]);
+        const rain = Math.round(daily.precipitation_probability_max?.[i] ?? 0);
+        return `
+          <div class="weather-day-tile ${i === 0 ? "is-today" : ""}">
+            <div class="weather-day-name">${esc(dLabel.name)}</div>
+            <div class="weather-day-date">${esc(dLabel.date)}</div>
+            <div class="weather-day-ico" aria-hidden="true">${dMeta.ico}</div>
+            <div class="weather-day-desc">${esc(isEn() ? dMeta.en : dMeta.vi)}</div>
+            <div class="weather-day-rain">${rain > 0 ? `💧 ${rain}%` : ""}</div>
+            <div class="weather-day-temps">
+              <span class="weather-t-max">${tMax}°</span>
+              <span class="weather-t-min">${tMin}°</span>
+            </div>
+          </div>
+        `;
+      });
+
+      bodyHtml = `
+        <div class="weather-card-top">
+          <div class="weather-now-main">
+            <div class="weather-now-icon" aria-hidden="true">${curMeta.ico}</div>
+            <div>
+              <div class="weather-now-temp-row">
+                <span class="weather-now-temp">${curTemp}°C</span>
+                <span class="weather-now-cond">${esc(isEn() ? curMeta.en : curMeta.vi)}</span>
+              </div>
+              <div class="weather-now-metrics">
+                <span>🌡 ${t("Cảm giác", "Feels")} ${feelsLike}°C</span>
+                <span>💧 ${t("Độ ẩm", "Humidity")} ${humidity}%</span>
+                <span>💨 ${t("Gió", "Wind")} ${wind} km/h</span>
+              </div>
+            </div>
+          </div>
+          <div class="weather-card-controls">
+            <span class="weather-updated-label">${esc(updatedText)}</span>
+            <button type="button" class="weather-refresh-btn ${spinning}" id="weatherRefreshBtn" title="${t("Cập nhật thời tiết ngay", "Refresh weather now")}" aria-label="${t("Cập nhật thời tiết", "Refresh weather")}">
+              ${REFRESH_ICON_SVG}
+              <span>${t("Cập nhật", "Refresh")}</span>
+            </button>
+          </div>
+        </div>
+        <div class="weather-week-grid">${days.join("")}</div>
+      `;
+    } else if (state.weatherError) {
+      bodyHtml = `
+        <div class="weather-status-box">
+          <span>${t("Không thể tải dữ liệu thời tiết trực tiếp lúc này. Vui lòng kiểm tra kết nối mạng.", "Unable to fetch live weather right now. Please check your connection.")}</span>
+          <button type="button" class="weather-refresh-btn ${spinning}" id="weatherRefreshBtn">
+            ${REFRESH_ICON_SVG}
+            <span>${t("Thử lại", "Retry")}</span>
+          </button>
+        </div>
+      `;
+    } else {
+      bodyHtml = `
+        <div class="weather-status-box">
+          <span>${t("Đang tải dự báo thời tiết 7 ngày tại Hoa Lư, Ninh Bình...", "Loading live 7-day forecast for Hoa Lu, Ninh Binh...")}</span>
+          <button type="button" class="weather-refresh-btn is-spinning" id="weatherRefreshBtn" disabled>
+            ${REFRESH_ICON_SVG}
+            <span>${t("Đang tải", "Loading")}</span>
+          </button>
+        </div>
+      `;
+    }
+
+    return `
+      <div class="section-header">
+        <div>
+          <p class="eyebrow">${t("Thời tiết trực tiếp • Hoa Lư, Ninh Bình", "Live weather • Hoa Lu, Ninh Binh")}</p>
+          <h2 class="section-title">${t("Thời tiết Hoa Lư 7 ngày tới", "7-Day Weather in Hoa Lu")}</h2>
+        </div>
+      </div>
+      <div class="card weather-card">
+        ${bodyHtml}
+      </div>
+    `;
+  }
+
+  function updateWeatherUI() {
+    const pill = document.getElementById("heroWeatherPill");
+    if (pill) {
+      pill.innerHTML = buildHeroWeatherPillInner();
+    }
+    const sec = document.getElementById("weatherSection");
+    if (sec) {
+      sec.innerHTML = buildWeatherSectionInner();
+      const refreshBtn = sec.querySelector("#weatherRefreshBtn");
+      if (refreshBtn) {
+        refreshBtn.onclick = () => fetchNinhBinhWeather(true);
+      }
+    }
+  }
+
+  let weatherRefreshTimer = null;
+  async function fetchNinhBinhWeather(isManual = false) {
+    if (state.weatherLoading) return;
+    state.weatherLoading = true;
+    if (isManual) state.weatherError = false;
+    updateWeatherUI();
+
+    const startedAt = Date.now();
+    try {
+      const res = await fetch(`${WEATHER_API_URL}&_ts=${Date.now()}`, { cache: "no-store" });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const json = await res.json();
+      if (!json || !json.current || !json.daily) throw new Error("Invalid weather payload");
+      state.weather = json;
+      state.weatherError = false;
+      state.weatherUpdatedAt = new Date();
+    } catch {
+      if (!state.weather) state.weatherError = true;
+    } finally {
+      const elapsed = Date.now() - startedAt;
+      if (isManual && elapsed < 420) {
+        await new Promise((r) => setTimeout(r, 420 - elapsed));
+      }
+      state.weatherLoading = false;
+      updateWeatherUI();
+    }
+  }
+
+  function initWeatherAutoSync() {
+    fetchNinhBinhWeather(false);
+    if (weatherRefreshTimer) clearInterval(weatherRefreshTimer);
+    weatherRefreshTimer = setInterval(() => {
+      if (!document.hidden) fetchNinhBinhWeather(false);
+    }, 15 * 60 * 1000);
   }
 
   const SPOT_CAT_LABELS = {
@@ -412,7 +635,7 @@
       ? [
           ["🏊", "Garden Pool", "All-day outdoor pool & private mini pools"],
           ["📶", "High-Speed Wi-Fi", "Seamless coverage in every room & cafe"],
-          ["☕", "Chian 2 Cafe & Koi", "Riverside nature cafe, Koi pond & campfire"],
+          ["☕", "Chian Dorm&Cafe Hang Múa", "Riverside nature cafe, Koi pond & campfire"],
           ["🍽", "Local Dining", "Vietnamese dishes, snacks, cocktails & craft beer"],
           ["🛵", "Motorbikes & Tours", "Scooter rentals & Trang An / Mua Cave tickets"],
           ["🅿️", "Free Parking", "24/7 secure parking for bikes and cars"],
@@ -420,7 +643,7 @@
       : [
           ["🏊", "Hồ bơi sân vườn", "Hồ bơi lớn & bể bơi 4 mùa mini riêng"],
           ["📶", "Wi-Fi tốc độ cao", "Phủ sóng toàn khuôn viên phòng & cafe"],
-          ["☕", "Chian 2 Cafe & Koi", "Cafe ven sông, hồ cá Koi & đốt lửa trại"],
+          ["☕", "Chian Dorm&Cafe Hang Múa", "Cafe ven sông, hồ cá Koi & đốt lửa trại"],
           ["🍽", "Nhà hàng địa phương", "Món Việt, đồ ăn nhẹ, cocktail & bia tươi"],
           ["🛵", "Thuê xe & Tour", "Xe máy, xe đạp & vé Tràng An – Hang Múa"],
           ["🅿️", "Bãi đỗ xe miễn phí", "An ninh 24/7 cho cả xe máy và ô tô"],
@@ -434,8 +657,8 @@
       if (i < c1Prev.length) previewPhotos.push(c1Prev[i]);
       if (i < c2Prev.length) previewPhotos.push(c2Prev[i]);
     }
-    const heroPoster = (DATA.meta.heroPoster || DATA.meta.heroImage) + "?v=41";
-    const heroVideo = (DATA.meta.heroVideo || "assets/video/chian_hero_cover.mp4") + "?v=41";
+    const heroPoster = (DATA.meta.heroPoster || DATA.meta.heroImage) + "?v=42";
+    const heroVideo = (DATA.meta.heroVideo || "assets/video/chian_hero_cover.mp4") + "?v=42";
 
     el.innerHTML = `
       <div class="hero-wrap">
@@ -445,7 +668,12 @@
         <div class="hero-scrim"></div>
         <div class="hero-content">
           <div class="hero-top-row">
-            <span class="hero-pill">📍 ${t("Hoa Lư • Ninh Bình", "Hoa Lu • Ninh Binh")}</span>
+            <div class="hero-loc-stack">
+              <span class="hero-pill">📍 ${t("Hoa Lư • Ninh Bình", "Hoa Lu • Ninh Binh")}</span>
+              <button type="button" class="hero-weather-glass" id="heroWeatherPill" title="${t("Xem dự báo thời tiết 7 ngày tại Hoa Lư, Ninh Bình", "View 7-day forecast in Hoa Lu, Ninh Binh")}" aria-label="${t("Thời tiết hiện tại ở Ninh Bình", "Current weather in Ninh Binh")}">
+                ${buildHeroWeatherPillInner()}
+              </button>
+            </div>
             <span class="hero-pill">★ ${esc(DATA.meta.ratingScore)} &bull; ${DATA.meta.reviewCount} ${t("đánh giá", "reviews")}</span>
           </div>
           <div class="hero-logo-row">
@@ -473,8 +701,8 @@
             <div class="chip-row">
               ${[
                 ["ALL", t("Tất cả", "All")],
-                ["CHIAN_1", t("Chian 1 Hoa Lư", "Chian 1")],
-                ["CHIAN_HOTEL", t("Chian Hotel", "Chian Hotel")],
+                ["CHIAN_1", "Chian Homestay"],
+                ["CHIAN_HOTEL", "Chian Boutique Hotel&Cafe"],
               ]
                 .map(
                   ([k, lbl]) =>
@@ -501,6 +729,11 @@
           </div>
           <button class="btn btn-primary" id="finderSubmitBtn">${t("Xem phòng phù hợp", "Find rooms")}</button>
         </div>
+      </div>
+
+      <!-- Live 7-Day Weather Forecast (Hoa Lu, Ninh Binh) -->
+      <div class="section-block" id="weatherSection">
+        ${buildWeatherSectionInner()}
       </div>
 
       <!-- Branches -->
@@ -600,6 +833,18 @@
 
     initCoverVideo(el.querySelector("#heroCoverVideo"));
 
+    const heroWeatherPill = el.querySelector("#heroWeatherPill");
+    if (heroWeatherPill) {
+      heroWeatherPill.onclick = () => {
+        const ws = document.getElementById("weatherSection");
+        if (ws) ws.scrollIntoView({ behavior: "smooth", block: "start" });
+      };
+    }
+    const weatherRefreshBtn = el.querySelector("#weatherRefreshBtn");
+    if (weatherRefreshBtn) {
+      weatherRefreshBtn.onclick = () => fetchNinhBinhWeather(true);
+    }
+
     el.querySelector("#heroBookBtn").onclick = () => switchTab("booking");
     el.querySelector("#heroRoomsBtn").onclick = () => switchTab("rooms");
     el.querySelector("#homeGoContact").onclick = () => switchTab("contact");
@@ -675,7 +920,7 @@
         </div>
         <div class="room-body">
           <div style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.08em; color:var(--secondary);">
-            ${r.branchId === "CHIAN_2" ? "Chian 2 Hang Múa" : "Chian 1 Hoa Lư"} &bull; ${r.roomCount} ${t("căn", "units")}
+            ${r.branchId === "CHIAN_2" ? "Chian Dorm&Cafe Hang Múa" : "Chian Homestay"} &bull; ${r.roomCount} ${t("căn", "units")}
           </div>
           <h3 class="room-name">${esc(r.name)}</h3>
           <p class="branch-sub">${esc(r.subtitle)}</p>
@@ -750,8 +995,8 @@
         <div class="chip-row">
           ${[
             ["ALL", t("Tất cả cơ sở", "All branches")],
-            ["CHIAN_1", t("Chian 1 Hoa Lư", "Chian 1 Hoa Lu")],
-            ["CHIAN_HOTEL", t("Chian Hotel", "Chian Hotel")],
+            ["CHIAN_1", "Chian Homestay"],
+            ["CHIAN_HOTEL", "Chian Boutique Hotel&Cafe"],
             ["FAVORITES", `♥ ${t("Yêu thích", "Favorites")} (${state.favorites.size})`],
           ]
             .map(
@@ -794,7 +1039,7 @@
                       const r = roomObj(raw);
                       return `<tr>
                         <td><strong>${esc(r.name)}</strong></td>
-                        <td>${r.branchId === "CHIAN_2" ? "Chian 2" : "Chian 1"}</td>
+                        <td>${r.branchId === "CHIAN_2" ? "Chian Dorm&Cafe Hang Múa" : "Chian Homestay"}</td>
                         <td>${r.areaSqm} m²</td>
                         <td>${r.maxGuests}</td>
                         <td>${esc(r.bedSummary)}</td>
@@ -811,14 +1056,14 @@
       ${
         state.roomBranch === "CHIAN_HOTEL"
           ? `<div class="card" style="padding:28px; display:flex; gap:22px; align-items:center; flex-wrap:wrap; margin-bottom:16px;">
-              <img src="assets/img/chian_hotel_facade.jpg?v=41" alt="Chian Hotel • 75 Trịnh Tú" style="width:220px; max-width:100%; aspect-ratio:2/3; object-fit:cover; border-radius:var(--radius-md); box-shadow:var(--shadow-sm);" />
+              <img src="assets/img/chian_hotel_facade.jpg?v=42" alt="Chian Boutique Hotel&amp;Cafe" style="width:220px; max-width:100%; aspect-ratio:2/3; object-fit:cover; border-radius:var(--radius-md); box-shadow:var(--shadow-sm);" />
               <div style="flex:1; min-width:240px; display:flex; flex-direction:column; gap:10px;">
-                <span class="badge badge-coming-soon" style="align-self:flex-start;">${t("Khách sạn boutique • Sắp khai trương", "Boutique Hotel • Coming Soon")}</span>
-                <h3 style="margin:0; font-family:var(--font-display); font-size:24px;">${t("Chian Hotel • 75 Trịnh Tú", "Chian Hotel • 75 Trinh Tu")}</h3>
+                <span class="badge badge-coming-soon" style="align-self:flex-start;">${t("Khách sạn boutique • Sắp khai trương", "Boutique Hotel & Cafe • Coming Soon")}</span>
+                <h3 style="margin:0; font-family:var(--font-display); font-size:24px;">Chian Boutique Hotel&amp;Cafe</h3>
                 <p style="margin:0; color:var(--text-muted); font-size:14px;">
                   ${t(
-                    "75 Đường Trịnh Tú, Khu đô thị Xuân Thành, TP. Hoa Lư, Ninh Bình. Vui lòng mở mục Đặt Phòng để xem phòng trống và đặt trực tuyến.",
-                    "75 Trinh Tu St, Xuan Thanh Urban Area, Hoa Lu City, Ninh Binh. Open Booking to check live availability and reserve online."
+                    "75 Đường Trịnh Tú, Trung tâm Hoa Lư, Ninh Bình — cách Phố cổ Hoa Lư 950m. Vui lòng mở mục Đặt Phòng để xem phòng trống và đặt trực tuyến.",
+                    "75 Trinh Tu St, Central Hoa Lu, Ninh Binh — 950m from Hoa Lu Old Town. Open Booking to check live availability and reserve online."
                   )}
                 </p>
                 <div style="display:flex; gap:10px; flex-wrap:wrap;">
@@ -973,8 +1218,8 @@
       state.galAlbum === "ALL" ? branchUniqueAll : branchFiltered.filter((p) => p.album === state.galAlbum);
     const visible = finalPhotos.slice(0, state.galLimit);
 
-    const galVideo = (DATA.meta.galleryVideo || "assets/video/chian_gallery_cover.mp4") + "?v=41";
-    const galPoster = (DATA.meta.galleryPoster || "assets/img/chian_gallery_poster.jpg") + "?v=41";
+    const galVideo = (DATA.meta.galleryVideo || "assets/video/chian_gallery_cover.mp4") + "?v=42";
+    const galPoster = (DATA.meta.galleryPoster || "assets/img/chian_gallery_poster.jpg") + "?v=42";
 
     el.innerHTML = `
       <div class="gallery-cover">
@@ -995,13 +1240,13 @@
         <div class="gallery-toolbar-top">
           <div class="chip-row">
             ${[
-              ["CHIAN_1", `CHIAN 1 (${chian1Count})`],
-              ["CHIAN_2", `CHIAN 2 (${chian2Count})`],
-              ["CHIAN_HOTEL", hotelPhotos.length ? `CHIAN HOTEL (${hotelPhotos.length})` : t("CHIAN HOTEL (Sắp cập nhật)", "CHIAN HOTEL (Soon)")],
+              ["CHIAN_1", `Chian Homestay (${chian1Count})`],
+              ["CHIAN_HOTEL", hotelPhotos.length ? `Chian Boutique Hotel&Cafe (${hotelPhotos.length})` : t("Chian Boutique Hotel&Cafe (Sắp cập nhật)", "Chian Boutique Hotel&Cafe (Soon)")],
+              ["CHIAN_2", `Chian Dorm&Cafe Hang Múa (${chian2Count})`],
             ]
               .map(
                 ([k, lbl]) =>
-                  `<button class="chip ${state.galBranch === k ? "active" : ""}" data-gbranch="${k}">${lbl}</button>`
+                  `<button class="chip ${state.galBranch === k ? "active" : ""}" data-gbranch="${k}">${esc(lbl)}</button>`
               )
               .join("")}
           </div>
@@ -1040,16 +1285,16 @@
         isHotelTab && hotelPhotos.length === 0
           ? `<div class="card hotel-placeholder-card">
               <span class="badge badge-coming-soon">${t("Sắp đi vào hoạt động", "Opening soon")}</span>
-              <h2 class="section-title">Chian Hotel &bull; 75 Trịnh Tú</h2>
+              <h2 class="section-title">Chian Boutique Hotel&amp;Cafe</h2>
               <p style="max-width:560px; margin:0; color:var(--text-muted); font-size:14px;">
                 ${t(
-                  "Bộ sưu tập ảnh thực tế của Chian Hotel (75 Đường Trịnh Tú, KĐT Xuân Thành, TP. Hoa Lư, Ninh Bình) đang được hoàn thiện và sẽ sớm được cập nhật tại đây.",
-                  "Authentic photography for Chian Hotel (75 Trinh Tu St, Xuan Thanh Urban Area, Hoa Lu, Ninh Binh) is being prepared and will be published here soon."
+                  "Bộ sưu tập ảnh thực tế của Chian Boutique Hotel&Cafe (75 Đường Trịnh Tú, Trung tâm Hoa Lư — cách Phố cổ Hoa Lư 950m) đang được hoàn thiện và sẽ sớm được cập nhật tại đây.",
+                  "Authentic photography for Chian Boutique Hotel&Cafe (75 Trinh Tu St, Central Hoa Lu — 950m from Hoa Lu Old Town) is being prepared and will be published here soon."
                 )}
               </p>
               <div class="hotel-placeholder-preview">
-                <img src="assets/img/chian_hotel_facade.jpg?v=41" alt="Chian Boutique Hotel &amp; Coffee" />
-                <div class="hotel-placeholder-overlay">${t("Ảnh thực tế Chian Hotel đang cập nhật", "Chian Hotel Gallery Coming Soon")}</div>
+                <img src="assets/img/chian_hotel_facade.jpg?v=42" alt="Chian Boutique Hotel&amp;Cafe" />
+                <div class="hotel-placeholder-overlay">${t("Ảnh thực tế Chian Boutique Hotel&Cafe đang cập nhật", "Chian Boutique Hotel&Cafe Gallery Coming Soon")}</div>
               </div>
               <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-top:4px;">
                 <button class="btn btn-primary" id="hotelGalleryBookBtn">${t("Đặt phòng Chian Hotel", "Book Chian Hotel")}</button>
@@ -1786,9 +2031,9 @@
           const activeRaw = DATA.branches.find((x) => x.id === state.contactBranchTab) || DATA.branches[0];
           const b = branchObj(activeRaw);
           const tabMeta = (br) => {
-            if (br.id === "CHIAN_1") return [t("Chian Homestay", "Chian Homestay"), "45 Đinh Điền"];
-            if (br.id === "CHIAN_2") return [t("Chian Hang Múa", "Chian Mua Cave"), t("Cạnh Hang Múa", "Near Mua Cave")];
-            return ["Chian Hotel", "75 Trịnh Tú"];
+            if (br.id === "CHIAN_1") return ["Chian Homestay", t("45 Đinh Điền • 400m Phố cổ", "45 Dinh Dien • 400m Old Town")];
+            if (br.id === "CHIAN_HOTEL") return ["Chian Boutique Hotel&Cafe", t("75 Trịnh Tú • 950m Phố cổ", "75 Trinh Tu • 950m Old Town")];
+            return ["Chian Dorm&Cafe Hang Múa", t("Cạnh Hang Múa", "Near Mua Cave")];
           };
           return `
             <div class="contact-branches-wrap">
@@ -2716,6 +2961,94 @@
     requestAnimationFrame(frame);
   }
 
+  // ---------- Background Piano Music: Always With Me (Ghibli) ----------
+  function initBgmPlayer() {
+    const audio = document.getElementById("bgmAudio");
+    const btn = document.getElementById("bgmToggleBtn");
+    if (!audio || !btn) return;
+
+    audio.loop = true;
+    audio.volume = 0.36;
+
+    let userMuted = loadJson("chian_bgm_muted", false);
+    let unlockBound = false;
+
+    const syncBtn = () => {
+      const playing = !audio.paused && !audio.muted;
+      btn.classList.toggle("is-playing", playing);
+      btn.classList.toggle("is-muted", userMuted);
+      btn.setAttribute("aria-pressed", playing ? "true" : "false");
+      btn.title = playing
+        ? t("Đang phát piano: Always With Me (Nhấn để tắt)", "Playing piano: Always With Me (Tap to mute)")
+        : t("Nhạc nền piano: Always With Me (Nhấn để phát)", "Piano BGM: Always With Me (Tap to play)");
+    };
+
+    const removeUnlock = () => {
+      if (!unlockBound) return;
+      unlockBound = false;
+      document.removeEventListener("pointerdown", onFirstInteract, true);
+      document.removeEventListener("touchstart", onFirstInteract, true);
+      document.removeEventListener("keydown", onFirstInteract, true);
+    };
+
+    const tryStart = () => {
+      if (userMuted || document.hidden) {
+        syncBtn();
+        return;
+      }
+      audio.muted = false;
+      const p = audio.play();
+      if (p && typeof p.then === "function") {
+        p.then(() => {
+          removeUnlock();
+          syncBtn();
+        }).catch(() => {
+          syncBtn();
+          if (!unlockBound && !userMuted) {
+            unlockBound = true;
+            document.addEventListener("pointerdown", onFirstInteract, { capture: true, passive: true });
+            document.addEventListener("touchstart", onFirstInteract, { capture: true, passive: true });
+            document.addEventListener("keydown", onFirstInteract, { capture: true, passive: true });
+          }
+        });
+      }
+    };
+
+    function onFirstInteract(e) {
+      if (e && e.target && e.target.closest && e.target.closest("#bgmToggleBtn")) return;
+      removeUnlock();
+      if (!userMuted) tryStart();
+    }
+
+    btn.onclick = () => {
+      if (!audio.paused) {
+        userMuted = true;
+        saveJson("chian_bgm_muted", true);
+        removeUnlock();
+        audio.pause();
+        syncBtn();
+      } else {
+        userMuted = false;
+        saveJson("chian_bgm_muted", false);
+        tryStart();
+      }
+    };
+
+    audio.addEventListener("play", syncBtn);
+    audio.addEventListener("pause", syncBtn);
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        if (!audio.paused) audio.pause();
+      } else if (!userMuted) {
+        tryStart();
+      }
+    });
+
+    syncBtn();
+    if (!userMuted) tryStart();
+  }
+
   document.querySelectorAll("[data-tab]").forEach((btn) => {
     btn.onclick = () => switchTab(btn.getAttribute("data-tab"));
   });
@@ -2725,6 +3058,7 @@
     saveJson("chian_lang", state.lang);
     applyThemeAndLang();
     renderTab(state.activeTab);
+    updateWeatherUI();
   };
 
   document.getElementById("themeToggleBtn").onclick = () => {
@@ -2738,4 +3072,6 @@
   applyThemeAndLang();
   switchTab(validTabs.includes(initialHash) ? initialHash : "home", false);
   initAmbientCanvas();
+  initWeatherAutoSync();
+  initBgmPlayer();
 })();

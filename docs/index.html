@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Chian Homes</title>
-  <meta name="description" content="Chian Homes — Homestay, Cafe ven sông &amp; Chian Hotel tại Hoa Lư &amp; Hang Múa, Ninh Bình. Khám phá phòng nghỉ, ảnh HD thực tế, đặt phòng trực tuyến, Sử Việt Cố đô Hoa Lư và bản đồ du lịch Ninh Bình." />
+  <meta name="description" content="Chian Homes — Chian Homestay, Chian Boutique Hotel&amp;Cafe &amp; Chian Dorm&amp;Cafe Hang Múa tại Hoa Lư, Ninh Bình. Khám phá phòng nghỉ, thời tiết trực tuyến, ảnh HD thực tế, đặt phòng trực tuyến, Sử Việt Cố đô Hoa Lư và bản đồ du lịch Ninh Bình." />
   <meta property="og:title" content="Chian Homes" />
-  <meta property="og:description" content="Không gian nghỉ dưỡng tone nâu be, hồ bơi sân vườn, Cafe cá Koi sát Hang Múa &amp; Chian Hotel 75 Trịnh Tú." />
+  <meta property="og:description" content="Chian Homestay, Chian Boutique Hotel&amp;Cafe &amp; Chian Dorm&amp;Cafe Hang Múa — Không gian nghỉ dưỡng tone nâu be, hồ bơi sân vườn &amp; Cafe cá Koi tại Hoa Lư, Ninh Bình." />
   <meta property="og:image" content="assets/img/chian_hero_poster.jpg" />
   <link rel="icon" type="image/png" href="assets/img/chian_launcher_logo.png" />
 
@@ -15,7 +15,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
 
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-  <link rel="stylesheet" href="styles.css?v=41" />
+  <link rel="stylesheet" href="styles.css?v=42" />
 </head>
 <body>
   <canvas id="ambientCanvas" aria-hidden="true"></canvas>
@@ -52,6 +52,10 @@
           </svg>
           <span data-i18n="headerGetApp">Tải app</span>
         </a>
+        <button class="icon-pill-btn bgm-btn" id="bgmToggleBtn" title="Nhạc nền piano: Always With Me" aria-label="Bật hoặc tắt nhạc nền piano" aria-pressed="false">
+          <span class="bgm-icon" aria-hidden="true">♪</span>
+          <span class="bgm-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+        </button>
         <button class="icon-pill-btn" id="langToggleBtn" title="Switch language">EN</button>
         <button class="icon-pill-btn" id="themeToggleBtn" title="Toggle theme" aria-label="Đổi giao diện sáng tối">🌙</button>
       </div>
@@ -82,7 +86,7 @@
     <div class="footer-inner">
       <div>
         <strong style="color: var(--primary); font-family: var(--font-display); font-size: 16px;">Chian Homes Ninh Bình</strong>
-        <div>45 Đinh Điền &bull; Hang Múa &bull; 75 Trịnh Tú</div>
+        <div>45 Đinh Điền &bull; 75 Trịnh Tú &bull; Hang Múa</div>
       </div>
       <div style="display:flex; gap:14px; flex-wrap:wrap; align-items:center;">
         <a href="tel:+84973030110">Hotline: <strong>0973 030 110</strong></a>
@@ -146,8 +150,10 @@
     <button class="carousel-nav next" id="lightboxNext" aria-label="Ảnh tiếp">&#10095;</button>
   </div>
 
+  <audio id="bgmAudio" src="assets/audio/always_with_me_piano.mp3?v=42" loop preload="auto"></audio>
+
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-  <script src="data.js?v=41"></script>
-  <script src="app.js?v=41"></script>
+  <script src="data.js?v=42"></script>
+  <script src="app.js?v=42"></script>
 </body>
 </html>

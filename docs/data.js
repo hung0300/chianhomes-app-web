@@ -16,7 +16,8 @@ window.CHIAN_DATA = {
     "heroVideo": "assets/video/chian_hero_cover.mp4",
     "heroPoster": "assets/img/chian_hero_poster.jpg",
     "galleryVideo": "assets/video/chian_gallery_cover.mp4",
-    "galleryPoster": "assets/img/chian_gallery_poster.jpg"
+    "galleryPoster": "assets/img/chian_gallery_poster.jpg",
+    "bgmAudio": "assets/audio/always_with_me_piano.mp3"
   },
   "maps": {
     "hoalu": {
@@ -44,44 +45,45 @@ window.CHIAN_DATA = {
         "lat": 20.2676423,
         "lng": 105.9651208,
         "isComingSoon": false,
-        "subVi": "45 Đinh Điền, Hoa Lư",
-        "subEn": "45 Dinh Dien, Hoa Lu",
+        "subVi": "45 Đinh Điền • Cách Phố cổ Hoa Lư 400m",
+        "subEn": "45 Dinh Dien • 400m to Hoa Lu Old Town",
         "mapsUrl": "https://maps.app.goo.gl/Xk4FNDvAutukYEtP9"
       },
       {
+        "id": "CHIAN_HOTEL",
+        "code": "Chian Boutique Hotel&Cafe",
+        "shortVi": "Chian Boutique Hotel&Cafe",
+        "shortEn": "Chian Boutique Hotel&Cafe",
+        "lat": 20.2746041,
+        "lng": 105.9689052,
+        "isComingSoon": true,
+        "subVi": "75 Trịnh Tú • Cách Phố cổ Hoa Lư 950m",
+        "subEn": "75 Trinh Tu • 950m to Hoa Lu Old Town",
+        "mapsUrl": "https://maps.app.goo.gl/zynbY59mpFyYX5Pt5"
+      },
+      {
         "id": "CHIAN_2",
-        "code": "Chian Hang Múa",
-        "shortVi": "Chian Hang Múa",
-        "shortEn": "Chian Mua Cave",
+        "code": "Chian Dorm&Cafe Hang Múa",
+        "shortVi": "Chian Dorm&Cafe Hang Múa",
+        "shortEn": "Chian Dorm&Cafe Hang Múa",
         "lat": 20.2319186,
         "lng": 105.9434435,
         "isComingSoon": false,
         "subVi": "Cạnh Hang Múa, Hoa Lư",
         "subEn": "Near Mua Cave, Hoa Lu",
         "mapsUrl": "https://maps.app.goo.gl/3akGiNgqNs9kPkUM8"
-      },
-      {
-        "id": "CHIAN_HOTEL",
-        "code": "Chian Hotel",
-        "shortVi": "Chian Hotel",
-        "shortEn": "Chian Hotel",
-        "lat": 20.2746041,
-        "lng": 105.9689052,
-        "isComingSoon": true,
-        "subVi": "75 Trịnh Tú, Hoa Lư",
-        "subEn": "75 Trinh Tu, Hoa Lu",
-        "mapsUrl": "https://maps.app.goo.gl/zynbY59mpFyYX5Pt5"
       }
     ]
   },
   "branches": [
     {
       "id": "CHIAN_1",
-      "name": "Chian 1 • Homestay Hoa Lư",
-      "subtitle": "Hồ bơi sân vườn & Phố cổ Hoa Lư",
+      "name": "Chian Homestay",
+      "subtitle": "Hồ bơi sân vườn • Cách Phố cổ Hoa Lư 400m",
       "address": "45 Đường Đinh Điền, Phường Tân Thành, TP. Hoa Lư, Ninh Bình",
       "geoUri": "https://maps.app.goo.gl/Xk4FNDvAutukYEtP9",
       "highlights": [
+        "Vị trí trung tâm Hoa Lư, cách Phố cổ Hoa Lư 400m",
         "Bể bơi 4 mùa mini riêng tại hạng A & Family",
         "Kiến trúc mái ngói đỏ & tường gạch hoa gió",
         "10 phòng nghỉ: A, B, C, C1 & Family",
@@ -89,16 +91,17 @@ window.CHIAN_DATA = {
       ],
       "checkInTime": "14:00",
       "checkOutTime": "12:00",
-      "distanceNote": "Trung tâm Hoa Lư • 45 Đinh Điền",
+      "distanceNote": "Cách Phố cổ Hoa Lư 400m • 45 Đinh Điền",
       "image": "assets/img/real_chian1_day.jpg",
       "lat": 20.2676423,
       "lng": 105.9651208,
       "en": {
-        "name": "Chian 1 • Hoa Lu Homestay",
-        "subtitle": "Garden pool & Hoa Lu Old Town",
+        "name": "Chian Homestay",
+        "subtitle": "Garden pool • 400m from Hoa Lu Old Town",
         "address": "45 Dinh Dien St, Tan Thanh Ward, Hoa Lu City, Ninh Binh",
-        "distanceNote": "Hoa Lu Center • 45 Dinh Dien",
+        "distanceNote": "400m to Hoa Lu Old Town • 45 Dinh Dien",
         "highlights": [
+          "Central Hoa Lu, only 400m from Hoa Lu Old Town",
           "Private 4-season mini pools in A Class & Family",
           "Terracotta roofs & white breeze-block walkways",
           "10 boutique rooms: A, B, C, C1 & Family",
@@ -108,8 +111,41 @@ window.CHIAN_DATA = {
       "mapsUrl": "https://maps.app.goo.gl/Xk4FNDvAutukYEtP9"
     },
     {
+      "id": "CHIAN_HOTEL",
+      "name": "Chian Boutique Hotel&Cafe",
+      "subtitle": "Trung tâm Hoa Lư, cách Phố cổ Hoa Lư 950m",
+      "address": "75 Đường Trịnh Tú, Trung tâm Hoa Lư, Ninh Bình",
+      "geoUri": "https://maps.app.goo.gl/zynbY59mpFyYX5Pt5",
+      "highlights": [
+        "Trung tâm Hoa Lư, cách Phố cổ Hoa Lư 950m",
+        "Sắp đi vào hoạt động tại 75 Trịnh Tú",
+        "Thuận tiện di chuyển Tràng An, Phố cổ Hoa Lư",
+        "Phong cách lưu trú & Cafe hiện đại, ấm cúng chuẩn Chian"
+      ],
+      "checkInTime": "14:00",
+      "checkOutTime": "12:00",
+      "distanceNote": "Trung tâm Hoa Lư • Cách Phố cổ Hoa Lư 950m",
+      "isComingSoon": true,
+      "image": "assets/img/chian_hotel_facade.jpg?v=42",
+      "lat": 20.2746041,
+      "lng": 105.9689052,
+      "en": {
+        "name": "Chian Boutique Hotel&Cafe",
+        "subtitle": "Central Hoa Lu, 950m from Hoa Lu Old Town",
+        "address": "75 Trinh Tu St, Central Hoa Lu, Ninh Binh",
+        "distanceNote": "Central Hoa Lu • 950m to Hoa Lu Old Town",
+        "highlights": [
+          "Central Hoa Lu, 950m from Hoa Lu Old Town",
+          "Opening soon at 75 Trinh Tu Street",
+          "Easy access to Trang An & Hoa Lu Old Town",
+          "Warm modern boutique hotel & cafe by Chian Homes"
+        ]
+      },
+      "mapsUrl": "https://maps.app.goo.gl/zynbY59mpFyYX5Pt5"
+    },
+    {
       "id": "CHIAN_2",
-      "name": "Chian 2 • Mua Cave & Dorm",
+      "name": "Chian Dorm&Cafe Hang Múa",
       "subtitle": "Cafe, Bể cá Koi, Bãi cát trắng & Dorm 8 cabin",
       "address": "Khu du lịch Hang Múa, Thôn Khê Hạ, TP. Hoa Lư, Ninh Bình",
       "geoUri": "https://maps.app.goo.gl/3akGiNgqNs9kPkUM8",
@@ -126,7 +162,7 @@ window.CHIAN_DATA = {
       "lat": 20.2319186,
       "lng": 105.9434435,
       "en": {
-        "name": "Chian 2 • Mua Cave & Dorm",
+        "name": "Chian Dorm&Cafe Hang Múa",
         "subtitle": "Cafe, Koi pond, white sand yard & 8-cabin dorm",
         "address": "Mua Cave Area, Khe Ha Village, Hoa Lu City, Ninh Binh",
         "distanceNote": "100m to Mua Cave • Sao Khe River",
@@ -138,39 +174,6 @@ window.CHIAN_DATA = {
         ]
       },
       "mapsUrl": "https://maps.app.goo.gl/3akGiNgqNs9kPkUM8"
-    },
-    {
-      "id": "CHIAN_HOTEL",
-      "name": "Chian Hotel • 75 Trịnh Tú",
-      "subtitle": "Khách sạn boutique sắp đi vào hoạt động",
-      "address": "75 Đường Trịnh Tú, Khu đô thị Xuân Thành, TP. Hoa Lư, Ninh Bình",
-      "geoUri": "https://maps.app.goo.gl/zynbY59mpFyYX5Pt5",
-      "highlights": [
-        "Sắp đi vào hoạt động tại 75 Trịnh Tú",
-        "Vị trí trung tâm KĐT Xuân Thành, Hoa Lư",
-        "Thuận tiện di chuyển Tràng An, Phố cổ Hoa Lư",
-        "Phong cách lưu trú hiện đại, ấm cúng chuẩn Chian"
-      ],
-      "checkInTime": "14:00",
-      "checkOutTime": "12:00",
-      "distanceNote": "Sắp khai trương • 75 Trịnh Tú",
-      "isComingSoon": true,
-      "image": "assets/img/chian_hotel_facade.jpg?v=41",
-      "lat": 20.2746041,
-      "lng": 105.9689052,
-      "en": {
-        "name": "Chian Hotel • 75 Trinh Tu",
-        "subtitle": "Boutique hotel opening soon",
-        "address": "75 Trinh Tu St, Xuan Thanh Urban Area, Hoa Lu City, Ninh Binh",
-        "distanceNote": "Coming soon • 75 Trinh Tu",
-        "highlights": [
-          "Opening soon at 75 Trinh Tu Street",
-          "Central Xuan Thanh Urban Area, Hoa Lu",
-          "Easy access to Trang An & Hoa Lu Old Town",
-          "Warm modern boutique comfort by Chian Homes"
-        ]
-      },
-      "mapsUrl": "https://maps.app.goo.gl/zynbY59mpFyYX5Pt5"
     }
   ],
   "rooms": [
@@ -377,7 +380,7 @@ window.CHIAN_DATA = {
       "roomCount": 2,
       "hasBathtub": false,
       "hasBalcony": true,
-      "description": "Hạng phòng tiết kiệm được yêu thích (2 căn) tại Chian 1 với đầy đủ tiện nghi chuẩn boutique, vườn cây riêng tư có bàn ghế cafe ngay trước cửa phòng.",
+      "description": "Hạng phòng tiết kiệm được yêu thích (2 căn) tại Chian Homestay với đầy đủ tiện nghi chuẩn boutique, vườn cây riêng tư có bàn ghế cafe ngay trước cửa phòng.",
       "amenities": [
         "Vườn cây riêng tư có bàn ghế cafe",
         "WC, bồn rửa mặt & nhà tắm tách biệt",
@@ -399,7 +402,7 @@ window.CHIAN_DATA = {
         "bedSummary": "1 King Bed (1.8 × 2m)",
         "viewType": "Garden view",
         "badge": "Best Value",
-        "description": "Our value-favorite boutique room (2 rooms) at Chian 1 featuring natural wood finishes, separated WC/shower/vanity, and a private garden patio with cafe seating.",
+        "description": "Our value-favorite boutique room (2 rooms) at Chian Homestay featuring natural wood finishes, separated WC/shower/vanity, and a private garden patio with cafe seating.",
         "amenities": [
           "Private garden patio with cafe seating",
           "Separated wash basin, WC & shower",
@@ -413,7 +416,7 @@ window.CHIAN_DATA = {
     {
       "id": "chian2_dorm",
       "branchId": "CHIAN_2",
-      "name": "Cabin Dorm Chian 2",
+      "name": "Cabin Dorm Chian Hang Múa",
       "subtitle": "8 cabin ngủ vách ngăn riêng tư sát sông Sào Khê",
       "areaSqm": 20,
       "maxGuests": 1,
@@ -440,7 +443,7 @@ window.CHIAN_DATA = {
       "badge": "Cách Hang Múa 100m",
       "image": "assets/img/real_chian2_aerial.jpg",
       "en": {
-        "name": "Chian 2 Dorm Cabin",
+        "name": "Chian Dorm&Cafe Hang Múa Cabin",
         "subtitle": "8 private-partition dorm cabins beside Sao Khe River",
         "bedSummary": "1 Private Partition Cabin",
         "viewType": "Koi pond & river",
@@ -1778,8 +1781,8 @@ window.CHIAN_DATA = {
     },
     {
       "id": "gal_chian2_00",
-      "title": "Chian 2 Hang Múa #01",
-      "category": "Chian 2 Hang Múa",
+      "title": "Chian Dorm&Cafe Hang Múa #01",
+      "category": "Chian Dorm&Cafe Hang Múa",
       "branchId": "CHIAN_2",
       "album": "CHIAN_2_NATURE",
       "aspectRatio": 1.778,
@@ -1787,8 +1790,8 @@ window.CHIAN_DATA = {
     },
     {
       "id": "gal_chian2_02",
-      "title": "Chian 2 Hang Múa #03",
-      "category": "Chian 2 Hang Múa",
+      "title": "Chian Dorm&Cafe Hang Múa #03",
+      "category": "Chian Dorm&Cafe Hang Múa",
       "branchId": "CHIAN_2",
       "album": "CHIAN_2_NATURE",
       "aspectRatio": 1.778,
@@ -1796,8 +1799,8 @@ window.CHIAN_DATA = {
     },
     {
       "id": "gal_chian2_03",
-      "title": "Chian 2 Hang Múa #04",
-      "category": "Chian 2 Hang Múa",
+      "title": "Chian Dorm&Cafe Hang Múa #04",
+      "category": "Chian Dorm&Cafe Hang Múa",
       "branchId": "CHIAN_2",
       "album": "CHIAN_2_NATURE",
       "aspectRatio": 1.778,
@@ -1805,8 +1808,8 @@ window.CHIAN_DATA = {
     },
     {
       "id": "gal_chian2_04",
-      "title": "Chian 2 Hang Múa #05",
-      "category": "Chian 2 Hang Múa",
+      "title": "Chian Dorm&Cafe Hang Múa #05",
+      "category": "Chian Dorm&Cafe Hang Múa",
       "branchId": "CHIAN_2",
       "album": "CHIAN_2_NATURE",
       "aspectRatio": 1.778,
@@ -1814,8 +1817,8 @@ window.CHIAN_DATA = {
     },
     {
       "id": "gal_chian2_05",
-      "title": "Chian 2 Hang Múa #06",
-      "category": "Chian 2 Hang Múa",
+      "title": "Chian Dorm&Cafe Hang Múa #06",
+      "category": "Chian Dorm&Cafe Hang Múa",
       "branchId": "CHIAN_2",
       "album": "CHIAN_2_NATURE",
       "aspectRatio": 1.778,
@@ -1823,8 +1826,8 @@ window.CHIAN_DATA = {
     },
     {
       "id": "gal_chian2_06",
-      "title": "Chian 2 Hang Múa #07",
-      "category": "Chian 2 Hang Múa",
+      "title": "Chian Dorm&Cafe Hang Múa #07",
+      "category": "Chian Dorm&Cafe Hang Múa",
       "branchId": "CHIAN_2",
       "album": "CHIAN_2_NATURE",
       "aspectRatio": 1.778,
@@ -1832,8 +1835,8 @@ window.CHIAN_DATA = {
     },
     {
       "id": "gal_chian2_07",
-      "title": "Chian 2 Hang Múa #08",
-      "category": "Chian 2 Hang Múa",
+      "title": "Chian Dorm&Cafe Hang Múa #08",
+      "category": "Chian Dorm&Cafe Hang Múa",
       "branchId": "CHIAN_2",
       "album": "CHIAN_2_NATURE",
       "aspectRatio": 1.778,
@@ -1841,8 +1844,8 @@ window.CHIAN_DATA = {
     },
     {
       "id": "gal_chian2_08",
-      "title": "Chian 2 Hang Múa #09",
-      "category": "Chian 2 Hang Múa",
+      "title": "Chian Dorm&Cafe Hang Múa #09",
+      "category": "Chian Dorm&Cafe Hang Múa",
       "branchId": "CHIAN_2",
       "album": "CHIAN_2_NATURE",
       "aspectRatio": 1.778,
@@ -1850,8 +1853,8 @@ window.CHIAN_DATA = {
     },
     {
       "id": "gal_chian2_09",
-      "title": "Chian 2 Hang Múa #10",
-      "category": "Chian 2 Hang Múa",
+      "title": "Chian Dorm&Cafe Hang Múa #10",
+      "category": "Chian Dorm&Cafe Hang Múa",
       "branchId": "CHIAN_2",
       "album": "CHIAN_2_NATURE",
       "aspectRatio": 1.778,
@@ -1859,8 +1862,8 @@ window.CHIAN_DATA = {
     },
     {
       "id": "gal_chian2_10",
-      "title": "Chian 2 Hang Múa #11",
-      "category": "Chian 2 Hang Múa",
+      "title": "Chian Dorm&Cafe Hang Múa #11",
+      "category": "Chian Dorm&Cafe Hang Múa",
       "branchId": "CHIAN_2",
       "album": "CHIAN_2_NATURE",
       "aspectRatio": 1.778,
@@ -1868,8 +1871,8 @@ window.CHIAN_DATA = {
     },
     {
       "id": "gal_chian2_11",
-      "title": "Chian 2 Hang Múa #12",
-      "category": "Chian 2 Hang Múa",
+      "title": "Chian Dorm&Cafe Hang Múa #12",
+      "category": "Chian Dorm&Cafe Hang Múa",
       "branchId": "CHIAN_2",
       "album": "CHIAN_2_NATURE",
       "aspectRatio": 0.68,
@@ -1877,8 +1880,8 @@ window.CHIAN_DATA = {
     },
     {
       "id": "gal_chian2_12",
-      "title": "Chian 2 Hang Múa #13",
-      "category": "Chian 2 Hang Múa",
+      "title": "Chian Dorm&Cafe Hang Múa #13",
+      "category": "Chian Dorm&Cafe Hang Múa",
       "branchId": "CHIAN_2",
       "album": "CHIAN_2_NATURE",
       "aspectRatio": 1.778,
@@ -1886,8 +1889,8 @@ window.CHIAN_DATA = {
     },
     {
       "id": "gal_chian2_13",
-      "title": "Chian 2 Hang Múa #14",
-      "category": "Chian 2 Hang Múa",
+      "title": "Chian Dorm&Cafe Hang Múa #14",
+      "category": "Chian Dorm&Cafe Hang Múa",
       "branchId": "CHIAN_2",
       "album": "CHIAN_2_NATURE",
       "aspectRatio": 0.68,
@@ -1895,8 +1898,8 @@ window.CHIAN_DATA = {
     },
     {
       "id": "gal_chian2_14",
-      "title": "Chian 2 Hang Múa #15",
-      "category": "Chian 2 Hang Múa",
+      "title": "Chian Dorm&Cafe Hang Múa #15",
+      "category": "Chian Dorm&Cafe Hang Múa",
       "branchId": "CHIAN_2",
       "album": "CHIAN_2_NATURE",
       "aspectRatio": 0.68,
@@ -1904,8 +1907,8 @@ window.CHIAN_DATA = {
     },
     {
       "id": "gal_chian2_15",
-      "title": "Chian 2 Hang Múa #16",
-      "category": "Chian 2 Hang Múa",
+      "title": "Chian Dorm&Cafe Hang Múa #16",
+      "category": "Chian Dorm&Cafe Hang Múa",
       "branchId": "CHIAN_2",
       "album": "CHIAN_2_NATURE",
       "aspectRatio": 1.5,
@@ -1913,8 +1916,8 @@ window.CHIAN_DATA = {
     },
     {
       "id": "gal_chian2_16",
-      "title": "Chian 2 Hang Múa #17",
-      "category": "Chian 2 Hang Múa",
+      "title": "Chian Dorm&Cafe Hang Múa #17",
+      "category": "Chian Dorm&Cafe Hang Múa",
       "branchId": "CHIAN_2",
       "album": "CHIAN_2_NATURE",
       "aspectRatio": 0.68,
@@ -1922,8 +1925,8 @@ window.CHIAN_DATA = {
     },
     {
       "id": "gal_chian2_17",
-      "title": "Chian 2 Hang Múa #18",
-      "category": "Chian 2 Hang Múa",
+      "title": "Chian Dorm&Cafe Hang Múa #18",
+      "category": "Chian Dorm&Cafe Hang Múa",
       "branchId": "CHIAN_2",
       "album": "CHIAN_2_NATURE",
       "aspectRatio": 1.5,
@@ -1931,8 +1934,8 @@ window.CHIAN_DATA = {
     },
     {
       "id": "gal_chian2_18",
-      "title": "Chian 2 Hang Múa #19",
-      "category": "Chian 2 Hang Múa",
+      "title": "Chian Dorm&Cafe Hang Múa #19",
+      "category": "Chian Dorm&Cafe Hang Múa",
       "branchId": "CHIAN_2",
       "album": "CHIAN_2_NATURE",
       "aspectRatio": 0.68,
@@ -1940,8 +1943,8 @@ window.CHIAN_DATA = {
     },
     {
       "id": "gal_chian2_19",
-      "title": "Chian 2 Hang Múa #20",
-      "category": "Chian 2 Hang Múa",
+      "title": "Chian Dorm&Cafe Hang Múa #20",
+      "category": "Chian Dorm&Cafe Hang Múa",
       "branchId": "CHIAN_2",
       "album": "CHIAN_2_NATURE",
       "aspectRatio": 0.68,
@@ -1949,8 +1952,8 @@ window.CHIAN_DATA = {
     },
     {
       "id": "gal_chian2_20",
-      "title": "Chian 2 Hang Múa #21",
-      "category": "Chian 2 Hang Múa",
+      "title": "Chian Dorm&Cafe Hang Múa #21",
+      "category": "Chian Dorm&Cafe Hang Múa",
       "branchId": "CHIAN_2",
       "album": "CHIAN_2_NATURE",
       "aspectRatio": 0.68,
@@ -1958,8 +1961,8 @@ window.CHIAN_DATA = {
     },
     {
       "id": "gal_chian2_21",
-      "title": "Chian 2 Hang Múa #22",
-      "category": "Chian 2 Hang Múa",
+      "title": "Chian Dorm&Cafe Hang Múa #22",
+      "category": "Chian Dorm&Cafe Hang Múa",
       "branchId": "CHIAN_2",
       "album": "CHIAN_2_NATURE",
       "aspectRatio": 1.5,
@@ -1967,8 +1970,8 @@ window.CHIAN_DATA = {
     },
     {
       "id": "gal_chian2_22",
-      "title": "Chian 2 Hang Múa #23",
-      "category": "Chian 2 Hang Múa",
+      "title": "Chian Dorm&Cafe Hang Múa #23",
+      "category": "Chian Dorm&Cafe Hang Múa",
       "branchId": "CHIAN_2",
       "album": "CHIAN_2_NATURE",
       "aspectRatio": 0.68,
@@ -1976,8 +1979,8 @@ window.CHIAN_DATA = {
     },
     {
       "id": "gal_chian2_23",
-      "title": "Chian 2 Hang Múa #24",
-      "category": "Chian 2 Hang Múa",
+      "title": "Chian Dorm&Cafe Hang Múa #24",
+      "category": "Chian Dorm&Cafe Hang Múa",
       "branchId": "CHIAN_2",
       "album": "CHIAN_2_NATURE",
       "aspectRatio": 0.68,
@@ -1985,8 +1988,8 @@ window.CHIAN_DATA = {
     },
     {
       "id": "gal_chian2_24",
-      "title": "Chian 2 Hang Múa #25",
-      "category": "Chian 2 Hang Múa",
+      "title": "Chian Dorm&Cafe Hang Múa #25",
+      "category": "Chian Dorm&Cafe Hang Múa",
       "branchId": "CHIAN_2",
       "album": "CHIAN_2_NATURE",
       "aspectRatio": 1.5,
@@ -1994,8 +1997,8 @@ window.CHIAN_DATA = {
     },
     {
       "id": "gal_chian2_25",
-      "title": "Chian 2 Hang Múa #26",
-      "category": "Chian 2 Hang Múa",
+      "title": "Chian Dorm&Cafe Hang Múa #26",
+      "category": "Chian Dorm&Cafe Hang Múa",
       "branchId": "CHIAN_2",
       "album": "CHIAN_2_NATURE",
       "aspectRatio": 0.68,
@@ -2003,8 +2006,8 @@ window.CHIAN_DATA = {
     },
     {
       "id": "gal_chian2_26",
-      "title": "Chian 2 Hang Múa #27",
-      "category": "Chian 2 Hang Múa",
+      "title": "Chian Dorm&Cafe Hang Múa #27",
+      "category": "Chian Dorm&Cafe Hang Múa",
       "branchId": "CHIAN_2",
       "album": "CHIAN_2_NATURE",
       "aspectRatio": 0.68,
@@ -2012,8 +2015,8 @@ window.CHIAN_DATA = {
     },
     {
       "id": "gal_chian2_27",
-      "title": "Chian 2 Hang Múa #28",
-      "category": "Chian 2 Hang Múa",
+      "title": "Chian Dorm&Cafe Hang Múa #28",
+      "category": "Chian Dorm&Cafe Hang Múa",
       "branchId": "CHIAN_2",
       "album": "CHIAN_2_NATURE",
       "aspectRatio": 1.5,
@@ -2021,8 +2024,8 @@ window.CHIAN_DATA = {
     },
     {
       "id": "gal_chian2_28",
-      "title": "Chian 2 Hang Múa #29",
-      "category": "Chian 2 Hang Múa",
+      "title": "Chian Dorm&Cafe Hang Múa #29",
+      "category": "Chian Dorm&Cafe Hang Múa",
       "branchId": "CHIAN_2",
       "album": "CHIAN_2_NATURE",
       "aspectRatio": 0.68,
@@ -2030,8 +2033,8 @@ window.CHIAN_DATA = {
     },
     {
       "id": "gal_chian2_29",
-      "title": "Chian 2 Hang Múa #30",
-      "category": "Chian 2 Hang Múa",
+      "title": "Chian Dorm&Cafe Hang Múa #30",
+      "category": "Chian Dorm&Cafe Hang Múa",
       "branchId": "CHIAN_2",
       "album": "CHIAN_2_NATURE",
       "aspectRatio": 0.68,
@@ -2039,8 +2042,8 @@ window.CHIAN_DATA = {
     },
     {
       "id": "gal_chian2_30",
-      "title": "Chian 2 Hang Múa #31",
-      "category": "Chian 2 Hang Múa",
+      "title": "Chian Dorm&Cafe Hang Múa #31",
+      "category": "Chian Dorm&Cafe Hang Múa",
       "branchId": "CHIAN_2",
       "album": "CHIAN_2_NATURE",
       "aspectRatio": 0.68,
@@ -2048,8 +2051,8 @@ window.CHIAN_DATA = {
     },
     {
       "id": "gal_chian2_31",
-      "title": "Chian 2 Hang Múa #32",
-      "category": "Chian 2 Hang Múa",
+      "title": "Chian Dorm&Cafe Hang Múa #32",
+      "category": "Chian Dorm&Cafe Hang Múa",
       "branchId": "CHIAN_2",
       "album": "CHIAN_2_NATURE",
       "aspectRatio": 0.68,
@@ -2057,8 +2060,8 @@ window.CHIAN_DATA = {
     },
     {
       "id": "gal_chian2_32",
-      "title": "Chian 2 Hang Múa #33",
-      "category": "Chian 2 Hang Múa",
+      "title": "Chian Dorm&Cafe Hang Múa #33",
+      "category": "Chian Dorm&Cafe Hang Múa",
       "branchId": "CHIAN_2",
       "album": "CHIAN_2_NATURE",
       "aspectRatio": 0.68,
@@ -2066,8 +2069,8 @@ window.CHIAN_DATA = {
     },
     {
       "id": "gal_chian2_33",
-      "title": "Chian 2 Hang Múa #34",
-      "category": "Chian 2 Hang Múa",
+      "title": "Chian Dorm&Cafe Hang Múa #34",
+      "category": "Chian Dorm&Cafe Hang Múa",
       "branchId": "CHIAN_2",
       "album": "CHIAN_2_NATURE",
       "aspectRatio": 0.68,
@@ -2075,8 +2078,8 @@ window.CHIAN_DATA = {
     },
     {
       "id": "gal_chian2_34",
-      "title": "Chian 2 Hang Múa #35",
-      "category": "Chian 2 Hang Múa",
+      "title": "Chian Dorm&Cafe Hang Múa #35",
+      "category": "Chian Dorm&Cafe Hang Múa",
       "branchId": "CHIAN_2",
       "album": "CHIAN_2_NATURE",
       "aspectRatio": 0.68,
@@ -2084,8 +2087,8 @@ window.CHIAN_DATA = {
     },
     {
       "id": "gal_chian2_35",
-      "title": "Chian 2 Hang Múa #36",
-      "category": "Chian 2 Hang Múa",
+      "title": "Chian Dorm&Cafe Hang Múa #36",
+      "category": "Chian Dorm&Cafe Hang Múa",
       "branchId": "CHIAN_2",
       "album": "CHIAN_2_NATURE",
       "aspectRatio": 1.5,
@@ -2093,8 +2096,8 @@ window.CHIAN_DATA = {
     },
     {
       "id": "gal_chian2_36",
-      "title": "Chian 2 Hang Múa #37",
-      "category": "Chian 2 Hang Múa",
+      "title": "Chian Dorm&Cafe Hang Múa #37",
+      "category": "Chian Dorm&Cafe Hang Múa",
       "branchId": "CHIAN_2",
       "album": "CHIAN_2_NATURE",
       "aspectRatio": 1.5,
@@ -2102,8 +2105,8 @@ window.CHIAN_DATA = {
     },
     {
       "id": "gal_chian2_37",
-      "title": "Chian 2 Hang Múa #38",
-      "category": "Chian 2 Hang Múa",
+      "title": "Chian Dorm&Cafe Hang Múa #38",
+      "category": "Chian Dorm&Cafe Hang Múa",
       "branchId": "CHIAN_2",
       "album": "CHIAN_2_NATURE",
       "aspectRatio": 0.68,
@@ -2111,8 +2114,8 @@ window.CHIAN_DATA = {
     },
     {
       "id": "gal_chian2_39",
-      "title": "Chian 2 Hang Múa #40",
-      "category": "Chian 2 Hang Múa",
+      "title": "Chian Dorm&Cafe Hang Múa #40",
+      "category": "Chian Dorm&Cafe Hang Múa",
       "branchId": "CHIAN_2",
       "album": "CHIAN_2_NATURE",
       "aspectRatio": 1.5,
@@ -2120,8 +2123,8 @@ window.CHIAN_DATA = {
     },
     {
       "id": "gal_chian2_41",
-      "title": "Chian 2 Hang Múa #42",
-      "category": "Chian 2 Hang Múa",
+      "title": "Chian Dorm&Cafe Hang Múa #42",
+      "category": "Chian Dorm&Cafe Hang Múa",
       "branchId": "CHIAN_2",
       "album": "CHIAN_2_NATURE",
       "aspectRatio": 0.68,
@@ -2132,12 +2135,12 @@ window.CHIAN_DATA = {
     {
       "id": "motorbike",
       "title": "Cho thuê xe máy (Xe ga / Xe số)",
-      "description": "Dịch vụ cho thuê xe máy các loại theo yêu cầu tại Chian 1 & 2.",
+      "description": "Dịch vụ cho thuê xe máy các loại theo yêu cầu tại hệ thống Chian Homes.",
       "priceVnd": 150000,
       "unitLabel": "/ ngày",
       "en": {
         "title": "Motorbike rental (Scooter / Manual)",
-        "description": "Flexible scooter or manual bikes available at Chian 1 & 2.",
+        "description": "Flexible scooter or manual bikes available across Chian Homes properties.",
         "unitLabel": "/ day"
       }
     },
@@ -2191,10 +2194,10 @@ window.CHIAN_DATA = {
     {
       "id": "checkin",
       "question": "Giờ nhận phòng (Check-in) và trả phòng (Check-out)?",
-      "answer": "Giờ nhận phòng từ 14:00 và trả phòng trước 12:00 trưa. Quý khách đến sớm có thể gửi hành lý tại quầy lễ tân và thư giãn tại hồ bơi hoặc Chian 2 Cafe.",
+      "answer": "Giờ nhận phòng từ 14:00 và trả phòng trước 12:00 trưa. Quý khách đến sớm có thể gửi hành lý tại quầy lễ tân và thư giãn tại hồ bơi hoặc Chian Dorm&Cafe Hang Múa.",
       "en": {
         "question": "What are check-in and check-out times?",
-        "answer": "Check-in is from 14:00 and check-out is before 12:00 noon. Early arrivals may store luggage at reception and relax by the pool or at Chian 2 Cafe."
+        "answer": "Check-in is from 14:00 and check-out is before 12:00 noon. Early arrivals may store luggage at reception and relax by the pool or at Chian Dorm&Cafe Hang Múa."
       }
     },
     {
@@ -2208,11 +2211,11 @@ window.CHIAN_DATA = {
     },
     {
       "id": "chian2",
-      "question": "Chian 2 Mua Cave có gì đặc biệt?",
-      "answer": "Chian 2 cách khu du lịch Hang Múa 100m, nằm sát sông Sào Khê. Gồm mô hình Cafe & Beer Garden, bể cá Koi thủy sinh tự nhiên, bãi cát trắng, sân khấu đốt lửa trại và 8 cabin ngủ Dorm riêng tư.",
+      "question": "Chian Dorm&Cafe Hang Múa có gì đặc biệt?",
+      "answer": "Chian Dorm&Cafe Hang Múa cách khu du lịch Hang Múa 100m, nằm sát sông Sào Khê. Gồm mô hình Cafe & Beer Garden, bể cá Koi thủy sinh tự nhiên, bãi cát trắng, sân khấu đốt lửa trại và 8 cabin ngủ Dorm riêng tư.",
       "en": {
-        "question": "What makes Chian 2 Mua Cave special?",
-        "answer": "Located just 100m from Hang Mua along the Sao Khe River, Chian 2 combines a nature cafe & beer garden with a Koi pond, white sand courtyard, bonfire stage, and 8 private dorm cabins."
+        "question": "What makes Chian Dorm&Cafe Hang Múa special?",
+        "answer": "Located just 100m from Hang Mua along the Sao Khe River, Chian Dorm&Cafe Hang Múa combines a nature cafe & beer garden with a Koi pond, white sand courtyard, bonfire stage, and 8 private dorm cabins."
       }
     }
   ],
@@ -2227,8 +2230,8 @@ window.CHIAN_DATA = {
       "ticketDetailVi": "Áp dụng người lớn & trẻ >1m • Dưới 1m miễn phí",
       "ticketDetailEn": "Adults & kids >1m • Under 1m free",
       "isFreeEntry": false,
-      "descriptionVi": "486 bậc đá dẫn lên đỉnh núi Ngọa Long ngắm trọn sông Ngô Đồng và thung lũng Tam Cốc tuyệt đẹp. Ngay cạnh Chian 2!",
-      "descriptionEn": "486 stone steps lead to sweeping dragon-ridge views over Tam Coc's river and karst peaks. Right beside Chian 2!",
+      "descriptionVi": "486 bậc đá dẫn lên đỉnh núi Ngọa Long ngắm trọn sông Ngô Đồng và thung lũng Tam Cốc tuyệt đẹp. Ngay cạnh Chian Dorm&Cafe Hang Múa!",
+      "descriptionEn": "486 stone steps lead to sweeping dragon-ridge views over Tam Coc's river and karst peaks. Right beside Chian Dorm&Cafe Hang Múa!",
       "openHoursVi": "06:00 – 19:00",
       "openHoursEn": "06:00 – 19:00",
       "lat": 20.231,
@@ -3525,8 +3528,8 @@ window.CHIAN_DATA = {
         "sourceTag": "OFFICIAL_HISTORY",
         "bioVi": "Nguyễn Bặc (924–979) và Đinh Điền (924–979) là hai người bạn đồng hương cùng tuổi với Đinh Bộ Lĩnh tại đất Hoa Lư (Ninh Bình), gắn bó từ thuở cờ lau tập trận đến khi cùng nhau gây dựng cơ nghiệp nhà Đinh. Cùng với Trịnh Tú và Lưu Cơ, họ được sử sách tôn vinh là “Tứ trụ triều Đinh” — bốn bậc khai quốc công thần trụ cột của nước Đại Cồ Việt.\n\nTrong chiến dịch dẹp Loạn 12 sứ quân, Nguyễn Bặc và Đinh Điền luôn xông pha nơi tuyến đầu, lập công lớn đánh dẹp các thế lực cát cứ để quy giang sơn về một mối. Khi Đinh Tiên Hoàng lên ngôi năm 968, Nguyễn Bặc được phong làm Định Quốc Công — chức Tể tướng đứng đầu trăm quan lo việc triều chính — còn Đinh Điền giữ trọng trách Ngoại giáp thống lĩnh cấm quân bảo vệ kinh thành Hoa Lư.\n\nNăm 979, sau biến cố Đinh Tiên Hoàng và Nam Việt Vương Đinh Liễn bị sát hại, trước tình thế đất nước chao đảo khi vua nhỏ Đinh Toàn mới sáu tuổi, Nguyễn Bặc và Đinh Điền vẫn giữ trọn tấm lòng trung nghĩa tuyệt đối với cơ nghiệp nhà Đinh. Dù hy sinh trong cuộc binh biến trước khi triều Tiền Lê thành lập, khí tiết trung liệt của hai ông mãi được nhân dân Ninh Bình lập đền thờ phụng và đặt tên cho những con đường trung tâm Hoa Lư — trong đó có phố Đinh Điền nơi tọa lạc Chian Homestay.",
         "bioEn": "Nguyen Bac (924–979) and Dinh Dien (924–979) were lifelong Hoa Lu companions of Dinh Bo Linh, sharing his childhood reed-flag games and later standing at his side to forge the Dinh Dynasty. Together with Trinh Tu and Luu Co, they are honored in Vietnamese chronicles as the “Four Pillars of the Dinh Court.”\n\nThroughout the campaigns against the Twelve Warlords, Nguyen Bac and Dinh Dien fought on the front lines to reunite the fragmented land. After Dinh Tien Hoang's coronation in 968, Nguyen Bac became Grand Chancellor (Dinh Quoc Cong) overseeing civil governance, while Dinh Dien served as senior commander guarding the imperial capital of Hoa Lu.\n\nFollowing the tragic 979 assassination of Emperor Dinh Tien Hoang and Crown Prince Dinh Lien, both statesmen remained fiercely loyal to the child emperor Dinh Toan. Though they fell in the ensuing political upheaval, their unwavering loyalty is revered across Ninh Binh—with major streets in Hoa Lu bearing their names, including Dinh Dien Street where Chian Homestay stands.",
-        "sourceNoteVi": "Được thờ trang trọng tại các đền phụ cận khu di tích Cố đô Hoa Lư — đặc biệt tên phố Đinh Điền chính là nơi Chian 1 tọa lạc!",
-        "sourceNoteEn": "Notably honored in Hoa Lu — Dinh Dien Street is where Chian 1 stands today!",
+        "sourceNoteVi": "Được thờ trang trọng tại các đền phụ cận khu di tích Cố đô Hoa Lư — đặc biệt tên phố Đinh Điền chính là nơi Chian Homestay tọa lạc!",
+        "sourceNoteEn": "Notably honored in Hoa Lu — Dinh Dien Street is where Chian Homestay stands today!",
         "highlightHoaLu": true,
         "image": "assets/img/fig_nguyen_bac_dinh_dien_01.jpg",
         "images": [
@@ -4170,12 +4173,12 @@ window.CHIAN_DATA = {
         "id": "trang_an_hang_mua",
         "nameVi": "Tràng An – Hang Múa (UNESCO)",
         "nameEn": "Trang An & Mua Cave (UNESCO)",
-        "locationVi": "Hoa Lư, Ninh Bình (cách Chian 2: 100m)",
-        "locationEn": "Hoa Lu, Ninh Binh (100m from Chian 2)",
+        "locationVi": "Hoa Lư, Ninh Bình (cách Chian Dorm&Cafe Hang Múa: 100m)",
+        "locationEn": "Hoa Lu, Ninh Binh (100m from Chian Dorm&Cafe Hang Múa)",
         "periodVi": "Di sản kép UNESCO (2014)",
         "periodEn": "UNESCO Mixed Heritage (2014)",
-        "descriptionVi": "Quần thể danh thắng Tràng An — Hang Múa trải rộng trên diện tích hơn 6.172 ha vùng lõi tại Ninh Bình, được UNESCO vinh danh năm 2014 là Di sản Văn hóa và Thiên nhiên Thế giới hỗn hợp đầu tiên của Việt Nam và Đông Nam Á. Qua hơn 250 triệu năm kiến tạo địa chất và nhiều lần biển tiến — biển thoái, nơi đây hình thành mê cung núi đá vôi hình tháp kỳ vĩ soi bóng xuống dòng sông Sào Khê xanh ngọc cùng gần 50 hang động xuyên thủy nối liền các thung lũng biệt lập.\n\nKhông chỉ mang vẻ đẹp non nước siêu thực, các hang động Tràng An (như Hang Trống, Hang Bói, Hang Mòi) còn lưu giữ dấu tích cư trú liên tục của người tiền sử hơn 30.000 năm trước cùng hệ thống di tích Hành cung Vũ Lâm — căn cứ chiến lược của nhà Trần trong cuộc kháng chiến chống Nguyên – Mông thế kỷ XIII. Ngồi thuyền nan lướt nhẹ qua Hang Sáng, Hang Tối, Đền Trình và Hành cung Vũ Lâm mang lại cảm giác như lạc vào bức tranh thủy mặc sống động.\n\nCách bến thuyền Tràng An chỉ vài phút là Hang Múa với 486 bậc thang đá mô phỏng Vạn Lý Trường Thành uốn lượn lên đỉnh núi Ngọa Long. Từ tượng rồng đá uy nghi trên đỉnh, du khách thu trọn vào tầm mắt toàn cảnh cánh đồng lúa Tam Cốc uốn lượn bên dòng Ngô Đồng — góc ngắm bình minh và hoàng hôn đẹp bậc nhất miền Bắc. Đặc biệt, cơ sở Chian 2 Hang Múa nằm ngay sát lối vào danh thắng này.",
-        "descriptionEn": "The Trang An – Hang Mua Landscape Complex spans over 6,172 hectares in Ninh Binh and was inscribed by UNESCO in 2014 as Southeast Asia's first mixed Cultural and Natural World Heritage Site. Shaped across 250 million years of karst evolution and marine transgressions, it forms a dreamlike labyrinth of limestone towers mirrored in emerald waterways linked by nearly 50 water-carved caves.\n\nBeyond its surreal scenery, caves across Trang An preserve over 30,000 years of prehistoric human habitation alongside the 13th-century Vu Lam Royal Retreat, where Tran Dynasty emperors organized resistance against Mongol invasions. Gliding by hand-rowed sampan beneath stalactite-draped grottos and riverside shrines feels like entering a living ink-wash painting.\n\nMinutes away rises Hang Mua, where 486 stone steps wind up Ngoa Long (“Lying Dragon”) Peak to a dramatic stone dragon sculpture overlooking the golden rice fields and meandering Ngo Dong River of Tam Coc. Chian 2 Hang Mua Cafe & Retreat sits right beside this celebrated gateway.",
+        "descriptionVi": "Quần thể danh thắng Tràng An — Hang Múa trải rộng trên diện tích hơn 6.172 ha vùng lõi tại Ninh Bình, được UNESCO vinh danh năm 2014 là Di sản Văn hóa và Thiên nhiên Thế giới hỗn hợp đầu tiên của Việt Nam và Đông Nam Á. Qua hơn 250 triệu năm kiến tạo địa chất và nhiều lần biển tiến — biển thoái, nơi đây hình thành mê cung núi đá vôi hình tháp kỳ vĩ soi bóng xuống dòng sông Sào Khê xanh ngọc cùng gần 50 hang động xuyên thủy nối liền các thung lũng biệt lập.\n\nKhông chỉ mang vẻ đẹp non nước siêu thực, các hang động Tràng An (như Hang Trống, Hang Bói, Hang Mòi) còn lưu giữ dấu tích cư trú liên tục của người tiền sử hơn 30.000 năm trước cùng hệ thống di tích Hành cung Vũ Lâm — căn cứ chiến lược của nhà Trần trong cuộc kháng chiến chống Nguyên – Mông thế kỷ XIII. Ngồi thuyền nan lướt nhẹ qua Hang Sáng, Hang Tối, Đền Trình và Hành cung Vũ Lâm mang lại cảm giác như lạc vào bức tranh thủy mặc sống động.\n\nCách bến thuyền Tràng An chỉ vài phút là Hang Múa với 486 bậc thang đá mô phỏng Vạn Lý Trường Thành uốn lượn lên đỉnh núi Ngọa Long. Từ tượng rồng đá uy nghi trên đỉnh, du khách thu trọn vào tầm mắt toàn cảnh cánh đồng lúa Tam Cốc uốn lượn bên dòng Ngô Đồng — góc ngắm bình minh và hoàng hôn đẹp bậc nhất miền Bắc. Đặc biệt, cơ sở Chian Dorm&Cafe Hang Múa nằm ngay sát lối vào danh thắng này.",
+        "descriptionEn": "The Trang An – Hang Mua Landscape Complex spans over 6,172 hectares in Ninh Binh and was inscribed by UNESCO in 2014 as Southeast Asia's first mixed Cultural and Natural World Heritage Site. Shaped across 250 million years of karst evolution and marine transgressions, it forms a dreamlike labyrinth of limestone towers mirrored in emerald waterways linked by nearly 50 water-carved caves.\n\nBeyond its surreal scenery, caves across Trang An preserve over 30,000 years of prehistoric human habitation alongside the 13th-century Vu Lam Royal Retreat, where Tran Dynasty emperors organized resistance against Mongol invasions. Gliding by hand-rowed sampan beneath stalactite-draped grottos and riverside shrines feels like entering a living ink-wash painting.\n\nMinutes away rises Hang Mua, where 486 stone steps wind up Ngoa Long (“Lying Dragon”) Peak to a dramatic stone dragon sculpture overlooking the golden rice fields and meandering Ngo Dong River of Tam Coc. Chian Dorm&Cafe Hang Múa sits right beside this celebrated gateway.",
         "observationTipVi": "Leo 486 bậc đá lên đỉnh Ngọa Long lúc hoàng hôn để thu trọn thung lũng Tam Cốc.",
         "observationTipEn": "Climb the 486 steps at sunset for sweeping views over Tam Coc and Ngo Dong River.",
         "region": "HOA_LU",
@@ -4200,8 +4203,8 @@ window.CHIAN_DATA = {
           "486 stone steps up Hang Mua's Ngoa Long Peak overlooking Tam Coc's emerald rice fields",
           "Prehistoric archaeological cave evidence spanning more than 30,000 years"
         ],
-        "visitInfoVi": "Chian 2 Hang Múa nằm sát chân núi Hang Múa; từ Chian 1 Hoa Lư đi Tràng An khoảng 7 km (~12 phút). Nên đi thuyền Tràng An buổi sáng và leo đỉnh Hang Múa lúc 16:00–17:30 để đón ánh hoàng hôn rực rỡ.",
-        "visitInfoEn": "Chian 2 sits right at Hang Mua; Trang An boat pier is ~7 km (12 mins) from Chian 1. Take the Trang An boat ride in the morning and climb Hang Mua around 4:00–5:30 PM for sunset."
+        "visitInfoVi": "Chian Dorm&Cafe Hang Múa nằm sát chân núi Hang Múa; từ Chian Homestay đi Tràng An khoảng 7 km (~12 phút). Nên đi thuyền Tràng An buổi sáng và leo đỉnh Hang Múa lúc 16:00–17:30 để đón ánh hoàng hôn rực rỡ.",
+        "visitInfoEn": "Chian Dorm&Cafe Hang Múa sits right at Hang Mua; Trang An boat pier is ~7 km (12 mins) from Chian Homestay. Take the Trang An boat ride in the morning and climb Hang Mua around 4:00–5:30 PM for sunset."
       },
       {
         "id": "den_thai_vi",
@@ -4213,8 +4216,8 @@ window.CHIAN_DATA = {
         "periodEn": "13th Century (Tran Dynasty)",
         "descriptionVi": "Đền Thái Vi ẩn mình yên tĩnh giữa thung lũng đá vôi Văn Lâm (xã Ninh Hải, Hoa Lư, Ninh Bình), cách bến thuyền Tam Cốc khoảng 2 km, là nơi thờ tự các vị vua đầu triều Trần gồm Trần Thái Tông, Trần Thánh Tông, Trần Nhân Tông, Trần Anh Tông cùng Hiển Từ Hoàng Thái hậu. Nơi đây gắn liền với Hành cung Vũ Lâm — vùng căn cứ địa bí mật và chốn tu hành của các vua Trần hồi thế kỷ XIII.\n\nNăm 1258, sau khi hoàn thành cuộc kháng chiến chống Nguyên – Mông lần thứ nhất và nhường ngôi cho con, Thượng hoàng Trần Thái Tông đã về vùng núi non hiểm trở này lập am Thái Vi để xuất gia tu hành đồng thời xây dựng hậu phương chiến lược cho triều đại. Trong cuộc kháng chiến lần hai (1285), các vua Trần tiếp tục dựa vào địa thế núi sông Vũ Lâm để bảo toàn lực lượng và chuẩn bị tổng phản công giải phóng Thăng Long.\n\nĐiểm độc đáo kiến trúc hiếm có của Đền Thái Vi là toàn bộ hệ thống cột đền, nhang án, ngựa đá, sập đá và hai cột đồng trụ đều được tạc hoàn toàn bằng đá xanh nguyên khối chạm khắc rồng chầu, vân mây và câu đối Hán Nôm tuyệt đẹp. Bao quanh đền là cánh đồng lúa thơm, dòng sông Ngô Đồng êm đềm và giếng ngọc trong vắt quanh năm.",
         "descriptionEn": "Tucked quietly inside the limestone valley of Van Lam near Tam Coc, Thai Vi Temple honors the founding monarchs of the Tran Dynasty—Emperors Tran Thai Tong, Tran Thanh Tong, Tran Nhan Tong, Tran Anh Tong, and Empress Dowager Hien Tu. The sanctuary marks the site of the 13th-century Vu Lam Royal Retreat.\n\nAfter repelling the first Mongol invasion in 1258 and abdicating, Retired Emperor Tran Thai Tong came to this mountain sanctuary to practice Zen Buddhism while quietly cultivating a fortified rear base. During the devastating 1285 Mongol invasion, Tran rulers sheltered and regrouped here before launching the victorious counteroffensive that liberated Thang Long.\n\nArchitecturally rare in Vietnam, Thai Vi Temple's pillars, altar tables, ceremonial horses, and gate columns are crafted almost entirely from monolithic blue limestone finely carved with dragons, clouds, and classical inscriptions, framed by rice paddies and the tranquil Ngo Dong River.",
-        "observationTipVi": "Đạp xe từ Chian 2 dọc đồng lúa buổi chiều tới Đền Thái Vi là cung đường thư giãn tuyệt đẹp.",
-        "observationTipEn": "A gentle late-afternoon bicycle ride from Chian 2 along the paddies leads right here.",
+        "observationTipVi": "Đạp xe từ Chian Dorm&Cafe Hang Múa dọc đồng lúa buổi chiều tới Đền Thái Vi là cung đường thư giãn tuyệt đẹp.",
+        "observationTipEn": "A gentle late-afternoon bicycle ride from Chian Dorm&Cafe Hang Múa along the paddies leads right here.",
         "region": "HOA_LU",
         "isNationalTreasure": false,
         "mapX": 0.47,
@@ -4233,8 +4236,8 @@ window.CHIAN_DATA = {
           "Rare monolithic blue-limestone pillars and stone furnishings carved with dragons and clouds",
           "Serene feng-shui setting beside the Ngo Dong River near Tam Coc"
         ],
-        "visitInfoVi": "Cách bến thuyền Tam Cốc ~2 km (có thể đạp xe qua những con đường làng tuyệt đẹp giữa ruộng lúa) và cách Chian 2 Hang Múa khoảng 4,5 km. Vào cửa miễn phí.",
-        "visitInfoEn": "About 2 km from Tam Coc Pier (a scenic bicycle ride through village rice fields) and 4.5 km from Chian 2 Hang Mua. Free admission."
+        "visitInfoVi": "Cách bến thuyền Tam Cốc ~2 km (có thể đạp xe qua những con đường làng tuyệt đẹp giữa ruộng lúa) và cách Chian Dorm&Cafe Hang Múa khoảng 4,5 km. Vào cửa miễn phí.",
+        "visitInfoEn": "About 2 km from Tam Coc Pier (a scenic bicycle ride through village rice fields) and 4.5 km from Chian Dorm&Cafe Hang Múa. Free admission."
       },
       {
         "id": "dong_am_tien",
