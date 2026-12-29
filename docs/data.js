@@ -126,7 +126,7 @@ window.CHIAN_DATA = {
       "checkOutTime": "12:00",
       "distanceNote": "Trung tâm Hoa Lư • Cách Phố cổ Hoa Lư 950m",
       "isComingSoon": true,
-      "image": "assets/img/chian_hotel_facade.jpg?v=42",
+      "image": "assets/img/chian_hotel_facade.jpg?v=44",
       "lat": 20.2746041,
       "lng": 105.9689052,
       "en": {

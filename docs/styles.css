@@ -2166,8 +2166,8 @@ body.is-booking-tab .mobile-bottom-nav {
 }
 
 .hotel-placeholder-preview {
-  width: min(360px, 100%);
-  aspect-ratio: 2 / 3;
+  width: min(560px, 100%);
+  aspect-ratio: 3 / 2;
   border-radius: var(--radius-md);
   overflow: hidden;
   border: 1px solid var(--outline-variant);

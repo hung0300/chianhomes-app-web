@@ -1056,7 +1056,7 @@
       ${
         state.roomBranch === "CHIAN_HOTEL"
           ? `<div class="card" style="padding:28px; display:flex; gap:22px; align-items:center; flex-wrap:wrap; margin-bottom:16px;">
-              <img src="assets/img/chian_hotel_facade.jpg?v=42" alt="Chian Boutique Hotel&amp;Cafe" style="width:220px; max-width:100%; aspect-ratio:2/3; object-fit:cover; border-radius:var(--radius-md); box-shadow:var(--shadow-sm);" />
+              <img src="assets/img/chian_hotel_facade.jpg?v=44" alt="Chian Boutique Hotel&amp;Cafe" style="width:320px; max-width:100%; aspect-ratio:3/2; object-fit:cover; border-radius:var(--radius-md); box-shadow:var(--shadow-sm);" />
               <div style="flex:1; min-width:240px; display:flex; flex-direction:column; gap:10px;">
                 <span class="badge badge-coming-soon" style="align-self:flex-start;">${t("Khách sạn boutique • Sắp khai trương", "Boutique Hotel & Cafe • Coming Soon")}</span>
                 <h3 style="margin:0; font-family:var(--font-display); font-size:24px;">Chian Boutique Hotel&amp;Cafe</h3>
@@ -1293,7 +1293,7 @@
                 )}
               </p>
               <div class="hotel-placeholder-preview">
-                <img src="assets/img/chian_hotel_facade.jpg?v=42" alt="Chian Boutique Hotel&amp;Cafe" />
+                <img src="assets/img/chian_hotel_facade.jpg?v=44" alt="Chian Boutique Hotel&amp;Cafe" />
                 <div class="hotel-placeholder-overlay">${t("Ảnh thực tế Chian Boutique Hotel&Cafe đang cập nhật", "Chian Boutique Hotel&Cafe Gallery Coming Soon")}</div>
               </div>
               <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-top:4px;">
@@ -2990,9 +2990,24 @@
       }
     };
 
-    const UNLOCK_EVENTS = ["click", "touchend", "touchstart", "pointerdown", "pointerup", "mousedown", "keydown"];
+    const DOC_UNLOCK_EVENTS = [
+      "touchstart",
+      "touchmove",
+      "pointerdown",
+      "pointermove",
+      "mousedown",
+      "wheel",
+      "touchend",
+      "pointerup",
+      "click",
+      "keydown",
+    ];
+    const WIN_UNLOCK_EVENTS = ["scroll", "touchstart", "touchmove", "wheel"];
+    const CONTINUOUS_EVENTS = new Set(["touchmove", "pointermove", "scroll", "wheel"]);
     let unlockBound = false;
     let audioCtx = null;
+    let isAttempting = false;
+    let lastContinuousAttempt = 0;
 
     const wakeAudioContext = () => {
       try {
@@ -3018,16 +3033,22 @@
     const bindUnlock = () => {
       if (unlockBound || userMuted) return;
       unlockBound = true;
-      UNLOCK_EVENTS.forEach((ev) => {
+      DOC_UNLOCK_EVENTS.forEach((ev) => {
         document.addEventListener(ev, onFirstInteract, { capture: true, passive: true });
+      });
+      WIN_UNLOCK_EVENTS.forEach((ev) => {
+        window.addEventListener(ev, onFirstInteract, { capture: true, passive: true });
       });
     };
 
     const removeUnlock = () => {
       if (!unlockBound) return;
       unlockBound = false;
-      UNLOCK_EVENTS.forEach((ev) => {
+      DOC_UNLOCK_EVENTS.forEach((ev) => {
         document.removeEventListener(ev, onFirstInteract, true);
+      });
+      WIN_UNLOCK_EVENTS.forEach((ev) => {
+        window.removeEventListener(ev, onFirstInteract, true);
       });
     };
 
@@ -3036,30 +3057,42 @@
         syncBtn();
         return;
       }
+      if (!audio.paused && !audio.muted) {
+        removeUnlock();
+        syncBtn();
+        return;
+      }
+      if (isAttempting && !fromGesture) return;
       if (fromGesture) wakeAudioContext();
       audio.muted = false;
       audio.volume = TARGET_VOLUME;
-      if (audio.readyState === 0) {
+      if (audio.readyState === 0 && !isAttempting) {
         try {
           audio.load();
         } catch {
           /* ignore */
         }
       }
+      isAttempting = true;
       const p = audio.play();
       if (p && typeof p.then === "function") {
         p.then(() => {
+          isAttempting = false;
           removeUnlock();
           syncBtn();
         }).catch(() => {
+          isAttempting = false;
           syncBtn();
           bindUnlock();
         });
-      } else if (!audio.paused) {
-        removeUnlock();
-        syncBtn();
       } else {
-        bindUnlock();
+        isAttempting = false;
+        if (!audio.paused) {
+          removeUnlock();
+          syncBtn();
+        } else {
+          bindUnlock();
+        }
       }
     };
 
@@ -3074,7 +3107,13 @@
         syncBtn();
         return;
       }
-      // Keep listeners bound until audio.play() actually resolves (important for iOS Safari)
+      if (e && CONTINUOUS_EVENTS.has(e.type)) {
+        const now = Date.now();
+        if (now - lastContinuousAttempt < 120) return;
+        lastContinuousAttempt = now;
+      }
+      // Fires immediately on touch-down / swipe / scroll without waiting for finger lift;
+      // keeps listeners active until audio.play() resolves across all mobile & desktop browsers.
       tryStart(true);
     }
 
