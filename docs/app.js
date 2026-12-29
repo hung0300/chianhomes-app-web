@@ -434,8 +434,8 @@
       if (i < c1Prev.length) previewPhotos.push(c1Prev[i]);
       if (i < c2Prev.length) previewPhotos.push(c2Prev[i]);
     }
-    const heroPoster = (DATA.meta.heroPoster || DATA.meta.heroImage) + "?v=40";
-    const heroVideo = (DATA.meta.heroVideo || "assets/video/chian_hero_cover.mp4") + "?v=40";
+    const heroPoster = (DATA.meta.heroPoster || DATA.meta.heroImage) + "?v=41";
+    const heroVideo = (DATA.meta.heroVideo || "assets/video/chian_hero_cover.mp4") + "?v=41";
 
     el.innerHTML = `
       <div class="hero-wrap">
@@ -519,7 +519,7 @@
               return `
                 <article class="card branch-card">
                   <div class="branch-img-wrap">
-                    <img src="${esc(b.image)}" alt="${esc(b.name)}" loading="lazy" />
+                    <img src="${esc(b.image)}" alt="${esc(b.name)}" loading="lazy" ${b.id === "CHIAN_HOTEL" ? 'style="object-position:center 52%;"' : ""} />
                     <span class="badge ${b.isComingSoon ? "badge-coming-soon" : ""} branch-img-badge">
                       ${b.isComingSoon ? t("Sắp đi vào hoạt động", "Coming soon") : esc(b.distanceNote)}
                     </span>
@@ -810,8 +810,8 @@
 
       ${
         state.roomBranch === "CHIAN_HOTEL"
-          ? `<div class="card" style="padding:28px; display:flex; gap:20px; align-items:center; flex-wrap:wrap; margin-bottom:16px;">
-              <img src="assets/img/real_chian1_night_walk.jpg" alt="Chian Hotel • 75 Trịnh Tú" style="width:260px; max-width:100%; aspect-ratio:16/10; object-fit:cover; border-radius:var(--radius-md);" />
+          ? `<div class="card" style="padding:28px; display:flex; gap:22px; align-items:center; flex-wrap:wrap; margin-bottom:16px;">
+              <img src="assets/img/chian_hotel_facade.jpg?v=41" alt="Chian Hotel • 75 Trịnh Tú" style="width:220px; max-width:100%; aspect-ratio:2/3; object-fit:cover; border-radius:var(--radius-md); box-shadow:var(--shadow-sm);" />
               <div style="flex:1; min-width:240px; display:flex; flex-direction:column; gap:10px;">
                 <span class="badge badge-coming-soon" style="align-self:flex-start;">${t("Khách sạn boutique • Sắp khai trương", "Boutique Hotel • Coming Soon")}</span>
                 <h3 style="margin:0; font-family:var(--font-display); font-size:24px;">${t("Chian Hotel • 75 Trịnh Tú", "Chian Hotel • 75 Trinh Tu")}</h3>
@@ -973,8 +973,8 @@
       state.galAlbum === "ALL" ? branchUniqueAll : branchFiltered.filter((p) => p.album === state.galAlbum);
     const visible = finalPhotos.slice(0, state.galLimit);
 
-    const galVideo = (DATA.meta.galleryVideo || "assets/video/chian_gallery_cover.mp4") + "?v=40";
-    const galPoster = (DATA.meta.galleryPoster || "assets/img/chian_gallery_poster.jpg") + "?v=40";
+    const galVideo = (DATA.meta.galleryVideo || "assets/video/chian_gallery_cover.mp4") + "?v=41";
+    const galPoster = (DATA.meta.galleryPoster || "assets/img/chian_gallery_poster.jpg") + "?v=41";
 
     el.innerHTML = `
       <div class="gallery-cover">
@@ -1048,7 +1048,7 @@
                 )}
               </p>
               <div class="hotel-placeholder-preview">
-                <img src="assets/img/real_chian1_night_walk.jpg" alt="Chian Hotel preview" />
+                <img src="assets/img/chian_hotel_facade.jpg?v=41" alt="Chian Boutique Hotel &amp; Coffee" />
                 <div class="hotel-placeholder-overlay">${t("Ảnh thực tế Chian Hotel đang cập nhật", "Chian Hotel Gallery Coming Soon")}</div>
               </div>
               <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-top:4px;">
@@ -1767,10 +1767,10 @@
         <div class="brand-contact-left">
           <img src="${esc(DATA.meta.logoWordmark)}" alt="Chian Homes" class="brand-contact-logo" />
         </div>
-        <div style="display:flex; gap:10px; flex-wrap:wrap;">
-          <a href="tel:${esc(DATA.meta.hotlineTel)}" class="btn btn-primary">📞 ${esc(DATA.meta.hotlineDisplay)}</a>
-          <a href="${esc(DATA.meta.zaloUrl)}" target="_blank" rel="noopener" class="btn btn-secondary">Zalo</a>
-          <a href="mailto:${esc(DATA.meta.email)}" class="btn btn-outline">✉ ${esc(DATA.meta.email)}</a>
+        <div class="brand-contact-actions">
+          <a href="tel:${esc(DATA.meta.hotlineTel)}" class="btn btn-primary contact-action-btn">📞 ${esc(DATA.meta.hotlineDisplay)}</a>
+          <a href="${esc(DATA.meta.zaloUrl)}" target="_blank" rel="noopener" class="btn btn-secondary contact-action-btn">💬 Zalo</a>
+          <a href="mailto:${esc(DATA.meta.email)}" class="btn btn-outline contact-action-btn contact-email-btn">✉ ${esc(DATA.meta.email)}</a>
         </div>
       </div>
 
@@ -1807,7 +1807,7 @@
 
               <article class="card contact-branch-panel" role="tabpanel">
                 <div class="contact-branch-media">
-                  <img src="${esc(b.image)}" alt="${esc(b.name)}" loading="lazy" />
+                  <img src="${esc(b.image)}" alt="${esc(b.name)}" loading="lazy" ${b.id === "CHIAN_HOTEL" ? 'style="object-position:center 48%;"' : ""} />
                   <span class="badge ${b.isComingSoon ? "badge-coming-soon" : ""} branch-img-badge">
                     ${b.isComingSoon ? t("Sắp đi vào hoạt động", "Coming soon") : esc(b.distanceNote)}
                   </span>

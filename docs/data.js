@@ -155,7 +155,7 @@ window.CHIAN_DATA = {
       "checkOutTime": "12:00",
       "distanceNote": "Sắp khai trương • 75 Trịnh Tú",
       "isComingSoon": true,
-      "image": "assets/img/real_chian1_night_walk.jpg",
+      "image": "assets/img/chian_hotel_facade.jpg?v=41",
       "lat": 20.2746041,
       "lng": 105.9689052,
       "en": {
