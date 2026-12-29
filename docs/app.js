@@ -2967,11 +2967,43 @@
     const btn = document.getElementById("bgmToggleBtn");
     if (!audio || !btn) return;
 
+    const TARGET_VOLUME = 0.55;
     audio.loop = true;
-    audio.volume = 0.36;
+    audio.preload = "auto";
+    audio.muted = false;
+    audio.defaultMuted = false;
+    audio.volume = TARGET_VOLUME;
 
-    let userMuted = loadJson("chian_bgm_muted", false);
+    let userMuted = false;
+    try {
+      userMuted = sessionStorage.getItem("chian_bgm_muted") === "1";
+    } catch {
+      userMuted = false;
+    }
+
+    const setUserMuted = (val) => {
+      userMuted = !!val;
+      try {
+        sessionStorage.setItem("chian_bgm_muted", userMuted ? "1" : "0");
+      } catch {
+        /* ignore */
+      }
+    };
+
+    const UNLOCK_EVENTS = ["click", "touchend", "touchstart", "pointerdown", "pointerup", "mousedown", "keydown"];
     let unlockBound = false;
+    let audioCtx = null;
+
+    const wakeAudioContext = () => {
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        if (!audioCtx) audioCtx = new Ctx();
+        if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+      } catch {
+        /* ignore */
+      }
+    };
 
     const syncBtn = () => {
       const playing = !audio.paused && !audio.muted;
@@ -2983,20 +3015,37 @@
         : t("Nhạc nền piano: Always With Me (Nhấn để phát)", "Piano BGM: Always With Me (Tap to play)");
     };
 
+    const bindUnlock = () => {
+      if (unlockBound || userMuted) return;
+      unlockBound = true;
+      UNLOCK_EVENTS.forEach((ev) => {
+        document.addEventListener(ev, onFirstInteract, { capture: true, passive: true });
+      });
+    };
+
     const removeUnlock = () => {
       if (!unlockBound) return;
       unlockBound = false;
-      document.removeEventListener("pointerdown", onFirstInteract, true);
-      document.removeEventListener("touchstart", onFirstInteract, true);
-      document.removeEventListener("keydown", onFirstInteract, true);
+      UNLOCK_EVENTS.forEach((ev) => {
+        document.removeEventListener(ev, onFirstInteract, true);
+      });
     };
 
-    const tryStart = () => {
+    const tryStart = (fromGesture = false) => {
       if (userMuted || document.hidden) {
         syncBtn();
         return;
       }
+      if (fromGesture) wakeAudioContext();
       audio.muted = false;
+      audio.volume = TARGET_VOLUME;
+      if (audio.readyState === 0) {
+        try {
+          audio.load();
+        } catch {
+          /* ignore */
+        }
+      }
       const p = audio.play();
       if (p && typeof p.then === "function") {
         p.then(() => {
@@ -3004,49 +3053,80 @@
           syncBtn();
         }).catch(() => {
           syncBtn();
-          if (!unlockBound && !userMuted) {
-            unlockBound = true;
-            document.addEventListener("pointerdown", onFirstInteract, { capture: true, passive: true });
-            document.addEventListener("touchstart", onFirstInteract, { capture: true, passive: true });
-            document.addEventListener("keydown", onFirstInteract, { capture: true, passive: true });
-          }
+          bindUnlock();
         });
+      } else if (!audio.paused) {
+        removeUnlock();
+        syncBtn();
+      } else {
+        bindUnlock();
       }
     };
 
     function onFirstInteract(e) {
       if (e && e.target && e.target.closest && e.target.closest("#bgmToggleBtn")) return;
-      removeUnlock();
-      if (!userMuted) tryStart();
+      if (userMuted) {
+        removeUnlock();
+        return;
+      }
+      if (!audio.paused && !audio.muted) {
+        removeUnlock();
+        syncBtn();
+        return;
+      }
+      // Keep listeners bound until audio.play() actually resolves (important for iOS Safari)
+      tryStart(true);
     }
 
     btn.onclick = () => {
-      if (!audio.paused) {
-        userMuted = true;
-        saveJson("chian_bgm_muted", true);
+      if (!audio.paused && !audio.muted) {
+        setUserMuted(true);
         removeUnlock();
         audio.pause();
         syncBtn();
       } else {
-        userMuted = false;
-        saveJson("chian_bgm_muted", false);
-        tryStart();
+        setUserMuted(false);
+        tryStart(true);
       }
     };
 
     audio.addEventListener("play", syncBtn);
+    audio.addEventListener("playing", () => {
+      removeUnlock();
+      syncBtn();
+    });
     audio.addEventListener("pause", syncBtn);
+    audio.addEventListener("canplay", () => {
+      if (!userMuted && audio.paused) tryStart(false);
+    }, { once: true });
+    audio.addEventListener("ended", () => {
+      if (!userMuted) {
+        audio.currentTime = 0;
+        tryStart(false);
+      }
+    });
+
+    window.addEventListener("load", () => {
+      if (!userMuted && audio.paused) tryStart(false);
+    }, { once: true });
+
+    window.addEventListener("pageshow", () => {
+      if (!userMuted && audio.paused) tryStart(false);
+    });
 
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) {
         if (!audio.paused) audio.pause();
       } else if (!userMuted) {
-        tryStart();
+        tryStart(false);
       }
     });
 
     syncBtn();
-    if (!userMuted) tryStart();
+    if (!userMuted) {
+      bindUnlock();
+      tryStart(false);
+    }
   }
 
   document.querySelectorAll("[data-tab]").forEach((btn) => {
