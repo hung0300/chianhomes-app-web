@@ -2433,8 +2433,8 @@ window.CHIAN_DATA = {
       "lng": 105.875,
       "roadKmChian1": 19,
       "roadKmChian2": 21.7,
-      "photoSource": "Wikimedia Commons",
-      "image": "assets/img/nb_van_long.jpg",
+      "photoSource": "Flycam Đầm Vân Long",
+      "image": "assets/img/nb_van_long.jpg?v=40",
       "roadKmChianHotel": 18.4
     },
     {

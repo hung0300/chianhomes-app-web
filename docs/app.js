@@ -434,8 +434,8 @@
       if (i < c1Prev.length) previewPhotos.push(c1Prev[i]);
       if (i < c2Prev.length) previewPhotos.push(c2Prev[i]);
     }
-    const heroPoster = (DATA.meta.heroPoster || DATA.meta.heroImage) + "?v=39";
-    const heroVideo = (DATA.meta.heroVideo || "assets/video/chian_hero_cover.mp4") + "?v=39";
+    const heroPoster = (DATA.meta.heroPoster || DATA.meta.heroImage) + "?v=40";
+    const heroVideo = (DATA.meta.heroVideo || "assets/video/chian_hero_cover.mp4") + "?v=40";
 
     el.innerHTML = `
       <div class="hero-wrap">
@@ -973,8 +973,8 @@
       state.galAlbum === "ALL" ? branchUniqueAll : branchFiltered.filter((p) => p.album === state.galAlbum);
     const visible = finalPhotos.slice(0, state.galLimit);
 
-    const galVideo = (DATA.meta.galleryVideo || "assets/video/chian_gallery_cover.mp4") + "?v=39";
-    const galPoster = (DATA.meta.galleryPoster || "assets/img/chian_gallery_poster.jpg") + "?v=39";
+    const galVideo = (DATA.meta.galleryVideo || "assets/video/chian_gallery_cover.mp4") + "?v=40";
+    const galPoster = (DATA.meta.galleryPoster || "assets/img/chian_gallery_poster.jpg") + "?v=40";
 
     el.innerHTML = `
       <div class="gallery-cover">
@@ -1921,7 +1921,9 @@
 
           <!-- Selected Spot Detail -->
           <div class="selected-spot-panel">
-            <img src="${esc(selectedSpot.image)}" alt="${esc(isEn() ? selectedSpot.nameEn : selectedSpot.nameVi)}" />
+            <div class="selected-spot-media">
+              <img src="${esc(selectedSpot.image)}" alt="${esc(isEn() ? selectedSpot.nameEn : selectedSpot.nameVi)}" />
+            </div>
             <div style="display:flex; flex-direction:column; gap:6px;">
               <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
                 <span class="badge badge-secondary">${esc(spotCatLabel(selectedSpot.category))}</span>
@@ -2002,45 +2004,6 @@
 
       ${renderPlayStoreBanner()}
     `;
-
-    const openSpotModal = (spot) => {
-      if (!spot) return;
-      const modalBody = document.getElementById("detailModalContent");
-      const activeOrig = DATA.maps.origins.find((o) => o.id === state.mapOrigin) || DATA.maps.origins[0];
-      const dUrl = `https://www.google.com/maps/dir/?api=1&origin=${activeOrig.lat},${activeOrig.lng}&destination=${spot.lat},${spot.lng}&travelmode=driving`;
-      modalBody.innerHTML = `
-        <img class="spot-popup-img" src="${esc(spot.image)}" alt="${esc(isEn() ? spot.nameEn : spot.nameVi)}" />
-        <div style="display:flex; gap:6px; flex-wrap:wrap; margin:12px 0 8px;">
-          <span class="badge badge-secondary">${esc(spotCatLabel(spot.category))}</span>
-          <span class="badge badge-olive">${esc(isEn() ? spot.ticketEn : spot.ticketVi)}</span>
-        </div>
-        <h3 style="margin:0 0 6px; font-family:var(--font-display); font-size:22px;">${esc(isEn() ? spot.nameEn : spot.nameVi)}</h3>
-        <p style="margin:0 0 10px; font-size:13.5px; color:var(--text-muted); line-height:1.55;">${esc(isEn() ? spot.descriptionEn : spot.descriptionVi)}</p>
-        <div style="font-size:12.5px; color:var(--text-muted); padding:10px 12px; background:var(--surface-mid); border-radius:var(--radius-sm); display:flex; flex-direction:column; gap:4px;">
-          <div>🎟 ${esc(isEn() ? spot.ticketDetailEn : spot.ticketDetailVi)}</div>
-          <div>🕒 ${esc(isEn() ? spot.openHoursEn : spot.openHoursVi)}</div>
-          <div>📷 ${t("Ảnh thực tế • ", "Real photo • ")}${esc(spot.photoSource || "")}</div>
-        </div>
-        <div class="spot-popup-origins">
-          ${DATA.maps.origins.map((o) => {
-            const km = spotDistanceKm(spot, o.id);
-            const min = minutesEst(km);
-            return `
-              <div class="spot-popup-origin ${o.id === activeOrig.id ? "active" : ""}">
-                <div style="font-weight:700; font-size:11.5px; opacity:0.88;">${esc(originName(o))}</div>
-                <div style="font-weight:800; font-size:14px;">${km.toFixed(1)} km</div>
-                <div style="font-size:11px; color:var(--text-muted);">~${min} ${t("phút", "min")}</div>
-              </div>`;
-          }).join("")}
-        </div>
-        <div style="display:flex; gap:8px; justify-content:flex-end;">
-          <button class="btn btn-outline" id="spotPopupCloseBtn">${t("Đóng", "Close")}</button>
-          <a href="${esc(dUrl)}" target="_blank" rel="noopener" class="btn btn-primary">🧭 ${t(`Chỉ đường từ ${originName(activeOrig)} ↗`, `Directions from ${originName(activeOrig)} ↗`)}</a>
-        </div>
-      `;
-      modalBody.querySelector("#spotPopupCloseBtn").onclick = closeModal;
-      openModal();
-    };
 
     // Mount razor-sharp multi-zoom Leaflet map with Google Maps Vietnamese tiles + OSM fallback
     if (hasLeaflet) {
@@ -2135,7 +2098,6 @@
             saveView();
             state.selectedSpotId = s.id;
             renderContact();
-            openSpotModal(s);
           });
         });
 
@@ -2187,12 +2149,12 @@
           };
         });
 
-        // Ensure accurate tile sizing after 9:16 layout & tab slide transition settle
+        // Ensure accurate tile sizing after 16:9 layout & tab slide transition settle
         setTimeout(() => {
           if (state.leafletMap === map) {
             map.invalidateSize();
             if (!state.mapCenter || !Number.isFinite(state.mapZoomLevel)) {
-              map.fitBounds(provinceBounds, { padding: [12, 12] });
+              map.fitBounds(provinceBounds, { padding: [16, 16] });
             }
           }
         }, 260);
@@ -2201,11 +2163,8 @@
 
     el.querySelectorAll("[data-pin-spot]").forEach((btn) => {
       btn.onclick = () => {
-        const id = btn.getAttribute("data-pin-spot");
-        state.selectedSpotId = id;
-        const sp = spots.find((s) => s.id === id);
+        state.selectedSpotId = btn.getAttribute("data-pin-spot");
         renderContact();
-        openSpotModal(sp);
       };
     });
     el.querySelectorAll("[data-pick-spot]").forEach((btn) => {
