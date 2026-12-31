@@ -1329,6 +1329,8 @@ html.is-booking-tab,
 body.is-booking-tab {
   height: 100%;
   height: 100dvh;
+  height: var(--booking-vh, 100dvh);
+  max-height: var(--booking-vh, 100dvh);
   overflow: hidden !important;
   overscroll-behavior: none;
   padding-bottom: 0 !important;
@@ -1363,6 +1365,8 @@ body.is-booking-tab #tab-booking.active {
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  box-sizing: border-box;
   animation: none;
   opacity: 1;
   transform: none;
@@ -1447,6 +1451,7 @@ body.is-booking-tab .mobile-bottom-nav {
 }
 
 .kiotviet-fullbleed {
+  position: relative;
   flex: 1 1 auto;
   min-height: 0;
   width: 100%;
@@ -1457,11 +1462,13 @@ body.is-booking-tab .mobile-bottom-nav {
 }
 
 .kiotviet-fullbleed iframe {
-  flex: 1 1 auto;
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;
   min-height: 0;
+  max-height: 100%;
   border: 0;
   background: #fff;
 }
@@ -1486,14 +1493,48 @@ body.is-booking-tab .mobile-bottom-nav {
   .booking-back-btn,
   .booking-ext-btn {
     padding: 0;
-    width: 44px;
-    min-width: 44px;
-    height: 44px;
-    min-height: 44px;
+    width: 42px;
+    min-width: 42px;
+    height: 42px;
+    min-height: 42px;
+  }
+  .kiotviet-branch-tabs {
+    min-width: 0;
+    flex: 1 1 auto;
+    display: flex;
   }
   .kiotviet-branch-tabs .seg-btn {
-    padding: 6px 11px;
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 6px 8px;
     font-size: 12px;
+    text-align: center;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+@media (max-width: 420px) {
+  body.is-booking-tab .site-header {
+    height: 50px;
+  }
+  .kiotviet-topbar {
+    padding: 5px 6px;
+  }
+  .kiotviet-topbar-inner {
+    gap: 6px;
+  }
+  .booking-back-btn,
+  .booking-ext-btn {
+    width: 38px;
+    min-width: 38px;
+    height: 38px;
+    min-height: 38px;
+  }
+  .kiotviet-branch-tabs .seg-btn {
+    padding: 5px 6px;
+    min-height: 34px;
+    font-size: 11.5px;
   }
 }
 
@@ -1992,10 +2033,6 @@ body.is-booking-tab .mobile-bottom-nav {
     max-width: none;
     aspect-ratio: 16 / 9;
     height: auto;
-  }
-  .kiotviet-fullbleed iframe {
-    height: calc(100dvh - 155px);
-    min-height: 680px;
   }
 }
 

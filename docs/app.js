@@ -592,6 +592,7 @@
     const isBooking = tab === "booking";
     document.documentElement.classList.toggle("is-booking-tab", isBooking);
     document.body.classList.toggle("is-booking-tab", isBooking);
+    if (isBooking) syncBookingViewportHeight();
 
     document.querySelectorAll(".tab-panel").forEach((p) => {
       p.classList.remove("active", "slide-right", "slide-left");
@@ -611,6 +612,7 @@
     renderTab(tab);
     if (isBooking) {
       window.scrollTo(0, 0);
+      requestAnimationFrame(syncBookingViewportHeight);
     } else if (scrollTop) {
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
@@ -1380,7 +1382,33 @@
   }
 
   // ---------- 4. BOOKING (Full-viewport single-scroll embedded KiotViet portal) ----------
+  function syncBookingViewportHeight() {
+    const vv = window.visualViewport;
+    const h = vv && vv.scale <= 1.01 ? Math.floor(vv.height) : window.innerHeight;
+    if (h > 0) {
+      document.documentElement.style.setProperty("--booking-vh", `${h}px`);
+    }
+  }
+
+  function initBookingViewportSync() {
+    const onResize = () => {
+      syncBookingViewportHeight();
+    };
+    window.addEventListener("resize", onResize, { passive: true });
+    window.addEventListener("orientationchange", () => {
+      syncBookingViewportHeight();
+      setTimeout(syncBookingViewportHeight, 120);
+      setTimeout(syncBookingViewportHeight, 350);
+    });
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener("resize", onResize, { passive: true });
+      window.visualViewport.addEventListener("scroll", onResize, { passive: true });
+    }
+    syncBookingViewportHeight();
+  }
+
   function renderBooking() {
+    syncBookingViewportHeight();
     const el = document.getElementById("tab-booking");
     const hotelKiotUrl = DATA.meta.chianHotelKiotVietUrl || "https://bookhotel.kiotviet.vn/chianhotel";
     const isHotelKiot = state.bookingTab === "kiotviet_hotel";
@@ -3196,6 +3224,7 @@
   const validTabs = ["home", "rooms", "gallery", "booking", "history", "contact"];
   const initialHash = location.hash.replace("#", "");
   applyThemeAndLang();
+  initBookingViewportSync();
   switchTab(validTabs.includes(initialHash) ? initialHash : "home", false);
   initAmbientCanvas();
   initWeatherAutoSync();
