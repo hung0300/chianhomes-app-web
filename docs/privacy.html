@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chính sách quyền riêng tư — Chian Homes | Privacy Policy</title>
+  <meta name="description" content="Chính sách quyền riêng tư chính thức của ứng dụng Chian Homes (com.wChianHomestay_18994102) và website chianhomes.com tại Hoa Lư, Ninh Bình." />
+  <link rel="icon" type="image/png" href="assets/img/chian_launcher_logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #faf5ee;
+      --surface: #fffdf9;
+      --surface-soft: #f3eadf;
+      --primary: #6b4423;
+      --secondary: #8c5a32;
+      --text: #2a1d14;
+      --muted: #685547;
+      --border: #e4d7c7;
+      --radius: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Be Vietnam Pro", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.72;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255, 253, 249, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--primary);
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .brand img {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      object-fit: cover;
+    }
+
+    .topbar-links {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 36px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--primary);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .pill-link:hover {
+      background: #eadcca;
+    }
+
+    .pill-link.primary {
+      background: var(--primary);
+      color: #fffaf3;
+      border-color: var(--primary);
+    }
+
+    .container {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+    }
+
+    .hero-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px 26px;
+      margin-bottom: 24px;
+      box-shadow: 0 8px 24px rgba(42, 29, 20, 0.05);
+    }
+
+    .eyebrow {
+      margin: 0 0 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--secondary);
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: clamp(26px, 4vw, 36px);
+      line-height: 1.2;
+      color: var(--primary);
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px 18px;
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    .meta-grid strong {
+      color: var(--text);
+      display: block;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 2px;
+    }
+
+    .policy-section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 26px;
+      margin-bottom: 22px;
+      box-shadow: 0 6px 20px rgba(42, 29, 20, 0.04);
+    }
+
+    .lang-badge {
+      display: inline-block;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      color: var(--primary);
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    h2 {
+      margin: 0 0 14px;
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: 24px;
+      color: var(--primary);
+    }
+
+    h3 {
+      margin: 22px 0 8px;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    p {
+      margin: 0 0 10px;
+      font-size: 14.5px;
+      color: var(--text);
+    }
+
+    ul {
+      margin: 6px 0 12px;
+      padding-left: 20px;
+      font-size: 14.5px;
+    }
+
+    li {
+      margin-bottom: 6px;
+    }
+
+    a {
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .contact-box {
+      margin-top: 14px;
+      padding: 16px 18px;
+      border-radius: 14px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      font-size: 14px;
+    }
+
+    .contact-box p {
+      margin: 0 0 6px;
+    }
+
+    .contact-box p:last-child {
+      margin-bottom: 0;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+      padding-top: 8px;
+    }
+
+    @media (max-width: 600px) {
+      .hero-card,
+      .policy-section {
+        padding: 20px 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./">
+        <img src="assets/img/chian_launcher_logo.png" alt="Chian Homes" />
+        <span>Chian Homes</span>
+      </a>
+      <div class="topbar-links">
+        <a class="pill-link" href="#vi">Tiếng Việt</a>
+        <a class="pill-link" href="#en">English</a>
+        <a class="pill-link primary" href="./">← Trang chủ Chian Homes</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero-card">
+      <p class="eyebrow">Chian Homes &bull; Ninh Bình</p>
+      <h1>Chính sách quyền riêng tư / Privacy Policy</h1>
+      <p style="margin:0; color:var(--muted);">
+        Áp dụng cho ứng dụng di động <strong>Chian Homes</strong> trên Google Play và website chính thức
+        <a href="https://chianhomes.com">https://chianhomes.com</a>.
+      </p>
+      <div class="meta-grid">
+        <div>
+          <strong>Ứng dụng / Application</strong>
+          Chian Homes (<code>com.wChianHomestay_18994102</code>)
+        </div>
+        <div>
+          <strong>Đơn vị vận hành / Operator</strong>
+          Chian Homes Ninh Bình
+        </div>
+        <div>
+          <strong>Cập nhật lần cuối / Last Updated</strong>
+          30/12/2026
+        </div>
+        <div>
+          <strong>Liên hệ / Contact</strong>
+          <a href="mailto:chianhomes@gmail.com">chianhomes@gmail.com</a> &bull; 0973 030 110
+        </div>
+      </div>
+    </section>
+
+    <!-- VIETNAMESE VERSION -->
+    <article class="policy-section" id="vi">
+      <span class="lang-badge">Tiếng Việt</span>
+      <h2>Chính sách quyền riêng tư — Ứng dụng Chian Homes</h2>
+      <p>
+        <strong>Chian Homes</strong> tôn trọng và cam kết bảo vệ quyền riêng tư của khách hàng khi sử dụng ứng dụng
+        Android <strong>Chian Homes</strong> (mã gói <code>com.wChianHomestay_18994102</code>) và trang web
+        <a href="https://chianhomes.com">chianhomes.com</a>. Tài liệu này giải thích rõ cách ứng dụng xử lý thông tin và
+        quyền truy cập trên thiết bị của bạn.
+      </p>
+
+      <h3>1. Quyền truy cập thiết bị &amp; Dữ liệu chúng tôi KHÔNG thu thập</h3>
+      <p>
+        Ứng dụng Chian Homes chỉ yêu cầu quyền kết nối mạng (<code>INTERNET</code>) để tải thông tin phòng nghỉ, thư viện
+        ảnh thực tế, bảng dự báo thời tiết Hoa Lư – Ninh Bình, bản đồ du lịch và cổng đặt phòng trực tuyến.
+      </p>
+      <ul>
+        <li>Không yêu cầu đăng ký hay đăng nhập tài khoản người dùng.</li>
+        <li>Không thu thập vị trí GPS chính xác, danh bạ, camera, micro, tin nhắn SMS, nhật ký cuộc gọi hay tệp cá nhân trên thiết bị.</li>
+        <li>Không tích hợp mạng quảng cáo bên thứ ba và không thu thập mã định danh quảng cáo (Advertising ID) để theo dõi người dùng.</li>
+      </ul>
+
+      <h3>2. Thông tin bạn chủ động cung cấp khi đặt phòng hoặc liên hệ</h3>
+      <p>
+        Khi bạn chủ động điền thông tin đặt phòng qua cổng đặt phòng trực tuyến KiotViet hoặc liên hệ trực tiếp với Chian
+        Homes qua điện thoại, Zalo hay Email, các thông tin như họ tên, số điện thoại, địa chỉ email, ngày nhận/trả phòng
+        và ghi chú lưu trú sẽ chỉ được sử dụng cho mục đích:
+      </p>
+      <ul>
+        <li>Xác nhận tình trạng phòng trống, hoàn tất đặt phòng và hỗ trợ check-in tại Chian Homestay, Chian Boutique Hotel&amp;Cafe hoặc Chian Dorm&amp;Cafe Hang Múa.</li>
+        <li>Hỗ trợ tư vấn lịch trình tham quan Ninh Bình, dịch vụ lưu trú và phản hồi yêu cầu của quý khách.</li>
+      </ul>
+      <p>
+        Chian Homes cam kết <strong>không bán, không cho thuê và không chia sẻ</strong> thông tin cá nhân của khách hàng
+        cho bất kỳ bên thứ ba nào vì mục đích quảng cáo hoặc tiếp thị.
+      </p>
+
+      <h3>3. Dữ liệu lưu trữ cục bộ trên thiết bị</h3>
+      <p>
+        Ứng dụng chỉ lưu cục bộ (<code>localStorage</code> / <code>sessionStorage</code>) một số tùy chọn trải nghiệm như:
+        ngôn ngữ hiển thị (Tiếng Việt / Tiếng Anh), giao diện sáng/tối, danh sách hạng phòng yêu thích và trạng thái bật/tắt
+        nhạc nền. Dữ liệu này nằm hoàn toàn trên thiết bị của bạn, không gửi về máy chủ bên ngoài và có thể xóa bất cứ lúc
+        nào bằng cách xóa dữ liệu ứng dụng hoặc bộ nhớ trình duyệt.
+      </p>
+
+      <h3>4. Dịch vụ &amp; liên kết bên thứ ba</h3>
+      <p>
+        Ứng dụng có nhúng hoặc liên kết đến một số dịch vụ bên thứ ba đáng tin cậy để phục vụ trải nghiệm đặt phòng và du
+        lịch của bạn:
+      </p>
+      <ul>
+        <li><strong>Cổng đặt phòng KiotViet</strong> (<code>bookhotel.kiotviet.vn</code>): Xử lý đặt phòng trực tuyến theo chính sách bảo mật của KiotViet.</li>
+        <li><strong>Bản đồ &amp; chỉ đường</strong> (Google Maps, OpenStreetMap): Hiển thị bản đồ du lịch Ninh Bình và dẫn đường tới các cơ sở Chian Homes.</li>
+        <li><strong>Dự báo thời tiết</strong> (Open-Meteo API): Tải dữ liệu thời tiết công khai tại tọa độ cố định Hoa Lư, Ninh Bình (không sử dụng vị trí cá nhân của bạn).</li>
+        <li><strong>Kênh liên hệ ngoài</strong> (Zalo, Điện thoại, Email, Google Play): Chỉ mở khi bạn chủ động nhấn vào nút tương ứng.</li>
+      </ul>
+
+      <h3>5. Quyền riêng tư của trẻ em</h3>
+      <p>
+        Ứng dụng Chian Homes cung cấp thông tin du lịch và đặt phòng nghỉ dưỡng dành cho đối tượng người dùng phổ thông.
+        Chúng tôi không cố ý thu thập dữ liệu cá nhân từ trẻ em dưới 13 tuổi. Nếu phát hiện trẻ em cung cấp thông tin cá
+        nhân qua các kênh liên hệ của chúng tôi, vui lòng thông báo để chúng tôi xóa bỏ kịp thời.
+      </p>
+
+      <h3>6. Bảo mật, lưu trữ và quyền yêu cầu xóa dữ liệu</h3>
+      <p>
+        Mọi kết nối giữa ứng dụng và website đều sử dụng giao thức mã hóa HTTPS. Quý khách có toàn quyền yêu cầu tra cứu,
+        chỉnh sửa hoặc xóa thông tin đặt phòng / liên hệ đã gửi cho Chian Homes bất cứ lúc nào bằng cách liên hệ trực tiếp
+        qua thông tin bên dưới; yêu cầu của bạn sẽ được xử lý trong thời gian sớm nhất.
+      </p>
+
+      <h3>7. Thay đổi chính sách &amp; Thông tin liên hệ</h3>
+      <p>
+        Chính sách quyền riêng tư này có thể được cập nhật khi ứng dụng bổ sung tính năng mới. Phiên bản mới nhất luôn được
+        công khai tại <a href="https://chianhomes.com/privacy.html">https://chianhomes.com/privacy.html</a>.
+      </p>
+      <div class="contact-box">
+        <p><strong>Đơn vị quản lý:</strong> Hệ thống lưu trú Chian Homes Ninh Bình</p>
+        <p><strong>Địa chỉ chính:</strong> 45 Đường Đinh Điền, Phường Tân Thành, TP. Hoa Lư, Ninh Bình</p>
+        <p><strong>Cơ sở khác:</strong> Chian Boutique Hotel&amp;Cafe (75 Đường Trịnh Tú, Trung tâm Hoa Lư) &bull; Chian Dorm&amp;Cafe Hang Múa (Khu du lịch Hang Múa, Hoa Lư)</p>
+        <p><strong>Email hỗ trợ &amp; quyền riêng tư:</strong> <a href="mailto:chianhomes@gmail.com">chianhomes@gmail.com</a></p>
+        <p><strong>Hotline / Zalo:</strong> <a href="tel:+84973030110">0973 030 110</a></p>
+      </div>
+    </article>
+
+    <!-- ENGLISH VERSION -->
+    <article class="policy-section" id="en">
+      <span class="lang-badge">English</span>
+      <h2>Privacy Policy — Chian Homes App</h2>
+      <p>
+        <strong>Chian Homes</strong> respects your privacy and is committed to protecting your personal information when
+        you use the <strong>Chian Homes</strong> Android application (package ID <code>com.wChianHomestay_18994102</code>)
+        and our official website <a href="https://chianhomes.com">https://chianhomes.com</a>.
+      </p>
+
+      <h3>1. Permissions &amp; Data We Do NOT Collect</h3>
+      <p>
+        The Chian Homes app only uses the standard <code>INTERNET</code> permission to display property details, HD photo
+        galleries, live weather for Hoa Lu – Ninh Binh, travel maps, and online room reservations.
+      </p>
+      <ul>
+        <li>No account registration or login is required to browse the app.</li>
+        <li>We do not collect precise GPS location, contacts, camera, microphone, SMS, call logs, or personal files on your device.</li>
+        <li>We do not include third-party advertising SDKs or collect Advertising IDs for cross-app tracking.</li>
+      </ul>
+
+      <h3>2. Information You Voluntarily Provide</h3>
+      <p>
+        When you choose to book a stay through our KiotViet reservation portal or contact Chian Homes via phone, Zalo, or
+        Email, the details you voluntarily provide (such as your name, phone number, email address, check-in/check-out
+        dates, and stay notes) are used solely to confirm reservations and assist you during your stay at Chian Homestay,
+        Chian Boutique Hotel&amp;Cafe, or Chian Dorm&amp;Cafe Hang Múa. We never sell or share your personal data with
+        third parties for marketing or advertising.
+      </p>
+
+      <h3>3. On-Device Local Storage</h3>
+      <p>
+        The app stores basic interface preferences locally on your device (such as Vietnamese/English language selection,
+        light/dark theme, favorite rooms, and background piano audio preference). These settings remain strictly on your
+        device and can be cleared at any time by clearing app or browser storage.
+      </p>
+
+      <h3>4. Third-Party Services &amp; External Links</h3>
+      <ul>
+        <li><strong>KiotViet Hotel Booking</strong> (<code>bookhotel.kiotviet.vn</code>): Handles online room reservations under KiotViet's privacy policy.</li>
+        <li><strong>Maps &amp; Directions</strong> (Google Maps, OpenStreetMap): Displays Ninh Binh attractions and turn-by-turn directions to Chian Homes properties.</li>
+        <li><strong>Weather Data</strong> (Open-Meteo API): Fetches public forecast data for the fixed coordinates of Hoa Lu, Ninh Binh without accessing your device location.</li>
+        <li><strong>External Contact Channels</strong> (Zalo, Phone, Email, Google Play): Opened only when you explicitly tap the corresponding button.</li>
+      </ul>
+
+      <h3>5. Children's Privacy</h3>
+      <p>
+        Chian Homes is a general-audience hospitality and travel guide app. We do not knowingly collect personal
+        information from children under 13 years of age. If you believe a child has submitted personal details through our
+        contact channels, please notify us so we can delete the information promptly.
+      </p>
+
+      <h3>6. Security &amp; Your Data Rights</h3>
+      <p>
+        All network connections between the app and our website are encrypted via HTTPS. You may request access to,
+        correction of, or deletion of any reservation or contact information you have shared with Chian Homes at any time
+        by contacting us below.
+      </p>
+
+      <h3>7. Policy Updates &amp; Contact</h3>
+      <p>
+        We may update this Privacy Policy from time to time. The current version is always available publicly at
+        <a href="https://chianhomes.com/privacy.html">https://chianhomes.com/privacy.html</a>.
+      </p>
+      <div class="contact-box">
+        <p><strong>Developer / Operator:</strong> Chian Homes Ninh Binh</p>
+        <p><strong>Address:</strong> 45 Dinh Dien St, Tan Thanh Ward, Hoa Lu City, Ninh Binh, Vietnam</p>
+        <p><strong>Email:</strong> <a href="mailto:chianhomes@gmail.com">chianhomes@gmail.com</a></p>
+        <p><strong>Phone / Zalo:</strong> <a href="tel:+84973030110">+84 973 030 110</a></p>
+      </div>
+    </article>
+
+    <footer>
+      &copy; 2026 Chian Homes Ninh Bình &bull; <a href="./">chianhomes.com</a>
+    </footer>
+  </main>
+</body>
+</html>

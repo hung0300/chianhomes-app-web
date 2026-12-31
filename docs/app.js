@@ -2240,7 +2240,14 @@
                     <span>${esc(p.question)}</span>
                     <span>▾</span>
                   </button>
-                  <div class="faq-body">${esc(p.answer)}</div>
+                  <div class="faq-body">${esc(p.answer)}${
+                    p.id === "privacy"
+                      ? `<div style="margin-top:10px;"><a href="privacy.html" target="_blank" rel="noopener" style="color:var(--primary); font-weight:700; text-decoration:underline;">${t(
+                          "Xem toàn văn trang Chính sách quyền riêng tư ↗",
+                          "View full Privacy Policy page ↗"
+                        )}</a></div>`
+                      : ""
+                  }</div>
                 </div>`;
             })
             .join("")}

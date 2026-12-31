@@ -2217,6 +2217,15 @@ window.CHIAN_DATA = {
         "question": "What makes Chian Dorm&Cafe Hang Múa special?",
         "answer": "Located just 100m from Hang Mua along the Sao Khe River, Chian Dorm&Cafe Hang Múa combines a nature cafe & beer garden with a Koi pond, white sand courtyard, bonfire stage, and 8 private dorm cabins."
       }
+    },
+    {
+      "id": "privacy",
+      "question": "Chính sách quyền riêng tư khi sử dụng ứng dụng Chian Homes",
+      "answer": "• Quyền truy cập & dữ liệu thiết bị: Ứng dụng Chian Homes chỉ sử dụng kết nối Internet để hiển thị thông tin phòng nghỉ, thư viện ảnh, thời tiết Hoa Lư – Ninh Bình, bản đồ du lịch và cổng đặt phòng trực tuyến. Ứng dụng không yêu cầu đăng nhập tài khoản, không thu thập vị trí GPS, danh bạ, camera, micro hay tệp cá nhân trên thiết bị.\n• Thông tin đặt phòng & liên hệ: Khi quý khách chủ động cung cấp họ tên, số điện thoại hoặc email qua cổng đặt phòng KiotViet, Zalo, điện thoại hoặc Email, thông tin chỉ được dùng để xác nhận phòng và hỗ trợ lưu trú tại Chian Homes, tuyệt đối không bán hoặc chia sẻ cho bên thứ ba ngoài mục đích phục vụ đặt phòng.\n• Lưu trữ cục bộ & dịch vụ bên thứ ba: Các tùy chọn cá nhân (ngôn ngữ VI/EN, chế độ sáng/tối, danh sách phòng yêu thích) chỉ được lưu cục bộ trên thiết bị của bạn. Khi sử dụng các liên kết tích hợp như Google Maps, Open-Meteo, Zalo hoặc KiotViet, dữ liệu tuân theo chính sách quyền riêng tư của từng nền tảng tương ứng.\n• Quyền của người dùng & liên hệ: Quý khách có thể yêu cầu tra cứu, chỉnh sửa hoặc xóa thông tin đặt phòng bất cứ lúc nào qua Email chianhomes@gmail.com hoặc Hotline/Zalo 0973 030 110.",
+      "en": {
+        "question": "Privacy Policy for the Chian Homes App",
+        "answer": "• Permissions & Device Data: The Chian Homes app only uses Internet access to load room details, photo galleries, live Hoa Lu – Ninh Binh weather, travel maps, and online booking. No account login is required, and we do not collect GPS location, contacts, camera, microphone, or personal device files.\n• Booking & Contact Details: When you voluntarily provide your name, phone number, or email via KiotViet booking, Zalo, phone, or Email, your information is used solely to confirm reservations and assist your stay at Chian Homes. We never sell or share your personal data with third parties for advertising.\n• Local Storage & Third-Party Services: Interface preferences (VI/EN language, light/dark theme, saved favorite rooms) are stored locally on your device only. When opening integrated services such as Google Maps, Open-Meteo weather, Zalo, or KiotViet booking, data handling follows each provider's respective privacy policy.\n• Your Rights & Contact: You may request access, correction, or deletion of your booking information at any time via chianhomes@gmail.com or Hotline/Zalo +84 973 030 110."
+      }
     }
   ],
   "ninhBinhSpots": [
