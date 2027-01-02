@@ -64,6 +64,14 @@ android {
     compose = true
     buildConfig = true
   }
+  sourceSets {
+    getByName("main") {
+      assets.srcDir("../docs")
+    }
+  }
+  androidResources {
+    noCompress += listOf("mp4", "mp3", "m4a")
+  }
   testOptions { unitTests { isIncludeAndroidResources = true } }
   dependenciesInfo {
     includeInApk = false

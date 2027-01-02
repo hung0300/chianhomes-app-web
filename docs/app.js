@@ -575,8 +575,20 @@
     if (!document.hidden) resumeActiveCoverVideos();
   });
 
+  function destroyActiveLeafletMap() {
+    if (state.leafletMap) {
+      try {
+        state.leafletMap.remove();
+      } catch {
+        /* ignore cleanup error */
+      }
+      state.leafletMap = null;
+    }
+  }
+
   function switchTab(tab, scrollTop = true) {
     stopHistoryCardSlideshow();
+    destroyActiveLeafletMap();
     const prevTab = state.activeTab;
     const prevIdx = TAB_ORDER.indexOf(prevTab);
     const nextIdx = TAB_ORDER.indexOf(tab);
@@ -681,6 +693,7 @@
           <div class="hero-logo-row">
             <img src="${esc(DATA.meta.logoWordmark)}" alt="Chian Homes" class="hero-wordmark" />
           </div>
+          <span class="hero-tet-pill"><span class="tet-sparkle" aria-hidden="true">✦</span> ${t("Chúc Mừng Năm Mới • Tết Cổ Truyền Việt Nam", "Happy Lunar New Year • Vietnamese Tet")}</span>
           <h1 class="hero-title">${t("Nghỉ dưỡng an yên giữa lòng Hoa Lư", "Serene stay in the heart of Hoa Lu")}</h1>
           <p class="hero-subtitle">${t(
             "Không gian nghỉ dưỡng mộc mạc tone nâu be, hồ bơi xanh mát & Cafe ven sông giữa lòng Hoa Lư.",
@@ -732,6 +745,9 @@
           <button class="btn btn-primary" id="finderSubmitBtn">${t("Xem phòng phù hợp", "Find rooms")}</button>
         </div>
       </div>
+
+      <!-- Interactive Ninh Binh Discovery Map (above Weather section) -->
+      <div class="section-block" id="homeMapSection"></div>
 
       <!-- Live 7-Day Weather Forecast (Hoa Lu, Ninh Binh) -->
       <div class="section-block" id="weatherSection">
@@ -834,6 +850,11 @@
     `;
 
     initCoverVideo(el.querySelector("#heroCoverVideo"));
+
+    const homeMapSection = el.querySelector("#homeMapSection");
+    if (homeMapSection) {
+      renderDiscoveryMapSection(homeMapSection, "home");
+    }
 
     const heroWeatherPill = el.querySelector("#heroWeatherPill");
     if (heroWeatherPill) {
@@ -2000,24 +2021,15 @@
     return lat >= bounds.latSouth && lat <= bounds.latNorth && lng >= bounds.lngWest && lng <= bounds.lngEast;
   }
 
-  function renderContact() {
-    const el = document.getElementById("tab-contact");
-    if (state.leafletMap) {
-      try {
-        state.leafletMap.remove();
-      } catch {
-        /* ignore cleanup error */
-      }
-      state.leafletMap = null;
-    }
+  function renderDiscoveryMapSection(containerEl, mode = "contact") {
+    if (!containerEl) return;
+    destroyActiveLeafletMap();
 
     const spots = DATA.ninhBinhSpots;
     const selectedSpot = spots.find((s) => s.id === state.selectedSpotId) || spots[0];
     const originObj = DATA.maps.origins.find((o) => o.id === state.mapOrigin) || DATA.maps.origins[0];
-
     const bounds = DATA.maps.overview;
     const hasLeaflet = typeof window.L !== "undefined";
-
     const visibleSpots =
       state.mapCategory === "ALL" ? spots : spots.filter((s) => s.category === state.mapCategory);
 
@@ -2026,268 +2038,168 @@
     const selKm = spotDistanceKm(selectedSpot, originObj.id);
     const selMin = minutesEst(selKm);
     const dirUrl = `https://www.google.com/maps/dir/?api=1&origin=${originObj.lat},${originObj.lng}&destination=${selectedSpot.lat},${selectedSpot.lng}&travelmode=driving`;
+    const isHomeMode = mode === "home";
 
-    el.innerHTML = `
-      <div class="page-header">
+    containerEl.innerHTML = `
+      <div class="section-header">
         <div>
-          <p class="eyebrow">${t("Giới thiệu & Liên hệ", "About & Contact")}</p>
-          <h1 class="page-title">${t("Chian Homes Ninh Bình", "Chian Homes Ninh Binh")}</h1>
+          <p class="eyebrow">${t("Bản đồ vị trí • Toàn tỉnh Ninh Bình", "Location map • Ninh Binh Province")}</p>
+          <h2 class="section-title">${t(
+            isHomeMode ? "Bản đồ khám phá vị trí & điểm du lịch" : "Các địa điểm nổi tiếng tại Ninh Bình",
+            isHomeMode ? "Location & Ninh Binh Discovery Map" : "Famous Attractions in Ninh Binh"
+          )}</h2>
         </div>
       </div>
 
-      <!-- Brand Card (NO "Câu chuyện của Chian Homes", matching Android app) -->
-      <div class="card brand-contact-card">
-        <div class="brand-contact-left">
-          <img src="${esc(DATA.meta.logoWordmark)}" alt="Chian Homes" class="brand-contact-logo" />
-        </div>
-        <div class="brand-contact-actions">
-          <a href="tel:${esc(DATA.meta.hotlineTel)}" class="btn btn-primary contact-action-btn">📞 ${esc(DATA.meta.hotlineDisplay)}</a>
-          <a href="${esc(DATA.meta.zaloUrl)}" target="_blank" rel="noopener" class="btn btn-secondary contact-action-btn">💬 Zalo</a>
-          <a href="mailto:${esc(DATA.meta.email)}" class="btn btn-outline contact-action-btn contact-email-btn">✉ ${esc(DATA.meta.email)}</a>
-        </div>
-      </div>
+      <div class="card map-card">
+        ${
+          hasLeaflet
+            ? `<div class="leaflet-map-viewport">
+                <div class="leaflet-map-canvas" data-leaflet-canvas="1"></div>
+                <div class="map-layer-toggle" role="group" aria-label="Map style">
+                  <button type="button" class="map-layer-btn ${state.mapLayer === "road" ? "active" : ""}" data-map-layer="road">${t("Bản đồ", "Map")}</button>
+                  <button type="button" class="map-layer-btn ${state.mapLayer === "satellite" ? "active" : ""}" data-map-layer="satellite">${t("Vệ tinh", "Satellite")}</button>
+                </div>
+                <div class="map-zoom-controls" aria-label="Map zoom controls">
+                  <button type="button" class="map-zoom-btn" data-map-zoom="in" title="${t("Phóng to", "Zoom in")}">+</button>
+                  <button type="button" class="map-zoom-btn" data-map-zoom="out" title="${t("Thu nhỏ", "Zoom out")}">−</button>
+                  <button type="button" class="map-zoom-btn reset" data-map-zoom="reset" title="${t("Toàn tỉnh Ninh Bình", "Full Ninh Binh view")}">100%</button>
+                </div>
+              </div>`
+            : `<div class="map-viewport-wrap">
+                <div class="map-viewport" data-aspect="${bounds.aspectRatio}" style="aspect-ratio:${bounds.aspectRatio};">
+                  <div class="map-stage ${state.mapZoom > 1 ? "zoomed" : ""}" style="--pin-scale:${(1 / state.mapZoom).toFixed(4)}; transform: translate(${state.mapPanX}px, ${state.mapPanY}px) scale(${state.mapZoom});">
+                    <img src="${esc(bounds.image)}" alt="Bản đồ Ninh Bình" draggable="false" />
+                    <svg class="map-route-svg" viewBox="0 0 100 100" preserveAspectRatio="none">
+                      <line x1="${originPt.x}" y1="${originPt.y}" x2="${spotPt.x}" y2="${spotPt.y}" stroke="#c0392b" stroke-width="${Math.max(0.32, 0.65 / Math.sqrt(state.mapZoom))}" stroke-dasharray="1.8 1.2" />
+                    </svg>
+                    ${spots
+                      .filter((s) => inBounds(bounds, s.lat, s.lng))
+                      .map((s) => {
+                        const pt = projectPct(bounds, s.lat, s.lng);
+                        const active = s.id === selectedSpot.id;
+                        return `
+                          <button class="map-pin ${active ? "active" : ""}" style="left:${pt.x}%; top:${pt.y}%;" data-pin-spot="${esc(s.id)}" title="${esc(s.nameVi)}">
+                            <span class="pin-dot spot ${active ? "active" : ""}"></span>
+                            <span class="pin-label">${esc(SHORT_PIN_LABELS[s.id] || s.nameVi)}</span>
+                          </button>`;
+                      })
+                      .join("")}
+                    ${DATA.maps.origins
+                      .filter((o) => inBounds(bounds, o.lat, o.lng))
+                      .map((o) => {
+                        const pt = projectPct(bounds, o.lat, o.lng);
+                        const cls = o.id === "CHIAN_1" ? "origin-c1" : o.id === "CHIAN_2" ? "origin-c2" : "origin-ch";
+                        const posCls = o.id === "CHIAN_HOTEL" ? "lbl-top-right" : "lbl-right";
+                        const label = originName(o);
+                        return `
+                          <button class="map-pin origin ${posCls} ${o.id === originObj.id ? "active" : ""}" style="left:${pt.x}%; top:${pt.y}%;" data-pin-origin="${esc(o.id)}" title="${esc(label)}">
+                            <span class="pin-dot ${cls}" aria-hidden="true">★</span>
+                            <span class="pin-label">${esc(label)}</span>
+                          </button>`;
+                      })
+                      .join("")}
+                  </div>
+                </div>
+              </div>`
+        }
 
-      <!-- Branch Locations (Compact 3-Tab Switcher) -->
-      <div class="section-block">
-        <div class="section-header">
-          <div>
-            <p class="eyebrow">${t("Hệ thống cơ sở Chian", "Our locations")}</p>
-            <h2 class="section-title">${t("Bản đồ & Chỉ đường", "Maps & Directions")}</h2>
+        <!-- Origin comparison strip -->
+        <div class="origin-compare-strip">
+          ${DATA.maps.origins
+            .map((o) => {
+              const km = spotDistanceKm(selectedSpot, o.id);
+              const min = minutesEst(km);
+              const sub = isEn() ? (o.subEn || "") : (o.subVi || "");
+              return `
+                <button class="origin-compare-box ${o.id === originObj.id ? "active" : ""}" data-select-origin="${esc(o.id)}">
+                  <div style="font-size:12.5px; font-weight:700;">${esc(originName(o))}</div>
+                  ${sub ? `<div style="font-size:11px; opacity:0.78;">${esc(sub)}</div>` : ""}
+                  <div style="font-size:18px; font-weight:800; margin-top:3px;">${km.toFixed(1)} km <span style="font-size:12px; font-weight:600; opacity:0.8;">(~${min} ${t("phút", "min")})</span></div>
+                </button>`;
+            })
+            .join("")}
+        </div>
+
+        <!-- Selected Spot Detail -->
+        <div class="selected-spot-panel">
+          <div class="selected-spot-media">
+            <img src="${esc(selectedSpot.image)}" alt="${esc(isEn() ? selectedSpot.nameEn : selectedSpot.nameVi)}" />
+          </div>
+          <div style="display:flex; flex-direction:column; gap:6px;">
+            <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+              <span class="badge badge-secondary">${esc(spotCatLabel(selectedSpot.category))}</span>
+              <span class="badge badge-olive">${esc(isEn() ? selectedSpot.ticketEn : selectedSpot.ticketVi)}</span>
+            </div>
+            <h3 class="branch-title" style="font-size:21px;">${esc(isEn() ? selectedSpot.nameEn : selectedSpot.nameVi)}</h3>
+            <p style="margin:0; font-size:13.5px; color:var(--text-muted);">${esc(isEn() ? selectedSpot.descriptionEn : selectedSpot.descriptionVi)}</p>
+            <div style="font-size:12.5px; color:var(--text-muted);">
+              🎟 ${esc(isEn() ? selectedSpot.ticketDetailEn : selectedSpot.ticketDetailVi)} &bull; 🕒 ${esc(isEn() ? selectedSpot.openHoursEn : selectedSpot.openHoursVi)}
+            </div>
+            <div style="margin-top:6px;">
+              <a href="${esc(dirUrl)}" target="_blank" rel="noopener" class="btn btn-primary btn-sm">
+                🧭 ${t(`Chỉ đường từ ${originName(originObj)} (${selKm.toFixed(1)} km • ~${selMin} phút) ↗`, `Directions from ${originName(originObj)} (${selKm.toFixed(1)} km • ~${selMin} min) ↗`)}
+              </a>
+            </div>
           </div>
         </div>
-        ${(() => {
-          const activeRaw = DATA.branches.find((x) => x.id === state.contactBranchTab) || DATA.branches[0];
-          const b = branchObj(activeRaw);
-          const tabMeta = (br) => {
-            if (br.id === "CHIAN_1") return ["Chian Homestay", t("45 Đinh Điền • 400m Phố cổ", "45 Dinh Dien • 400m Old Town")];
-            if (br.id === "CHIAN_HOTEL") return ["Chian Boutique Hotel&Cafe", t("75 Trịnh Tú • 950m Phố cổ", "75 Trinh Tu • 950m Old Town")];
-            return ["Chian Dorm&Cafe Hang Múa", t("Cạnh Hang Múa", "Near Mua Cave")];
-          };
-          return `
-            <div class="contact-branches-wrap">
-              <div class="contact-branch-tabs" role="tablist" aria-label="${t("Chọn cơ sở Chian", "Select Chian property")}">
-                ${DATA.branches
-                  .map((br) => {
-                    const [lbl, sub] = tabMeta(br);
-                    const isAct = br.id === b.id;
-                    return `<button type="button" role="tab" aria-selected="${isAct ? "true" : "false"}" class="contact-branch-tab ${isAct ? "active" : ""}" data-cbranch="${esc(br.id)}">
-                      <span>${esc(lbl)}</span>
-                      <small>${esc(sub)}</small>
+      </div>
+
+      <!-- Category filter -->
+      <div class="chip-row" style="margin:14px 0 10px;">
+        ${["ALL", "HERITAGE", "NATURE", "SPIRITUAL", "CHECKIN"]
+          .map(
+            (c) =>
+              `<button class="chip ${state.mapCategory === c ? "active" : ""}" data-spotcat="${c}">${esc(spotCatLabel(c))}</button>`
+          )
+          .join("")}
+      </div>
+
+      ${
+        isHomeMode
+          ? `<div class="home-spot-strip">
+              ${visibleSpots
+                .map((s) => {
+                  const km = spotDistanceKm(s, originObj.id);
+                  return `
+                    <button type="button" class="home-spot-chip-card ${s.id === selectedSpot.id ? "active" : ""}" data-pick-spot="${esc(s.id)}">
+                      <img src="${esc(s.image)}" alt="${esc(isEn() ? s.nameEn : s.nameVi)}" loading="lazy" />
+                      <div class="home-spot-chip-meta">
+                        <span class="home-spot-chip-name">${esc(isEn() ? s.nameEn : s.nameVi)}</span>
+                        <span class="home-spot-chip-dist">${km.toFixed(1)} km &bull; ${esc(isEn() ? s.ticketEn : s.ticketVi)}</span>
+                      </div>
                     </button>`;
-                  })
-                  .join("")}
-              </div>
-
-              <article class="card contact-branch-panel" role="tabpanel">
-                <div class="contact-branch-media">
-                  <img src="${esc(b.image)}" alt="${esc(b.name)}" loading="lazy" ${b.id === "CHIAN_HOTEL" ? 'style="object-position:center 48%;"' : ""} />
-                  <span class="badge ${b.isComingSoon ? "badge-coming-soon" : ""} branch-img-badge">
-                    ${b.isComingSoon ? t("Sắp đi vào hoạt động", "Coming soon") : esc(b.distanceNote)}
-                  </span>
-                </div>
-                <div class="contact-branch-info">
-                  <div style="display:flex; justify-content:space-between; gap:8px; align-items:flex-start; flex-wrap:wrap;">
-                    <div>
-                      <h3 class="branch-title" style="font-size:20px; margin:0 0 2px;">${esc(b.name)}</h3>
-                      <p class="branch-sub" style="margin:0;">${esc(b.subtitle)}</p>
-                    </div>
-                  </div>
-                  <p class="branch-meta" style="margin:0;">📍 ${esc(b.address)}</p>
-                  <p style="margin:0; font-size:12.5px; color:var(--text-muted);">🕒 ${t("Nhận phòng 14:00 • Trả phòng 12:00", "Check-in 14:00 • Check-out 12:00")}</p>
-                  <ul class="bullet-list" style="margin:2px 0 4px;">
-                    ${b.highlights.map((h) => `<li>${esc(h)}</li>`).join("")}
-                  </ul>
-                  <div style="margin-top:auto; padding-top:6px; display:flex; gap:8px; flex-wrap:wrap;">
-                    <a class="btn btn-primary btn-sm" target="_blank" rel="noopener" href="${esc(b.mapsUrl || b.geoUri)}">${t("Chỉ đường Google Maps ↗", "Google Maps Directions ↗")}</a>
-                    ${
-                      b.id === "CHIAN_HOTEL"
-                        ? `<button type="button" class="btn btn-outline btn-sm" id="contactBranchBookHotel">${t("Đặt phòng Chian Hotel", "Book Chian Hotel")}</button>`
-                        : b.id === "CHIAN_1"
-                          ? `<button type="button" class="btn btn-outline btn-sm" id="contactBranchViewRooms">${t("Xem phòng Chian Homestay", "View Rooms")}</button>`
-                          : `<button type="button" class="btn btn-outline btn-sm" id="contactBranchLocateMap">${t("Định vị trên bản đồ ↓", "Locate on Map ↓")}</button>`
-                    }
-                  </div>
-                </div>
-              </article>
-            </div>`;
-        })()}
-      </div>
-
-      <!-- Famous Attractions in Ninh Binh + Sharp Multi-Zoom Google Maps Layer -->
-      <div class="section-block" id="ninh-binh-guide">
-        <div class="section-header">
-          <div>
-            <p class="eyebrow">${t("Cẩm nang du lịch • Toàn tỉnh Ninh Bình", "Travel guide • Ninh Binh Province")}</p>
-            <h2 class="section-title">${t("Các địa điểm nổi tiếng tại Ninh Bình", "Famous Attractions in Ninh Binh")}</h2>
-          </div>
-        </div>
-
-        <div class="card map-card" id="mapCardEl">
-          ${
-            hasLeaflet
-              ? `<div class="leaflet-map-viewport" id="leafletMapViewport">
-                  <div class="leaflet-map-canvas" id="leafletMapCanvas"></div>
-                  <div class="map-layer-toggle" role="group" aria-label="Map style">
-                    <button type="button" class="map-layer-btn ${state.mapLayer === "road" ? "active" : ""}" data-map-layer="road">${t("Bản đồ", "Map")}</button>
-                    <button type="button" class="map-layer-btn ${state.mapLayer === "satellite" ? "active" : ""}" data-map-layer="satellite">${t("Vệ tinh", "Satellite")}</button>
-                  </div>
-                  <div class="map-zoom-controls" aria-label="Map zoom controls">
-                    <button type="button" class="map-zoom-btn" id="mapZoomIn" title="${t("Phóng to", "Zoom in")}">+</button>
-                    <button type="button" class="map-zoom-btn" id="mapZoomOut" title="${t("Thu nhỏ", "Zoom out")}">−</button>
-                    <button type="button" class="map-zoom-btn reset" id="mapZoomReset" title="${t("Toàn tỉnh Ninh Bình", "Full Ninh Binh view")}">100%</button>
-                  </div>
-                </div>`
-              : `<div class="map-viewport-wrap" id="mapViewportWrap">
-                  <div class="map-viewport" id="mapViewport" data-aspect="${bounds.aspectRatio}" style="aspect-ratio:${bounds.aspectRatio};">
-                    <div class="map-stage ${state.mapZoom > 1 ? "zoomed" : ""}" id="mapStage" style="--pin-scale:${(1 / state.mapZoom).toFixed(4)}; transform: translate(${state.mapPanX}px, ${state.mapPanY}px) scale(${state.mapZoom});">
-                      <img src="${esc(bounds.image)}" alt="Bản đồ Ninh Bình" draggable="false" />
-                      <svg class="map-route-svg" viewBox="0 0 100 100" preserveAspectRatio="none">
-                        <line x1="${originPt.x}" y1="${originPt.y}" x2="${spotPt.x}" y2="${spotPt.y}" stroke="#c0392b" stroke-width="${Math.max(0.32, 0.65 / Math.sqrt(state.mapZoom))}" stroke-dasharray="1.8 1.2" />
-                      </svg>
-                      ${spots
-                        .filter((s) => inBounds(bounds, s.lat, s.lng))
-                        .map((s) => {
-                          const pt = projectPct(bounds, s.lat, s.lng);
-                          const active = s.id === selectedSpot.id;
-                          return `
-                            <button class="map-pin ${active ? "active" : ""}" style="left:${pt.x}%; top:${pt.y}%;" data-pin-spot="${esc(s.id)}" title="${esc(s.nameVi)}">
-                              <span class="pin-dot spot ${active ? "active" : ""}"></span>
-                              <span class="pin-label">${esc(SHORT_PIN_LABELS[s.id] || s.nameVi)}</span>
-                            </button>`;
-                        })
-                        .join("")}
-                      ${DATA.maps.origins
-                        .filter((o) => inBounds(bounds, o.lat, o.lng))
-                        .map((o) => {
-                          const pt = projectPct(bounds, o.lat, o.lng);
-                          const cls = o.id === "CHIAN_1" ? "origin-c1" : o.id === "CHIAN_2" ? "origin-c2" : "origin-ch";
-                          const posCls = o.id === "CHIAN_HOTEL" ? "lbl-top-right" : "lbl-right";
-                          const label = originName(o);
-                          return `
-                            <button class="map-pin origin ${posCls} ${o.id === originObj.id ? "active" : ""}" style="left:${pt.x}%; top:${pt.y}%;" data-pin-origin="${esc(o.id)}" title="${esc(label)}">
-                              <span class="pin-dot ${cls}" aria-hidden="true">★</span>
-                              <span class="pin-label">${esc(label)}</span>
-                            </button>`;
-                        })
-                        .join("")}
-                    </div>
-                  </div>
-                </div>`
-          }
-
-          <!-- Origin comparison strip -->
-          <div class="origin-compare-strip">
-            ${DATA.maps.origins
-              .map((o) => {
-                const km = spotDistanceKm(selectedSpot, o.id);
-                const min = minutesEst(km);
-                const sub = isEn() ? (o.subEn || "") : (o.subVi || "");
-                return `
-                  <button class="origin-compare-box ${o.id === originObj.id ? "active" : ""}" data-select-origin="${esc(o.id)}">
-                    <div style="font-size:12.5px; font-weight:700;">${esc(originName(o))}</div>
-                    ${sub ? `<div style="font-size:11px; opacity:0.78;">${esc(sub)}</div>` : ""}
-                    <div style="font-size:18px; font-weight:800; margin-top:3px;">${km.toFixed(1)} km <span style="font-size:12px; font-weight:600; opacity:0.8;">(~${min} ${t("phút", "min")})</span></div>
-                  </button>`;
-              })
-              .join("")}
-          </div>
-
-          <!-- Selected Spot Detail -->
-          <div class="selected-spot-panel">
-            <div class="selected-spot-media">
-              <img src="${esc(selectedSpot.image)}" alt="${esc(isEn() ? selectedSpot.nameEn : selectedSpot.nameVi)}" />
-            </div>
-            <div style="display:flex; flex-direction:column; gap:6px;">
-              <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-                <span class="badge badge-secondary">${esc(spotCatLabel(selectedSpot.category))}</span>
-                <span class="badge badge-olive">${esc(isEn() ? selectedSpot.ticketEn : selectedSpot.ticketVi)}</span>
-              </div>
-              <h3 class="branch-title" style="font-size:21px;">${esc(isEn() ? selectedSpot.nameEn : selectedSpot.nameVi)}</h3>
-              <p style="margin:0; font-size:13.5px; color:var(--text-muted);">${esc(isEn() ? selectedSpot.descriptionEn : selectedSpot.descriptionVi)}</p>
-              <div style="font-size:12.5px; color:var(--text-muted);">
-                🎟 ${esc(isEn() ? selectedSpot.ticketDetailEn : selectedSpot.ticketDetailVi)} &bull; 🕒 ${esc(isEn() ? selectedSpot.openHoursEn : selectedSpot.openHoursVi)}
-              </div>
-              <div style="margin-top:6px;">
-                <a href="${esc(dirUrl)}" target="_blank" rel="noopener" class="btn btn-primary btn-sm">
-                  🧭 ${t(`Chỉ đường từ ${originName(originObj)} (${selKm.toFixed(1)} km • ~${selMin} phút) ↗`, `Directions from ${originName(originObj)} (${selKm.toFixed(1)} km • ~${selMin} min) ↗`)}
-                </a>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Category filter & 13 cards -->
-        <div class="chip-row" style="margin:18px 0 14px;">
-          ${["ALL", "HERITAGE", "NATURE", "SPIRITUAL", "CHECKIN"]
-            .map(
-              (c) =>
-                `<button class="chip ${state.mapCategory === c ? "active" : ""}" data-spotcat="${c}">${esc(spotCatLabel(c))}</button>`
-            )
-            .join("")}
-        </div>
-
-        <div class="grid-3">
-          ${visibleSpots
-            .map((s) => {
-              const km = spotDistanceKm(s, originObj.id);
-              return `
-                <article class="card spot-card ${s.id === selectedSpot.id ? "active" : ""}" data-pick-spot="${esc(s.id)}">
-                  <div class="spot-card-img">
-                    <img src="${esc(s.image)}" alt="${esc(isEn() ? s.nameEn : s.nameVi)}" loading="lazy" />
-                    <span class="badge branch-img-badge ${s.isFreeEntry ? "badge-olive" : ""}">${esc(isEn() ? s.ticketEn : s.ticketVi)}</span>
-                  </div>
-                  <div class="spot-card-body">
-                    <div style="font-size:11px; font-weight:700; color:var(--secondary); text-transform:uppercase;">
-                      ${esc(spotCatLabel(s.category))} &bull; ${km.toFixed(1)} km ${t("từ", "from")} ${esc(originName(originObj))}
-                    </div>
-                    <h4 style="margin:0; font-family:var(--font-display); font-size:17px;">${esc(isEn() ? s.nameEn : s.nameVi)}</h4>
-                    <p style="margin:0; font-size:12.5px; color:var(--text-muted);">${esc(isEn() ? s.descriptionEn : s.descriptionVi)}</p>
-                    <div style="font-size:11.5px; color:var(--text-muted); margin-top:auto; padding-top:4px;">🕒 ${esc(isEn() ? s.openHoursEn : s.openHoursVi)}</div>
-                  </div>
-                </article>`;
-            })
-            .join("")}
-        </div>
-      </div>
-
-      <!-- Policies FAQ -->
-      <div class="section-block">
-        <div class="section-header">
-          <div>
-            <p class="eyebrow">${t("Giải đáp nhanh", "Quick answers")}</p>
-            <h2 class="section-title">${t("Chính sách lưu trú", "Stay Policies")}</h2>
-          </div>
-        </div>
-        <div style="display:flex; flex-direction:column; gap:10px;">
-          ${DATA.policies
-            .map((raw, i) => {
-              const p = policyObj(raw);
-              return `
-                <div class="faq-item ${i === 0 ? "open" : ""}">
-                  <button class="faq-btn">
-                    <span>${esc(p.question)}</span>
-                    <span>▾</span>
-                  </button>
-                  <div class="faq-body">${esc(p.answer)}${
-                    p.id === "privacy"
-                      ? `<div style="margin-top:10px;"><a href="privacy.html" target="_blank" rel="noopener" style="color:var(--primary); font-weight:700; text-decoration:underline;">${t(
-                          "Xem toàn văn trang Chính sách quyền riêng tư ↗",
-                          "View full Privacy Policy page ↗"
-                        )}</a></div>`
-                      : ""
-                  }</div>
-                </div>`;
-            })
-            .join("")}
-        </div>
-      </div>
-
-      ${renderPlayStoreBanner()}
+                })
+                .join("")}
+            </div>`
+          : `<div class="grid-3">
+              ${visibleSpots
+                .map((s) => {
+                  const km = spotDistanceKm(s, originObj.id);
+                  return `
+                    <article class="card spot-card ${s.id === selectedSpot.id ? "active" : ""}" data-pick-spot="${esc(s.id)}">
+                      <div class="spot-card-img">
+                        <img src="${esc(s.image)}" alt="${esc(isEn() ? s.nameEn : s.nameVi)}" loading="lazy" />
+                        <span class="badge branch-img-badge ${s.isFreeEntry ? "badge-olive" : ""}">${esc(isEn() ? s.ticketEn : s.ticketVi)}</span>
+                      </div>
+                      <div class="spot-card-body">
+                        <div style="font-size:11px; font-weight:700; color:var(--secondary); text-transform:uppercase;">
+                          ${esc(spotCatLabel(s.category))} &bull; ${km.toFixed(1)} km ${t("từ", "from")} ${esc(originName(originObj))}
+                        </div>
+                        <h4 style="margin:0; font-family:var(--font-display); font-size:17px;">${esc(isEn() ? s.nameEn : s.nameVi)}</h4>
+                        <p style="margin:0; font-size:12.5px; color:var(--text-muted);">${esc(isEn() ? s.descriptionEn : s.descriptionVi)}</p>
+                        <div style="font-size:11.5px; color:var(--text-muted); margin-top:auto; padding-top:4px;">🕒 ${esc(isEn() ? s.openHoursEn : s.openHoursVi)}</div>
+                      </div>
+                    </article>`;
+                })
+                .join("")}
+            </div>`
+      }
     `;
 
     // Mount razor-sharp multi-zoom Leaflet map with Google Maps Vietnamese tiles + OSM fallback
     if (hasLeaflet) {
-      const mapEl = el.querySelector("#leafletMapCanvas");
+      const mapEl = containerEl.querySelector("[data-leaflet-canvas]");
       if (mapEl) {
         const L = window.L;
         const provinceBounds = L.latLngBounds(
@@ -2377,7 +2289,7 @@
           m.on("click", () => {
             saveView();
             state.selectedSpotId = s.id;
-            renderContact();
+            renderDiscoveryMapSection(containerEl, mode);
           });
         });
 
@@ -2404,13 +2316,13 @@
           m.on("click", () => {
             saveView();
             state.mapOrigin = o.id;
-            renderContact();
+            renderDiscoveryMapSection(containerEl, mode);
           });
         });
 
-        const zoomInBtn = el.querySelector("#mapZoomIn");
-        const zoomOutBtn = el.querySelector("#mapZoomOut");
-        const zoomResetBtn = el.querySelector("#mapZoomReset");
+        const zoomInBtn = containerEl.querySelector('[data-map-zoom="in"]');
+        const zoomOutBtn = containerEl.querySelector('[data-map-zoom="out"]');
+        const zoomResetBtn = containerEl.querySelector('[data-map-zoom="reset"]');
         if (zoomInBtn) zoomInBtn.onclick = () => map.zoomIn();
         if (zoomOutBtn) zoomOutBtn.onclick = () => map.zoomOut();
         if (zoomResetBtn) {
@@ -2421,11 +2333,11 @@
           };
         }
 
-        el.querySelectorAll("[data-map-layer]").forEach((btn) => {
+        containerEl.querySelectorAll("[data-map-layer]").forEach((btn) => {
           btn.onclick = () => {
             saveView();
             state.mapLayer = btn.getAttribute("data-map-layer");
-            renderContact();
+            renderDiscoveryMapSection(containerEl, mode);
           };
         });
 
@@ -2441,25 +2353,168 @@
       }
     }
 
-    el.querySelectorAll("[data-pin-spot]").forEach((btn) => {
+    containerEl.querySelectorAll("[data-pin-spot]").forEach((btn) => {
       btn.onclick = () => {
         state.selectedSpotId = btn.getAttribute("data-pin-spot");
-        renderContact();
+        renderDiscoveryMapSection(containerEl, mode);
       };
     });
-    el.querySelectorAll("[data-pick-spot]").forEach((btn) => {
+    containerEl.querySelectorAll("[data-pick-spot]").forEach((btn) => {
       btn.onclick = () => {
         state.selectedSpotId = btn.getAttribute("data-pick-spot");
-        renderContact();
-        document.getElementById("ninh-binh-guide")?.scrollIntoView({ behavior: "smooth", block: "start" });
+        renderDiscoveryMapSection(containerEl, mode);
+        if (!isHomeMode) {
+          containerEl.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
       };
     });
-    el.querySelectorAll("[data-pin-origin], [data-select-origin]").forEach((btn) => {
+    containerEl.querySelectorAll("[data-pin-origin], [data-select-origin]").forEach((btn) => {
       btn.onclick = () => {
         state.mapOrigin = btn.getAttribute("data-pin-origin") || btn.getAttribute("data-select-origin");
-        renderContact();
+        renderDiscoveryMapSection(containerEl, mode);
       };
     });
+    containerEl.querySelectorAll("[data-spotcat]").forEach((btn) => {
+      btn.onclick = () => {
+        state.mapCategory = btn.getAttribute("data-spotcat");
+        renderDiscoveryMapSection(containerEl, mode);
+      };
+    });
+  }
+
+  function renderContact() {
+    const el = document.getElementById("tab-contact");
+    destroyActiveLeafletMap();
+
+    el.innerHTML = `
+      <div class="page-header">
+        <div>
+          <p class="eyebrow">${t("Giới thiệu & Liên hệ", "About & Contact")}</p>
+          <h1 class="page-title">${t("Chian Homes Ninh Bình", "Chian Homes Ninh Binh")}</h1>
+        </div>
+      </div>
+
+      <!-- Brand Card (NO "Câu chuyện của Chian Homes", matching Android app) -->
+      <div class="card brand-contact-card">
+        <div class="brand-contact-left">
+          <img src="${esc(DATA.meta.logoWordmark)}" alt="Chian Homes" class="brand-contact-logo" />
+        </div>
+        <div class="brand-contact-actions">
+          <a href="tel:${esc(DATA.meta.hotlineTel)}" class="btn btn-primary contact-action-btn">📞 ${esc(DATA.meta.hotlineDisplay)}</a>
+          <a href="${esc(DATA.meta.zaloUrl)}" target="_blank" rel="noopener" class="btn btn-secondary contact-action-btn">💬 Zalo</a>
+          <a href="mailto:${esc(DATA.meta.email)}" class="btn btn-outline contact-action-btn contact-email-btn">✉ ${esc(DATA.meta.email)}</a>
+        </div>
+      </div>
+
+      <!-- Branch Locations (Compact 3-Tab Switcher) -->
+      <div class="section-block">
+        <div class="section-header">
+          <div>
+            <p class="eyebrow">${t("Hệ thống cơ sở Chian", "Our locations")}</p>
+            <h2 class="section-title">${t("Bản đồ & Chỉ đường", "Maps & Directions")}</h2>
+          </div>
+        </div>
+        ${(() => {
+          const activeRaw = DATA.branches.find((x) => x.id === state.contactBranchTab) || DATA.branches[0];
+          const b = branchObj(activeRaw);
+          const tabMeta = (br) => {
+            if (br.id === "CHIAN_1") return ["Chian Homestay", t("45 Đinh Điền • 400m Phố cổ", "45 Dinh Dien • 400m Old Town")];
+            if (br.id === "CHIAN_HOTEL") return ["Chian Boutique Hotel&Cafe", t("75 Trịnh Tú • 950m Phố cổ", "75 Trinh Tu • 950m Old Town")];
+            return ["Chian Dorm&Cafe Hang Múa", t("Cạnh Hang Múa", "Near Mua Cave")];
+          };
+          return `
+            <div class="contact-branches-wrap">
+              <div class="contact-branch-tabs" role="tablist" aria-label="${t("Chọn cơ sở Chian", "Select Chian property")}">
+                ${DATA.branches
+                  .map((br) => {
+                    const [lbl, sub] = tabMeta(br);
+                    const isAct = br.id === b.id;
+                    return `<button type="button" role="tab" aria-selected="${isAct ? "true" : "false"}" class="contact-branch-tab ${isAct ? "active" : ""}" data-cbranch="${esc(br.id)}">
+                      <span>${esc(lbl)}</span>
+                      <small>${esc(sub)}</small>
+                    </button>`;
+                  })
+                  .join("")}
+              </div>
+
+              <article class="card contact-branch-panel" role="tabpanel">
+                <div class="contact-branch-media">
+                  <img src="${esc(b.image)}" alt="${esc(b.name)}" loading="lazy" ${b.id === "CHIAN_HOTEL" ? 'style="object-position:center 48%;"' : ""} />
+                  <span class="badge ${b.isComingSoon ? "badge-coming-soon" : ""} branch-img-badge">
+                    ${b.isComingSoon ? t("Sắp đi vào hoạt động", "Coming soon") : esc(b.distanceNote)}
+                  </span>
+                </div>
+                <div class="contact-branch-info">
+                  <div style="display:flex; justify-content:space-between; gap:8px; align-items:flex-start; flex-wrap:wrap;">
+                    <div>
+                      <h3 class="branch-title" style="font-size:20px; margin:0 0 2px;">${esc(b.name)}</h3>
+                      <p class="branch-sub" style="margin:0;">${esc(b.subtitle)}</p>
+                    </div>
+                  </div>
+                  <p class="branch-meta" style="margin:0;">📍 ${esc(b.address)}</p>
+                  <p style="margin:0; font-size:12.5px; color:var(--text-muted);">🕒 ${t("Nhận phòng 14:00 • Trả phòng 12:00", "Check-in 14:00 • Check-out 12:00")}</p>
+                  <ul class="bullet-list" style="margin:2px 0 4px;">
+                    ${b.highlights.map((h) => `<li>${esc(h)}</li>`).join("")}
+                  </ul>
+                  <div style="margin-top:auto; padding-top:6px; display:flex; gap:8px; flex-wrap:wrap;">
+                    <a class="btn btn-primary btn-sm" target="_blank" rel="noopener" href="${esc(b.mapsUrl || b.geoUri)}">${t("Chỉ đường Google Maps ↗", "Google Maps Directions ↗")}</a>
+                    ${
+                      b.id === "CHIAN_HOTEL"
+                        ? `<button type="button" class="btn btn-outline btn-sm" id="contactBranchBookHotel">${t("Đặt phòng Chian Hotel", "Book Chian Hotel")}</button>`
+                        : b.id === "CHIAN_1"
+                          ? `<button type="button" class="btn btn-outline btn-sm" id="contactBranchViewRooms">${t("Xem phòng Chian Homestay", "View Rooms")}</button>`
+                          : `<button type="button" class="btn btn-outline btn-sm" id="contactBranchLocateMap">${t("Định vị trên bản đồ ↓", "Locate on Map ↓")}</button>`
+                    }
+                  </div>
+                </div>
+              </article>
+            </div>`;
+        })()}
+      </div>
+
+      <!-- Famous Attractions in Ninh Binh + Sharp Multi-Zoom Google Maps Layer -->
+      <div class="section-block" id="ninh-binh-guide"></div>
+
+      <!-- Policies FAQ -->
+      <div class="section-block">
+        <div class="section-header">
+          <div>
+            <p class="eyebrow">${t("Giải đáp nhanh", "Quick answers")}</p>
+            <h2 class="section-title">${t("Chính sách lưu trú", "Stay Policies")}</h2>
+          </div>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          ${DATA.policies
+            .map((raw, i) => {
+              const p = policyObj(raw);
+              return `
+                <div class="faq-item ${i === 0 ? "open" : ""}">
+                  <button class="faq-btn">
+                    <span>${esc(p.question)}</span>
+                    <span>▾</span>
+                  </button>
+                  <div class="faq-body">${esc(p.answer)}${
+                    p.id === "privacy"
+                      ? `<div style="margin-top:10px;"><a href="privacy.html" target="_blank" rel="noopener" style="color:var(--primary); font-weight:700; text-decoration:underline;">${t(
+                          "Xem toàn văn trang Chính sách quyền riêng tư ↗",
+                          "View full Privacy Policy page ↗"
+                        )}</a></div>`
+                      : ""
+                  }</div>
+                </div>`;
+            })
+            .join("")}
+        </div>
+      </div>
+
+      ${renderPlayStoreBanner()}
+    `;
+
+    const contactMapSection = el.querySelector("#ninh-binh-guide");
+    if (contactMapSection) {
+      renderDiscoveryMapSection(contactMapSection, "contact");
+    }
+
     el.querySelectorAll("[data-cbranch]").forEach((btn) => {
       btn.onclick = () => {
         const bid = btn.getAttribute("data-cbranch");
@@ -2487,12 +2542,12 @@
     if (cbLocate) {
       cbLocate.onclick = () => {
         state.mapOrigin = state.contactBranchTab;
-        document.getElementById("ninh-binh-guide")?.scrollIntoView({ behavior: "smooth", block: "start" });
+        if (contactMapSection) {
+          renderDiscoveryMapSection(contactMapSection, "contact");
+          contactMapSection.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
       };
     }
-    el.querySelectorAll("[data-spotcat]").forEach((btn) => {
-      btn.onclick = () => { state.mapCategory = btn.getAttribute("data-spotcat"); renderContact(); };
-    });
     el.querySelectorAll(".faq-btn").forEach((btn) => {
       btn.onclick = () => btn.parentElement.classList.toggle("open");
     });
@@ -2863,7 +2918,8 @@
     true
   );
 
-  // Ambient seasonal canvas: falling peach blossoms (light) & falling/shooting stars (dark)
+  // Ambient Vietnamese Tet canvas: falling Hoa Dao (peach) & Hoa Mai (apricot) blossoms + golden sparkles (light)
+  // & warm floating Hoi An lantern embers + twinkling stars (dark)
   function initAmbientCanvas() {
     const canvas = document.getElementById("ambientCanvas");
     if (!canvas) return;
@@ -2883,18 +2939,34 @@
     resize();
     window.addEventListener("resize", resize);
 
-    const petalColors = ["#f6a7bc", "#fbc8d6", "#ee8aa6"];
-    const petals = Array.from({ length: 24 }, (_, i) => ({
+    const daoColors = ["#f497b6", "#fbc4d5", "#ec7fa2"];
+    const maiColors = ["#f7c948", "#ffd866", "#eab308"];
+    const petals = Array.from({ length: 30 }, (_, i) => {
+      const isMai = i % 3 === 0;
+      const palette = isMai ? maiColors : daoColors;
+      return {
+        x: Math.random(),
+        y: Math.random(),
+        r: isMai ? 4.2 + Math.random() * 3.8 : 4.5 + Math.random() * 4.5,
+        vy: 0.018 + Math.random() * 0.025,
+        sway: 0.015 + Math.random() * 0.028,
+        freq: 0.48 + Math.random() * 0.65,
+        phase: Math.random() * Math.PI * 2,
+        spin: (i % 2 === 0 ? 1 : -1) * (0.4 + Math.random() * 0.8),
+        color: palette[i % palette.length],
+        isMai,
+        isFullFlower: i % 5 === 0,
+        alpha: 0.42 + Math.random() * 0.36,
+      };
+    });
+
+    const goldDust = Array.from({ length: 18 }, () => ({
       x: Math.random(),
       y: Math.random(),
-      r: 4.5 + Math.random() * 4.5,
-      vy: 0.02 + Math.random() * 0.026,
-      sway: 0.015 + Math.random() * 0.028,
-      freq: 0.5 + Math.random() * 0.65,
+      r: 1.2 + Math.random() * 1.8,
+      vy: 0.008 + Math.random() * 0.016,
+      tw: 1.8 + Math.random() * 2.4,
       phase: Math.random() * Math.PI * 2,
-      spin: (i % 2 === 0 ? 1 : -1) * (0.4 + Math.random() * 0.8),
-      color: petalColors[i % petalColors.length],
-      alpha: 0.4 + Math.random() * 0.35,
     }));
 
     const stars = Array.from({ length: 34 }, () => ({
@@ -2905,7 +2977,16 @@
       tw: 1.2 + Math.random() * 2.2,
       phase: Math.random() * Math.PI * 2,
       alpha: 0.3 + Math.random() * 0.5,
-      gold: Math.random() < 0.38,
+      gold: Math.random() < 0.52,
+    }));
+
+    const lanternEmbers = Array.from({ length: 14 }, () => ({
+      x: Math.random(),
+      y: Math.random(),
+      r: 2.2 + Math.random() * 3.2,
+      vy: 0.012 + Math.random() * 0.018,
+      sway: 0.012 + Math.random() * 0.02,
+      phase: Math.random() * Math.PI * 2,
     }));
 
     const shooters = [
@@ -2939,6 +3020,22 @@
           ctx.arc(cx, cy, s.r, 0, Math.PI * 2);
           ctx.fill();
         }
+        // Rising warm Hoi An lantern glow orbs in night mode
+        for (const em of lanternEmbers) {
+          const yNorm = 1.06 - ((em.y + elapsed * em.vy) % 1.12);
+          const xNorm = (em.x + Math.sin(elapsed * 0.65 + em.phase) * em.sway + 1) % 1;
+          const pulse = 0.45 + 0.45 * Math.sin(elapsed * 2.2 + em.phase);
+          const cx = xNorm * w;
+          const cy = yNorm * h;
+          const grd = ctx.createRadialGradient(cx, cy, 0, cx, cy, em.r * 3.4);
+          grd.addColorStop(0, `rgba(255,228,148,${(0.62 * pulse).toFixed(3)})`);
+          grd.addColorStop(0.5, `rgba(235,96,42,${(0.28 * pulse).toFixed(3)})`);
+          grd.addColorStop(1, "rgba(235,96,42,0)");
+          ctx.fillStyle = grd;
+          ctx.beginPath();
+          ctx.arc(cx, cy, em.r * 3.4, 0, Math.PI * 2);
+          ctx.fill();
+        }
         for (const sh of shooters) {
           const t = (elapsed + sh.offset) % sh.cycle;
           const dur = 1.05;
@@ -2966,6 +3063,17 @@
           }
         }
       } else {
+        // Subtle floating golden Tet sparkles
+        for (const gd of goldDust) {
+          const yNorm = ((gd.y + elapsed * gd.vy) % 1.08) - 0.04;
+          const xNorm = (gd.x + Math.sin(elapsed * 0.45 + gd.phase) * 0.014 + 1) % 1;
+          const a = 0.22 + 0.32 * (0.5 + 0.5 * Math.sin(elapsed * gd.tw + gd.phase));
+          ctx.fillStyle = `rgba(232,175,45,${a.toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(xNorm * w, yNorm * h, gd.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        // Falling Hoa Dao (pink) & Hoa Mai (gold) blossoms
         for (const p of petals) {
           const yNorm = ((p.y + elapsed * p.vy) % 1.12) - 0.06;
           const sway = Math.sin(elapsed * p.freq + p.phase) * p.sway;
@@ -2979,15 +3087,30 @@
           ctx.rotate(angle);
           ctx.globalAlpha = p.alpha;
           ctx.fillStyle = p.color;
-          ctx.beginPath();
-          ctx.moveTo(0, -r * 0.55);
-          ctx.bezierCurveTo(r * 0.85, -r * 1.1, r * 0.95, r * 0.45, 0, r * 0.95);
-          ctx.bezierCurveTo(-r * 0.95, r * 0.45, -r * 0.85, -r * 1.1, 0, -r * 0.55);
-          ctx.fill();
-          ctx.fillStyle = "rgba(255,245,248,0.55)";
-          ctx.beginPath();
-          ctx.arc(0, -r * 0.12, r * 0.22, 0, Math.PI * 2);
-          ctx.fill();
+          if (p.isFullFlower) {
+            for (let k = 0; k < 5; k++) {
+              ctx.save();
+              ctx.rotate((k * Math.PI * 2) / 5);
+              ctx.beginPath();
+              ctx.ellipse(0, -r * 0.58, r * 0.34, r * 0.52, 0, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.restore();
+            }
+            ctx.fillStyle = p.isMai ? "rgba(196,30,36,0.75)" : "rgba(255,212,92,0.88)";
+            ctx.beginPath();
+            ctx.arc(0, 0, r * 0.28, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            ctx.beginPath();
+            ctx.moveTo(0, -r * 0.55);
+            ctx.bezierCurveTo(r * 0.85, -r * 1.1, r * 0.95, r * 0.45, 0, r * 0.95);
+            ctx.bezierCurveTo(-r * 0.95, r * 0.45, -r * 0.85, -r * 1.1, 0, -r * 0.55);
+            ctx.fill();
+            ctx.fillStyle = p.isMai ? "rgba(255,248,210,0.65)" : "rgba(255,245,248,0.55)";
+            ctx.beginPath();
+            ctx.arc(0, -r * 0.12, r * 0.22, 0, Math.PI * 2);
+            ctx.fill();
+          }
           ctx.restore();
         }
       }
@@ -2996,7 +3119,7 @@
     requestAnimationFrame(frame);
   }
 
-  // ---------- Background Piano Music: Always With Me (Ghibli) ----------
+  // ---------- Background Tet Instrumental Music: Đoản Xuân Ca (Hòa tấu) ----------
   function initBgmPlayer() {
     const audio = document.getElementById("bgmAudio");
     const btn = document.getElementById("bgmToggleBtn");
@@ -3061,8 +3184,8 @@
       btn.classList.toggle("is-muted", userMuted);
       btn.setAttribute("aria-pressed", playing ? "true" : "false");
       btn.title = playing
-        ? t("Đang phát piano: Always With Me (Nhấn để tắt)", "Playing piano: Always With Me (Tap to mute)")
-        : t("Nhạc nền piano: Always With Me (Nhấn để phát)", "Piano BGM: Always With Me (Tap to play)");
+        ? t("Đang phát: Đoản Xuân Ca - Hòa tấu (Nhấn để tắt)", "Playing: Doan Xuan Ca Instrumental (Tap to mute)")
+        : t("Nhạc nền Tết: Đoản Xuân Ca - Hòa tấu (Nhấn để phát)", "Tet BGM: Doan Xuan Ca Instrumental (Tap to play)");
     };
 
     const bindUnlock = () => {

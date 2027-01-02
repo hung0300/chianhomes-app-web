@@ -15,7 +15,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
 
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-  <link rel="stylesheet" href="styles.css?v=47" />
+  <link rel="stylesheet" href="styles.css?v=49" />
 </head>
 <body>
   <canvas id="ambientCanvas" aria-hidden="true"></canvas>
@@ -52,7 +52,7 @@
           </svg>
           <span data-i18n="headerGetApp">Tải app</span>
         </a>
-        <button class="icon-pill-btn bgm-btn" id="bgmToggleBtn" title="Nhạc nền piano: Always With Me" aria-label="Bật hoặc tắt nhạc nền piano" aria-pressed="false">
+        <button class="icon-pill-btn bgm-btn" id="bgmToggleBtn" title="Nhạc nền Tết: Đoản Xuân Ca (Hòa tấu)" aria-label="Bật hoặc tắt nhạc nền Tết Đoản Xuân Ca" aria-pressed="false">
           <span class="bgm-icon" aria-hidden="true">♪</span>
           <span class="bgm-bars" aria-hidden="true"><i></i><i></i><i></i></span>
         </button>
@@ -61,6 +61,189 @@
       </div>
     </div>
   </header>
+
+  <!-- Traditional Vietnamese Tet Decoration: Handcrafted Hoi An Silk Lanterns -->
+  <div class="tet-lantern-garland" aria-hidden="true">
+    <!-- Left Corner Cluster: Crimson Round + Imperial Gold Diamond Hoi An Lanterns -->
+    <div class="tet-lantern-cluster tet-lantern-left">
+      <svg class="tet-branch-svg" viewBox="0 0 180 42" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M-4 4 C 36 16, 86 20, 152 6" stroke="#9B2226" stroke-width="2" stroke-linecap="round" opacity="0.82"/>
+        <path d="M22 10 C 48 22, 74 18, 96 24" stroke="#7A4B2A" stroke-width="1.6" stroke-linecap="round" opacity="0.72"/>
+        <!-- Tiny Peach & Apricot Blossoms -->
+        <g transform="translate(26,11)">
+          <circle cx="0" cy="-4" r="3" fill="#F497B6"/><circle cx="3.8" cy="-1.2" r="3" fill="#F497B6"/><circle cx="2.3" cy="3.2" r="3" fill="#F497B6"/><circle cx="-2.3" cy="3.2" r="3" fill="#F497B6"/><circle cx="-3.8" cy="-1.2" r="3" fill="#F497B6"/><circle cx="0" cy="0" r="1.8" fill="#FFD166"/>
+        </g>
+        <g transform="translate(92,23) scale(0.88)">
+          <circle cx="0" cy="-4" r="3" fill="#F8C630"/><circle cx="3.8" cy="-1.2" r="3" fill="#F8C630"/><circle cx="2.3" cy="3.2" r="3" fill="#F8C630"/><circle cx="-2.3" cy="3.2" r="3" fill="#F8C630"/><circle cx="-3.8" cy="-1.2" r="3" fill="#F8C630"/><circle cx="0" cy="0" r="1.7" fill="#C1121F"/>
+        </g>
+        <g transform="translate(142,8) scale(0.75)">
+          <circle cx="0" cy="-4" r="3" fill="#F7B2C8"/><circle cx="3.8" cy="-1.2" r="3" fill="#F7B2C8"/><circle cx="2.3" cy="3.2" r="3" fill="#F7B2C8"/><circle cx="-2.3" cy="3.2" r="3" fill="#F7B2C8"/><circle cx="-3.8" cy="-1.2" r="3" fill="#F7B2C8"/><circle cx="0" cy="0" r="1.6" fill="#FFD166"/>
+        </g>
+      </svg>
+
+      <!-- Lantern 1: Classic Round Crimson Silk Hoi An Lantern -->
+      <div class="tet-lantern-item tet-l1">
+        <svg class="tet-lantern-svg" viewBox="0 0 84 148" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="haRedGlow1" cx="50%" cy="46%" r="54%">
+              <stop offset="0%" stop-color="#FFE699"/>
+              <stop offset="34%" stop-color="#E6392E"/>
+              <stop offset="78%" stop-color="#B1161A"/>
+              <stop offset="100%" stop-color="#760A0E"/>
+            </radialGradient>
+            <linearGradient id="haGoldCap1" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#5C2D12"/>
+              <stop offset="45%" stop-color="#E9B949"/>
+              <stop offset="100%" stop-color="#4A210B"/>
+            </linearGradient>
+          </defs>
+          <!-- Hanging Cord -->
+          <line x1="42" y1="0" x2="42" y2="23" stroke="#C88A2B" stroke-width="1.8"/>
+          <circle cx="42" cy="18" r="2.6" fill="#E9B949"/>
+          <!-- Top Carved Wooden Cap -->
+          <path d="M29 25 Q42 20 55 25 L52 32 L32 32 Z" fill="url(#haGoldCap1)" stroke="#F6D57A" stroke-width="0.9"/>
+          <!-- Silk Lantern Body -->
+          <ellipse cx="42" cy="61" rx="31" ry="30" fill="url(#haRedGlow1)" stroke="#8B1115" stroke-width="1.2"/>
+          <!-- Inner Candle Warmth -->
+          <ellipse class="tet-lantern-core" cx="42" cy="60" rx="14" ry="17" fill="#FFF2B2" opacity="0.34"/>
+          <!-- Bamboo Silk Ribs -->
+          <ellipse cx="42" cy="61" rx="22" ry="29.6" stroke="#F4C96B" stroke-width="0.9" opacity="0.52"/>
+          <ellipse cx="42" cy="61" rx="11" ry="29.8" stroke="#F4C96B" stroke-width="0.9" opacity="0.62"/>
+          <line x1="42" y1="31" x2="42" y2="91" stroke="#F4C96B" stroke-width="0.9" opacity="0.55"/>
+          <!-- Traditional Gold Lotus Diamond Medallion -->
+          <path d="M42 48 L51 61 L42 74 L33 61 Z" fill="rgba(255,216,115,0.22)" stroke="#F8D678" stroke-width="1.1"/>
+          <circle cx="42" cy="61" r="3.4" fill="#FFE699" opacity="0.88"/>
+          <!-- Bottom Carved Wooden Cap -->
+          <path d="M32 90 L52 90 L55 96 Q42 100 29 96 Z" fill="url(#haGoldCap1)" stroke="#F6D57A" stroke-width="0.9"/>
+          <!-- Silk Knot & Flowing Golden Tassel (Tua rua) -->
+          <g class="tet-lantern-tassel">
+            <line x1="42" y1="98" x2="42" y2="108" stroke="#D99B29" stroke-width="1.8"/>
+            <circle cx="42" cy="109" r="3.8" fill="#C91D22" stroke="#F7D577" stroke-width="1.1"/>
+            <path d="M39 113 L35 142 M41 113 L39.5 145 M43 113 L44.5 145 M45 113 L49 142" stroke="#EAB844" stroke-width="1.5" stroke-linecap="round"/>
+            <path d="M40 113 L37.5 140 M44 113 L46.5 140" stroke="#C91D22" stroke-width="1.1" stroke-linecap="round" opacity="0.8"/>
+          </g>
+        </svg>
+      </div>
+
+      <!-- Lantern 2: Imperial Saffron-Gold Diamond (Củ tỏi) Hoi An Lantern -->
+      <div class="tet-lantern-item tet-l2">
+        <svg class="tet-lantern-svg" viewBox="0 0 72 152" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="haGoldGlow2" cx="50%" cy="46%" r="55%">
+              <stop offset="0%" stop-color="#FFF7D1"/>
+              <stop offset="40%" stop-color="#F6B83B"/>
+              <stop offset="82%" stop-color="#D17912"/>
+              <stop offset="100%" stop-color="#9A4C07"/>
+            </radialGradient>
+          </defs>
+          <line x1="36" y1="0" x2="36" y2="36" stroke="#C88A2B" stroke-width="1.6"/>
+          <circle cx="36" cy="31" r="2.2" fill="#E9B949"/>
+          <!-- Top Cap -->
+          <path d="M26 37 Q36 33 46 37 L44 43 L28 43 Z" fill="#5A2810" stroke="#F6D57A" stroke-width="0.9"/>
+          <!-- Tapered Diamond Silk Body -->
+          <path d="M28 43 C 14 54, 12 72, 23 86 C 27 91, 28 96, 28 100 L44 100 C 44 96, 45 91, 49 86 C 60 72, 58 54, 44 43 Z" fill="url(#haGoldGlow2)" stroke="#A6550A" stroke-width="1.1"/>
+          <ellipse class="tet-lantern-core" cx="36" cy="68" rx="11" ry="15" fill="#FFFBE0" opacity="0.42"/>
+          <!-- Ribs -->
+          <path d="M32 43 C 23 56, 23 76, 32 100" stroke="#FFF2C2" stroke-width="0.85" opacity="0.6"/>
+          <path d="M40 43 C 49 56, 49 76, 40 100" stroke="#FFF2C2" stroke-width="0.85" opacity="0.6"/>
+          <line x1="36" y1="43" x2="36" y2="100" stroke="#FFF2C2" stroke-width="0.85" opacity="0.55"/>
+          <!-- Crimson Brocade Center Flower -->
+          <circle cx="36" cy="68" r="5" fill="rgba(193,18,31,0.22)" stroke="#C1121F" stroke-width="0.9"/>
+          <circle cx="36" cy="68" r="2" fill="#C1121F" opacity="0.72"/>
+          <!-- Bottom Cap -->
+          <path d="M28 100 L44 100 L46 105 Q36 109 26 105 Z" fill="#5A2810" stroke="#F6D57A" stroke-width="0.9"/>
+          <!-- Crimson & Gold Tassel -->
+          <g class="tet-lantern-tassel">
+            <line x1="36" y1="107" x2="36" y2="115" stroke="#D99B29" stroke-width="1.6"/>
+            <circle cx="36" cy="116" r="3.2" fill="#E9B949" stroke="#B1161A" stroke-width="1"/>
+            <path d="M33.5 119 L30.5 144 M35.5 119 L34.8 147 M37 119 L38 147 M38.8 119 L41.5 144" stroke="#C81E24" stroke-width="1.4" stroke-linecap="round"/>
+            <path d="M36 119 L36 146" stroke="#F4C96B" stroke-width="1.1" stroke-linecap="round"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Right Corner Cluster: Golden Amber Round + Elongated Crimson Hoi An Lanterns -->
+    <div class="tet-lantern-cluster tet-lantern-right">
+      <svg class="tet-branch-svg" viewBox="0 0 180 42" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M184 4 C 144 16, 94 20, 28 6" stroke="#9B2226" stroke-width="2" stroke-linecap="round" opacity="0.82"/>
+        <path d="M158 10 C 132 22, 106 18, 84 24" stroke="#7A4B2A" stroke-width="1.6" stroke-linecap="round" opacity="0.72"/>
+        <g transform="translate(152,11)">
+          <circle cx="0" cy="-4" r="3" fill="#F8C630"/><circle cx="3.8" cy="-1.2" r="3" fill="#F8C630"/><circle cx="2.3" cy="3.2" r="3" fill="#F8C630"/><circle cx="-2.3" cy="3.2" r="3" fill="#F8C630"/><circle cx="-3.8" cy="-1.2" r="3" fill="#F8C630"/><circle cx="0" cy="0" r="1.8" fill="#C1121F"/>
+        </g>
+        <g transform="translate(88,23) scale(0.88)">
+          <circle cx="0" cy="-4" r="3" fill="#F497B6"/><circle cx="3.8" cy="-1.2" r="3" fill="#F497B6"/><circle cx="2.3" cy="3.2" r="3" fill="#F497B6"/><circle cx="-2.3" cy="3.2" r="3" fill="#F497B6"/><circle cx="-3.8" cy="-1.2" r="3" fill="#F497B6"/><circle cx="0" cy="0" r="1.7" fill="#FFD166"/>
+        </g>
+        <g transform="translate(38,8) scale(0.75)">
+          <circle cx="0" cy="-4" r="3" fill="#F8C630"/><circle cx="3.8" cy="-1.2" r="3" fill="#F8C630"/><circle cx="2.3" cy="3.2" r="3" fill="#F8C630"/><circle cx="-2.3" cy="3.2" r="3" fill="#F8C630"/><circle cx="-3.8" cy="-1.2" r="3" fill="#F8C630"/><circle cx="0" cy="0" r="1.6" fill="#C1121F"/>
+        </g>
+      </svg>
+
+      <!-- Lantern 3: Warm Amber-Gold Round Hoi An Lantern -->
+      <div class="tet-lantern-item tet-l3">
+        <svg class="tet-lantern-svg" viewBox="0 0 74 148" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="haAmberGlow3" cx="50%" cy="46%" r="54%">
+              <stop offset="0%" stop-color="#FFF8D6"/>
+              <stop offset="36%" stop-color="#F2A922"/>
+              <stop offset="80%" stop-color="#CC6611"/>
+              <stop offset="100%" stop-color="#8C3B07"/>
+            </radialGradient>
+          </defs>
+          <line x1="37" y1="0" x2="37" y2="32" stroke="#C88A2B" stroke-width="1.6"/>
+          <circle cx="37" cy="27" r="2.2" fill="#E9B949"/>
+          <path d="M26 33 Q37 29 48 33 L45 39 L29 39 Z" fill="#5A2810" stroke="#F6D57A" stroke-width="0.9"/>
+          <ellipse cx="37" cy="65" rx="25" ry="26" fill="url(#haAmberGlow3)" stroke="#9A450A" stroke-width="1.1"/>
+          <ellipse class="tet-lantern-core" cx="37" cy="64" rx="11" ry="14" fill="#FFFBE0" opacity="0.4"/>
+          <ellipse cx="37" cy="65" rx="17" ry="25.6" stroke="#FFF1BD" stroke-width="0.85" opacity="0.56"/>
+          <ellipse cx="37" cy="65" rx="8.5" ry="25.8" stroke="#FFF1BD" stroke-width="0.85" opacity="0.62"/>
+          <path d="M29 90 L45 90 L48 96 Q37 100 26 96 Z" fill="#5A2810" stroke="#F6D57A" stroke-width="0.9"/>
+          <g class="tet-lantern-tassel">
+            <line x1="37" y1="98" x2="37" y2="107" stroke="#D99B29" stroke-width="1.6"/>
+            <circle cx="37" cy="108" r="3.4" fill="#C91D22" stroke="#F7D577" stroke-width="1"/>
+            <path d="M34.5 112 L31.5 138 M36.5 112 L35.8 141 M38 112 L39 141 M39.8 112 L42.5 138" stroke="#C81E24" stroke-width="1.4" stroke-linecap="round"/>
+            <path d="M37 112 L37 140" stroke="#F4C96B" stroke-width="1.1" stroke-linecap="round"/>
+          </g>
+        </svg>
+      </div>
+
+      <!-- Lantern 4: Elongated Crimson Brocade Hoi An Lantern -->
+      <div class="tet-lantern-item tet-l4">
+        <svg class="tet-lantern-svg" viewBox="0 0 82 158" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="haRedGlow4" cx="50%" cy="46%" r="55%">
+              <stop offset="0%" stop-color="#FFE699"/>
+              <stop offset="32%" stop-color="#DE2B26"/>
+              <stop offset="76%" stop-color="#A51317"/>
+              <stop offset="100%" stop-color="#6B080B"/>
+            </radialGradient>
+          </defs>
+          <line x1="41" y1="0" x2="41" y2="21" stroke="#C88A2B" stroke-width="1.8"/>
+          <circle cx="41" cy="16" r="2.6" fill="#E9B949"/>
+          <path d="M27 23 Q41 18 55 23 L51 30 L31 30 Z" fill="#5A2810" stroke="#F6D57A" stroke-width="0.9"/>
+          <!-- Elongated Hoi An Oval Body -->
+          <rect x="13" y="29" width="56" height="68" rx="28" fill="url(#haRedGlow4)" stroke="#820E12" stroke-width="1.2"/>
+          <ellipse class="tet-lantern-core" cx="41" cy="63" rx="13" ry="20" fill="#FFF2B2" opacity="0.33"/>
+          <!-- Silk Ribs -->
+          <ellipse cx="41" cy="63" rx="19" ry="33.5" stroke="#F4C96B" stroke-width="0.9" opacity="0.52"/>
+          <ellipse cx="41" cy="63" rx="9" ry="33.8" stroke="#F4C96B" stroke-width="0.9" opacity="0.62"/>
+          <!-- Gold Cloud / Traditional Band -->
+          <path d="M16 58 Q41 53 66 58 M16 68 Q41 73 66 68" stroke="#F7D577" stroke-width="0.95" opacity="0.55"/>
+          <path d="M41 51 L49 63 L41 75 L33 63 Z" fill="rgba(255,220,120,0.22)" stroke="#F8D678" stroke-width="1.1"/>
+          <circle cx="41" cy="63" r="3" fill="#FFE699" opacity="0.88"/>
+          <!-- Bottom Cap -->
+          <path d="M31 96 L51 96 L55 103 Q41 107 27 103 Z" fill="#5A2810" stroke="#F6D57A" stroke-width="0.9"/>
+          <!-- Golden Tassel -->
+          <g class="tet-lantern-tassel">
+            <line x1="41" y1="105" x2="41" y2="115" stroke="#D99B29" stroke-width="1.8"/>
+            <circle cx="41" cy="116" r="3.8" fill="#C91D22" stroke="#F7D577" stroke-width="1.1"/>
+            <path d="M38 120 L34 150 M40 120 L38.5 153 M42 120 L43.5 153 M44 120 L48 150" stroke="#EAB844" stroke-width="1.5" stroke-linecap="round"/>
+            <path d="M39 120 L36.8 148 M43 120 L45.2 148" stroke="#C91D22" stroke-width="1.1" stroke-linecap="round" opacity="0.78"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </div>
 
   <main class="main-content">
     <!-- 1. EXPLORE / HOME -->
@@ -151,10 +334,10 @@
     <button class="carousel-nav next" id="lightboxNext" aria-label="Ảnh tiếp">&#10095;</button>
   </div>
 
-  <audio id="bgmAudio" src="assets/audio/always_with_me_piano.mp3?v=47" autoplay loop preload="auto" playsinline></audio>
+  <audio id="bgmAudio" src="assets/audio/doan_xuan_ca.mp3?v=49" autoplay loop preload="auto" playsinline></audio>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-  <script src="data.js?v=47"></script>
-  <script src="app.js?v=47"></script>
+  <script src="data.js?v=49"></script>
+  <script src="app.js?v=49"></script>
 </body>
 </html>
